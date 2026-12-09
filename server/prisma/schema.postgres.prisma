@@ -1,0 +1,120 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int              @id @default(autoincrement())
+  username      String           @unique
+  email         String?          @unique
+  password_hash String
+  created_at    DateTime         @default(now())
+
+  attempts      Attempt[]
+  fso_tracker   FsoTrackerState?
+
+  @@map("users")
+}
+
+model FsoTrackerState {
+  id         Int      @id @default(autoincrement())
+  user_id    Int      @unique
+  data       Json
+  updated_at DateTime @updatedAt
+
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("fso_tracker_states")
+}
+
+model Quiz {
+  id                 Int        @id @default(autoincrement())
+  title              String
+  description        String     @default("")
+  default_time_limit Int?
+  positive_marks     Float      @default(1)
+  negative_marks     Float      @default(0.25)
+  created_at         DateTime   @default(now())
+
+  questions          Question[]
+  attempts           Attempt[]
+
+  @@map("quizzes")
+}
+
+model Question {
+  id                Int               @id @default(autoincrement())
+  quiz_id           Int
+  subject           String            @default("General")
+  topic             String            @default("General")
+  difficulty        String            @default("Medium")
+  question_text     String
+  options           Json
+  correct_option    String
+  explanation       String            @default("")
+  question_image    String?
+  explanation_image String?
+  exam_tag          String?
+
+  quiz              Quiz              @relation(fields: [quiz_id], references: [id], onDelete: Cascade)
+  responses         AttemptResponse[]
+
+  @@index([quiz_id])
+  @@index([quiz_id, subject])
+  @@index([quiz_id, subject, topic])
+  @@map("questions")
+}
+
+model Attempt {
+  id                  Int               @id @default(autoincrement())
+  user_id             Int
+  quiz_id             Int
+  started_at          DateTime          @default(now())
+  completed_at        DateTime?
+  total_score         Float             @default(0)
+  max_score           Float             @default(0)
+  accuracy_percentage Float             @default(0)
+  total_time_seconds  Int               @default(0)
+  correct_count       Int               @default(0)
+  incorrect_count     Int               @default(0)
+  skipped_count       Int               @default(0)
+
+  mode                String            @default("exam")
+  positive_marks      Float             @default(1)
+  negative_marks      Float             @default(0.25)
+  time_limit_seconds  Int?
+  subject_filter      String?
+
+  user                User              @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  quiz                Quiz              @relation(fields: [quiz_id], references: [id], onDelete: Cascade)
+  responses           AttemptResponse[]
+
+  @@index([user_id, completed_at])
+  @@index([quiz_id])
+  @@map("attempts")
+}
+
+model AttemptResponse {
+  id                 Int      @id @default(autoincrement())
+  attempt_id         Int
+  question_id        Int
+  order_index        Int      @default(0)
+  selected_option    Int?
+  is_correct         Boolean?
+  time_spent_seconds Int      @default(0)
+  is_bookmarked      Boolean  @default(false)
+  is_marked_review   Boolean  @default(false)
+
+  attempt            Attempt  @relation(fields: [attempt_id], references: [id], onDelete: Cascade)
+  question           Question @relation(fields: [question_id], references: [id], onDelete: Cascade)
+
+  @@unique([attempt_id, question_id])
+  @@index([attempt_id])
+  @@index([question_id])
+  @@map("attempt_responses")
+}

@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subject-wise practice test</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Arial, "Noto Sans Gujarati", sans-serif;
+      color: #172334;
+      background: #f3f6fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --blue: #1769aa;
+      --blue-dark: #124c7b;
+      --border: #d7e0eb;
+      --muted: #64748b;
+      --green: #17803d;
+      --red: #bd3030;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .top {
+      padding: 28px 20px;
+      color: white;
+      background: linear-gradient(120deg, #155b91, #1d7eb8);
+      text-align: center;
+    }
+    .top h1 { margin: 0 0 8px; font-size: clamp(1.4rem, 3vw, 2rem); }
+    .top p { margin: 0; line-height: 1.6; color: #e8f4ff; }
+    main { width: min(940px, calc(100% - 28px)); margin: 24px auto 48px; }
+    .panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 4px 18px #1c3c5a0d;
+      padding: clamp(16px, 3vw, 26px);
+      margin-bottom: 18px;
+    }
+    h2 { margin: 0 0 16px; font-size: 1.25rem; }
+    h3 { margin: 0 0 12px; }
+    .intro, .help { color: var(--muted); line-height: 1.55; }
+    .warning {
+      padding: 12px 14px;
+      background: #fff8e6;
+      border: 1px solid #f1d58a;
+      border-radius: 8px;
+      line-height: 1.5;
+    }
+    .notice { margin: 12px 0 0; color: var(--muted); }
+    .error {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      color: #842323;
+      background: #fff0f0;
+      border: 1px solid #e8b6b6;
+      border-radius: 8px;
+      line-height: 1.5;
+    }
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .field label { display: block; margin-bottom: 7px; font-weight: 700; }
+    .field select, .field input[type="number"] {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid #bdcbd9;
+      border-radius: 7px;
+      padding: 8px 10px;
+      background: white;
+    }
+    .check-row { display: flex; align-items: flex-start; gap: 9px; line-height: 1.45; }
+    .check-row input { margin-top: 3px; }
+    .button-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn {
+      min-height: 42px;
+      padding: 9px 16px;
+      color: white;
+      background: var(--blue);
+      border: 0;
+      border-radius: 7px;
+      font-weight: 700;
+    }
+    .btn:hover { background: var(--blue-dark); }
+    .btn.secondary { color: #20364d; background: #e8eef5; }
+    .btn.secondary:hover { background: #dbe5ef; }
+    .btn.danger { background: #b63838; }
+    .btn.danger:hover { background: #912929; }
+    .btn:disabled { cursor: not-allowed; opacity: .55; }
+    .hidden { display: none !important; }
+    .test-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+    .progress { color: var(--muted); font-weight: 700; }
+    .question-title { font-size: 1.18rem; line-height: 1.65; white-space: pre-wrap; }
+    .options { display: grid; gap: 10px; margin: 18px 0 22px; }
+    .option {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .option:hover { background: #f5f9fd; }
+    .option input { margin-top: 4px; flex: 0 0 auto; }
+    .question-nav { display: flex; justify-content: space-between; gap: 10px; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .stat {
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #f9fbfd;
+    }
+    .stat strong { display: block; font-size: 1.5rem; margin-bottom: 4px; }
+    .stat span { color: var(--muted); }
+    .filters { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .filters label { font-weight: 700; }
+    .filters select { min-height: 40px; padding: 7px 10px; border: 1px solid #bdcbd9; border-radius: 7px; }
+    .result-question { margin-top: 14px; }
+    .result-heading { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .result-heading h3 { line-height: 1.55; white-space: pre-wrap; }
+    .tag {
+      flex: 0 0 auto;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: .85rem;
+      font-weight: 700;
+      background: #edf1f5;
+    }
+    .tag.correct { color: #12652f; background: #e4f5e9; }
+    .tag.incorrect { color: #9c2525; background: #ffebeb; }
+    .tag.unanswered { color: #48566a; background: #edf1f5; }
+    .review-option { padding: 9px 11px; margin: 7px 0; border-radius: 7px; background: #f5f7fa; line-height: 1.5; white-space: pre-wrap; }
+    .review-option.correct-answer { color: #12652f; background: #e4f5e9; }
+    .review-option.chosen-wrong { color: #9c2525; background: #ffebeb; }
+    .explanation {
+      padding: 12px 14px;
+      margin-top: 12px;
+      border-left: 4px solid var(--blue);
+      border-radius: 4px;
+      background: #eef6fc;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+    .time { color: var(--muted); margin-top: 10px; font-size: .92rem; }
+    @media (max-width: 520px) {
+      .question-nav .btn { flex: 1; padding-inline: 9px; }
+      .result-heading { display: block; }
+      .result-heading .tag { display: inline-block; margin-bottom: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <h1>Subject-wise practice test</h1>
+    <p>વિષય પ્રમાણે ટેસ્ટ · કોઈ સમય મર્યાદા નથી · દરેક પ્રશ્નનો સમય પરિણામમાં જુઓ</p>
+  </header>
+
+  <main>
+    <section id="setup" class="panel">
+      <h2>Set up your test</h2>
+      <p class="intro">Choose a subject, take all its questions or set a question limit. A limited test is sampled evenly from the beginning to the end of that subject's list. You can optionally shuffle the selected question order.</p>
+      <p class="warning"><strong>Template only:</strong> The demo questions below are original examples, not questions from the referenced PDF. Import a JSON question bank that you own or are authorized to use.</p>
+
+      <div class="fields">
+        <div class="field">
+          <label for="subject">Subject</label>
+          <select id="subject"></select>
+        </div>
+        <div class="field">
+          <label for="testLength">Test length</label>
+          <select id="testLength">
+            <option value="all">Full test</option>
+            <option value="limited">Set a question limit</option>
+          </select>
+        </div>
+        <div class="field" id="limitField">
+          <label for="questionLimit">Question limit</label>
+          <input id="questionLimit" type="number" min="1" step="1" value="3">
+          <div class="help" id="limitHelp"></div>
+        </div>
+      </div>
+
+      <label class="check-row"><input id="shuffle" type="checkbox"><span>Randomize the selected question order</span></label>
+      <div class="button-row" style="margin-top: 18px">
+        <button id="start" class="btn" type="button">Start test</button>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--border);margin:24px 0">
+      <h3>Use your own question bank</h3>
+      <p class="help">Import a JSON file to replace the demo questions, or download a starter JSON and fill it in. Required question fields: <code>question</code>, <code>options</code>, <code>answer</code> (zero-based option index), and <code>explanation</code>.</p>
+      <div class="button-row">
+        <label class="btn secondary" for="bankFile">Import question bank</label>
+        <input id="bankFile" type="file" accept=".json,application/json" class="hidden">
+        <button id="downloadTemplate" class="btn secondary" type="button">Download JSON starter</button>
+      </div>
+      <p id="bankStatus" class="notice" aria-live="polite"></p>
+      <div id="error" class="error" role="alert"></div>
+    </section>
+
+    <section id="test" class="panel hidden" aria-live="polite">
+      <div class="test-bar">
+        <strong id="testSubject"></strong>
+        <span id="progress" class="progress"></span>
+      </div>
+      <div id="questionArea"></div>
+      <div class="question-nav">
+        <button id="previous" class="btn secondary" type="button">Previous</button>
+        <button id="saveNext" class="btn" type="button">Save &amp; Next</button>
+        <button id="submit" class="btn danger hidden" type="button">Submit test</button>
+      </div>
+    </section>
+
+    <section id="results" class="hidden">
+      <div class="panel">
+        <h2>Test results</h2>
+        <div id="summary" class="summary"></div>
+        <div class="filters">
+          <label for="resultFilter">Show questions</label>
+          <select id="resultFilter">
+            <option value="all">All</option>
+            <option value="incorrect">Incorrect</option>
+            <option value="correct">Correct</option>
+            <option value="unanswered">Not attempted</option>
+          </select>
+          <button id="backHome" class="btn secondary" type="button">Back to setup</button>
+        </div>
+      </div>
+      <div id="resultList"></div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const demoBank = {
+      subjects: [{
+        name: "Demo subject (replace with your own)",
+        questions: [
+          { question: "What is 2 + 2?", options: ["3", "4", "5", "6"], answer: 1, explanation: "Adding two and two gives four." },
+          { question: "Which number is even?", options: ["7", "9", "12", "15"], answer: 2, explanation: "12 is divisible by 2 with no remainder." },
+          { question: "What is 5 × 3?", options: ["8", "12", "15", "20"], answer: 2, explanation: "Five groups of three make fifteen." },
+          { question: "Which is the smallest value?", options: ["0.8", "0.08", "0.18", "0.5"], answer: 1, explanation: "0.08 is less than 0.18, 0.5, and 0.8." },
+          { question: "How many sides does a hexagon have?", options: ["Five", "Six", "Seven", "Eight"], answer: 1, explanation: "A hexagon is a polygon with six sides." }
+        ]
+      }]
+    };
+
+    const $ = (id) => document.getElementById(id);
+    let questionBank = demoBank;
+    let testQuestions = [];
+    let answers = [];
+    let questionTimes = [];
+    let position = 0;
+    let enteredAt = 0;
+    let submitted = false;
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    function showError(message) {
+      $("error").textContent = message;
+      $("error").style.display = "block";
+    }
+
+    function clearError() {
+      $("error").textContent = "";
+      $("error").style.display = "none";
+    }
+
+    function validateBank(value) {
+      if (!value || !Array.isArray(value.subjects) || value.subjects.length === 0) {
+        throw new Error('The JSON must contain a non-empty "subjects" array.');
+      }
+      value.subjects.forEach((subject, subjectIndex) => {
+        if (!subject || typeof subject.name !== "string" || !subject.name.trim()) {
+          throw new Error(`Subject ${subjectIndex + 1} needs a non-empty "name".`);
+        }
+        if (!Array.isArray(subject.questions) || subject.questions.length === 0) {
+          throw new Error(`Subject "${subject.name}" needs at least one question.`);
+        }
+        subject.questions.forEach((question, questionIndex) => {
+          const label = `Question ${questionIndex + 1} in "${subject.name}"`;
+          if (!question || typeof question.question !== "string" || !question.question.trim()) {
+            throw new Error(`${label} needs non-empty question text.`);
+          }
+          if (!Array.isArray(question.options) || question.options.length < 2 ||
+              question.options.some((option) => typeof option !== "string" || !option.trim())) {
+            throw new Error(`${label} needs at least two non-empty string options.`);
+          }
+          if (!Number.isInteger(question.answer) || question.answer < 0 || question.answer >= question.options.length) {
+            throw new Error(`${label} has an invalid "answer". Use a zero-based option index.`);
+          }
+          if (typeof question.explanation !== "string" || !question.explanation.trim()) {
+            throw new Error(`${label} needs a non-empty "explanation".`);
+          }
+        });
+      });
+      return value;
+    }
+
+    function selectedSubject() {
+      return questionBank.subjects[Number($("subject").value)];
+    }
+
+    function refreshSubjects() {
+      const previous = $("subject").value;
+      $("subject").innerHTML = questionBank.subjects.map((subject, index) =>
+        `<option value="${index}">${escapeHTML(subject.name)} (${subject.questions.length})</option>`
+      ).join("");
+      if (previous && Number(previous) < questionBank.subjects.length) $("subject").value = previous;
+      updateLimit();
+    }
+
+    function updateLimit() {
+      const subject = selectedSubject();
+      const count = subject ? subject.questions.length : 0;
+      $("questionLimit").max = String(count);
+      $("limitHelp").textContent = `This subject has ${count} question${count === 1 ? "" : "s"}.`;
+      $("limitField").classList.toggle("hidden", $("testLength").value !== "limited");
+    }
+
+    function evenlySpacedQuestions(questions, limit) {
+      if (limit >= questions.length) return questions.map((question, index) => ({ question, sourceIndex: index }));
+      if (limit === 1) {
+        const middle = Math.floor((questions.length - 1) / 2);
+        return [{ question: questions[middle], sourceIndex: middle }];
+      }
+      return Array.from({ length: limit }, (_, index) => {
+        const sourceIndex = Math.round(index * (questions.length - 1) / (limit - 1));
+        return { question: questions[sourceIndex], sourceIndex };
+      });
+    }
+
+    function shuffle(items) {
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      return items;
+    }
+
+    function beginTest() {
+      clearError();
+      const subject = selectedSubject();
+      if (!subject) {
+        showError("Choose a subject before starting the test.");
+        return;
+      }
+      const total = subject.questions.length;
+      let limit = total;
+      if ($("testLength").value === "limited") {
+        limit = Number($("questionLimit").value);
+        if (!Number.isInteger(limit) || limit < 1 || limit > total) {
+          showError(`Enter a whole-number limit from 1 to ${total}.`);
+          return;
+        }
+      }
+
+      testQuestions = evenlySpacedQuestions(subject.questions, limit);
+      if ($("shuffle").checked) shuffle(testQuestions);
+      answers = Array(testQuestions.length).fill(null);
+      questionTimes = Array(testQuestions.length).fill(0);
+      position = 0;
+      submitted = false;
+      $("testSubject").textContent = subject.name;
+      $("setup").classList.add("hidden");
+      $("results").classList.add("hidden");
+      $("test").classList.remove("hidden");
+      renderQuestion();
+      window.scrollTo(0, 0);
+    }
+
+    function recordCurrentTime() {
+      if (!submitted && enteredAt) {
+        questionTimes[position] += Math.max(0, performance.now() - enteredAt);
+        enteredAt = 0;
+      }
+    }
+
+    function renderQuestion() {
+      const item = testQuestions[position];
+      const question = item.question;
+      $("progress").textContent = `Question ${position + 1} of ${testQuestions.length}`;
+      $("questionArea").innerHTML =
+        `<div class="question-title">${escapeHTML(question.question)}</div>` +
+        `<div class="options">${question.options.map((option, index) =>
+          `<label class="option"><input type="radio" name="answer" value="${index}" ${answers[position] === index ? "checked" : ""}><span>${escapeHTML(option)}</span></label>`
+        ).join("")}</div>`;
+      $("questionArea").querySelectorAll('input[name="answer"]').forEach((input) => {
+        input.addEventListener("change", () => { answers[position] = Number(input.value); });
+      });
+      $("previous").disabled = position === 0;
+      $("saveNext").classList.toggle("hidden", position === testQuestions.length - 1);
+      $("submit").classList.toggle("hidden", position !== testQuestions.length - 1);
+      enteredAt = performance.now();
+    }
+
+    function moveTo(nextPosition) {
+      recordCurrentTime();
+      position = nextPosition;
+      renderQuestion();
+      window.scrollTo(0, 0);
+    }
+
+    function formatTime(milliseconds) {
+      const totalSeconds = Math.max(0, milliseconds / 1000);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = (totalSeconds % 60).toFixed(1).padStart(4, "0");
+      return `${minutes}m ${seconds}s`;
+    }
+
+    function questionStatus(index) {
+      if (answers[index] === null) return "unanswered";
+      return answers[index] === testQuestions[index].question.answer ? "correct" : "incorrect";
+    }
+
+    function finishTest() {
+      const unanswered = answers.filter((answer) => answer === null).length;
+      const confirmation = unanswered
+        ? `You have ${unanswered} unanswered question${unanswered === 1 ? "" : "s"}. Submit anyway?`
+        : "Submit your test and view the results?";
+      if (!window.confirm(confirmation)) return;
+      recordCurrentTime();
+      submitted = true;
+      renderResults();
+    }
+
+    function renderResults() {
+      const counts = { correct: 0, incorrect: 0, unanswered: 0 };
+      testQuestions.forEach((_, index) => { counts[questionStatus(index)]++; });
+      const percent = testQuestions.length ? Math.round(counts.correct * 100 / testQuestions.length) : 0;
+      $("summary").innerHTML = [
+        ["correct", "Correct"],
+        ["incorrect", "Incorrect"],
+        ["unanswered", "Not attempted"]
+      ].map(([key, label]) =>
+        `<div class="stat"><strong>${counts[key]}</strong><span>${label}</span></div>`
+      ).join("") + `<div class="stat"><strong>${percent}%</strong><span>Score</span></div>`;
+      $("test").classList.add("hidden");
+      $("results").classList.remove("hidden");
+      $("resultFilter").value = "all";
+      renderResultList();
+      window.scrollTo(0, 0);
+    }
+
+    function renderResultList() {
+      const filter = $("resultFilter").value;
+      const selected = testQuestions.map((item, index) => ({ item, index, status: questionStatus(index) }))
+        .filter((entry) => filter === "all" || entry.status === filter);
+      $("resultList").innerHTML = selected.length ? selected.map(({ item, index, status }) => {
+        const question = item.question;
+        const choiceList = question.options.map((option, choiceIndex) => {
+          const classes = ["review-option"];
+          if (choiceIndex === question.answer) classes.push("correct-answer");
+          if (answers[index] === choiceIndex && choiceIndex !== question.answer) classes.push("chosen-wrong");
+          let marker = "";
+          if (choiceIndex === question.answer) marker = " — correct answer";
+          else if (answers[index] === choiceIndex) marker = " — your answer";
+          return `<div class="${classes.join(" ")}">${escapeHTML(option)}${marker}</div>`;
+        }).join("");
+        const explanation = status === "incorrect" || status === "correct"
+          ? `<div class="explanation"><strong>Explanation:</strong> ${escapeHTML(question.explanation)}</div>`
+          : "";
+        const statusLabel = status === "correct" ? "Correct" : status === "incorrect" ? "Incorrect" : "Not attempted";
+        return `<article class="panel result-question">
+          <div class="result-heading">
+            <h3>${escapeHTML(question.question)}</h3>
+            <span class="tag ${status}">${statusLabel}</span>
+          </div>
+          ${choiceList}
+          ${explanation}
+          <div class="time">Time on this question: ${formatTime(questionTimes[index])}</div>
+        </article>`;
+      }).join("") : `<div class="panel">No questions match this filter.</div>`;
+    }
+
+    function downloadStarter() {
+      const starter = {
+        subjects: [{
+          name: "Your subject",
+          questions: [{
+            question: "Replace with your question",
+            options: ["Option A", "Option B", "Option C", "Option D"],
+            answer: 0,
+            explanation: "Add an explanation for the answer."
+          }]
+        }]
+      };
+      const blob = new Blob([JSON.stringify(starter, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "question-bank-starter.json";
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    $("subject").addEventListener("change", updateLimit);
+    $("testLength").addEventListener("change", updateLimit);
+    $("start").addEventListener("click", beginTest);
+    $("previous").addEventListener("click", () => { if (position > 0) moveTo(position - 1); });
+    $("saveNext").addEventListener("click", () => { if (position < testQuestions.length - 1) moveTo(position + 1); });
+    $("submit").addEventListener("click", finishTest);
+    $("resultFilter").addEventListener("change", renderResultList);
+    $("backHome").addEventListener("click", () => {
+      $("results").classList.add("hidden");
+      $("setup").classList.remove("hidden");
+      window.scrollTo(0, 0);
+    });
+    $("downloadTemplate").addEventListener("click", downloadStarter);
+    $("bankFile").addEventListener("change", async (event) => {
+      clearError();
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        questionBank = validateBank(parsed);
+        refreshSubjects();
+        $("bankStatus").textContent = `Loaded ${questionBank.subjects.length} subject${questionBank.subjects.length === 1 ? "" : "s"} from ${file.name}.`;
+      } catch (error) {
+        showError(`Could not load question bank: ${error.message}`);
+      } finally {
+        event.target.value = "";
+      }
+    });
+
+    refreshSubjects();
+  </script>
+</body>
+</html>

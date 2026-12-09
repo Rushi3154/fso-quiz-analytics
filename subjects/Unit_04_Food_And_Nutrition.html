@@ -1,0 +1,1512 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>એકમ 4 · ખોરાક અને પોષણ</title>
+<style>
+:root{
+  --navy:#142b4a;
+  --primary:#1d5fa7;
+  --primary-soft:#eaf2fc;
+  --border:#dce3ec;
+  --bg:#f3f6fa;
+  --text:#172334;
+  --muted:#64748b;
+  --green:#16a34a;
+  --green-bg:#ecfdf3;
+  --red:#dc2626;
+  --red-bg:#fff1f2;
+  --amber:#d97706;
+  --amber-bg:#fffbeb;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,'Noto Sans Gujarati','Nirmala UI',sans-serif;color:var(--text);background:var(--bg);line-height:1.5;-webkit-tap-highlight-color:transparent}
+button,label,select,input{touch-action:manipulation}
+body.in-exam .top{display:none}
+body.in-exam .foot{display:none}
+body.in-exam{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.top{background:var(--navy);color:#fff;padding:15px 18px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.top h1{font-size:20px;margin:0 0 4px;line-height:1.3}
+.top p{font-size:13px;margin:0;opacity:.88}
+.wrap{max-width:1000px;margin:0 auto;padding:12px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 1px 4px rgba(15,23,42,.04)}
+.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+
+/* Home subject grid (GSSSB reference style) */
+.subjgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.subjcard{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:14px;text-align:left;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:6px;min-height:84px}
+.subjcard:hover,.subjcard:active{background:var(--primary-soft);border-color:var(--primary)}
+.subjcard .utag{font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.3px}
+.subjcard .utitle{font-size:15px;font-weight:700;color:#142b4a;line-height:1.4}
+.subjcard .umeta{font-size:12px;color:var(--muted);margin-top:auto}
+
+/* Setup screen */
+.setup-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px}
+.setup-group{margin:14px 0}
+.setup-label{display:block;font-weight:700;font-size:14px;color:#142b4a;margin-bottom:8px}
+.select-box{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;font-family:inherit;background:#fff;color:var(--text)}
+.batch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:6px}
+.chip-btn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:11px 10px;font-size:13px;font-weight:700;color:#1d3554;cursor:pointer;text-align:center;transition:.15s;min-height:44px}
+.chip-btn:hover{background:var(--primary-soft)}
+.chip-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.toggle-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.chk-card{display:flex;align-items:center;gap:10px;border:1px solid #cbd5e1;border-radius:9px;padding:11px 13px;cursor:pointer;background:#fafcff;font-size:14px;font-weight:700;min-height:46px}
+.chk-card input{width:18px;height:18px;accent-color:var(--primary)}
+
+/* Sticky compact Exam Topbar */
+.exam-sticky{position:sticky;top:0;z-index:40;background:#142b4a;color:#fff;margin:-12px -12px 10px;padding:10px 14px;box-shadow:0 2px 10px rgba(15,23,42,.18)}
+.exam-top-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.exam-top-left{min-width:0;flex:1}
+.exam-top-title{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exam-top-sub{font-size:11px;opacity:.85;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.exam-top-right{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.timer{font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);padding:5px 9px;border-radius:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qtimer{font-size:12px;font-weight:800;color:#bbf7d0;background:rgba(22,163,74,.25);border:1px solid rgba(134,239,172,.35);padding:5px 8px;border-radius:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top-icon-btn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:7px 11px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px;white-space:nowrap}
+.top-submit-btn{border:0;background:#dc2626;color:#fff;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:800;cursor:pointer;min-height:36px;white-space:nowrap}
+
+/* Horizontal quick question strip + chapter pills */
+.qstrip-bar{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}
+.qstrip{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;flex:1;padding:2px 0}
+.qstrip::-webkit-scrollbar{display:none}
+.qp{flex:0 0 auto;min-width:34px;height:32px;padding:0 8px;border-radius:7px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#e2e8f0;font-size:12px;font-weight:700;cursor:pointer}
+.qp.ans{background:#16a34a;border-color:#22c55e;color:#fff}
+.qp.mark{background:#d97706;border-color:#f59e0b;color:#fff}
+.qp.cur{background:#fff;color:#142b4a;border-color:#fff;box-shadow:0 0 0 2px #60a5fa}
+
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sections{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
+.sec{white-space:nowrap;border:1px solid #cbd5e1;border-radius:20px;background:#fff;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;color:#1d3554}
+.sec.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* Question card + seamless transition */
+.q-stage{position:relative;overflow:hidden}
+@keyframes qSlideNext{from{opacity:.35;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes qSlidePrev{from{opacity:.35;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+.anim-next{animation:qSlideNext .16s cubic-bezier(.2,.8,.2,1)}
+.anim-prev{animation:qSlidePrev .16s cubic-bezier(.2,.8,.2,1)}
+
+.tag{font-size:12px;color:#475569;font-weight:700}
+.exam-pill{display:inline-block;background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;margin-left:6px}
+.qtitle{font-size:17px;font-weight:700;line-height:1.6;white-space:pre-wrap;margin:10px 0 14px;color:#0f172a}
+.opt{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1.5px solid #dbe3ed;border-radius:10px;margin:9px 0;line-height:1.5;cursor:pointer;transition:background .1s,border-color .1s,transform .08s;min-height:50px;background:#fff}
+.opt:hover{background:#f8fbff;border-color:#93c5fd}
+.opt:active{transform:scale(.992)}
+.opt.selected{border-color:var(--primary);background:#edf5ff;box-shadow:inset 4px 0 0 var(--primary)}
+.opt input{margin-top:4px;width:17px;height:17px;accent-color:var(--primary);flex-shrink:0}
+.swipe-hint{font-size:11px;color:#94a3b8;text-align:center;margin-top:8px}
+
+/* Sticky Bottom Action Bar for thumb-first phone control */
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;z-index:45;background:#fff;border-top:1px solid #cbd5e1;box-shadow:0 -3px 14px rgba(15,23,42,.08);padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+.bottom-inner{max-width:1000px;margin:0 auto;display:flex;gap:7px;align-items:center}
+.bbtn{border:0;border-radius:9px;padding:12px 12px;font-weight:800;font-size:14px;cursor:pointer;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;transition:transform .08s}
+.bbtn:active{transform:scale(.97)}
+.bbtn:disabled{opacity:.42;cursor:not-allowed}
+.bbtn-prev{background:#e7edf5;color:#1d3554;flex:1}
+.bbtn-clear{background:#f1f5f9;color:#475569;padding:12px 11px}
+.bbtn-mark{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:12px 11px}
+.bbtn-mark.is-marked{background:#d97706;color:#fff;border-color:#d97706}
+.bbtn-next{background:var(--primary);color:#fff;flex:1.7}
+
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;border-radius:8px;padding:11px 16px;font-weight:700;font-size:14px;background:var(--primary);color:#fff;cursor:pointer;min-height:44px}
+.btn:hover{filter:brightness(.95)}
+.btn.secondary{background:#e7edf5;color:#1d3554}
+.btn.warn{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.btn.danger{background:#b42318;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Slide-up Question Palette Drawer */
+.drawer-backdrop{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.52);backdrop-filter:blur(2px);display:flex;align-items:flex-end;justify-content:center}
+.drawer-sheet{background:#fff;width:100%;max-width:720px;max-height:82vh;border-radius:16px 16px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -8px 30px rgba(0,0,0,.22)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:8px}
+.drawer-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#475569;font-weight:700}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:middle;margin-right:4px;border:1px solid #cbd5e1}
+.drawer-filters{display:flex;gap:6px;flex-wrap:wrap}
+.palette-scroll{overflow-y:auto;padding:2px 2px 8px}
+.palette-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:7px}
+.pbtn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;height:40px;font-size:13px;font-weight:700;cursor:pointer;color:#334155}
+.pbtn.ans{background:#dcfce7;border-color:#16a34a;color:#14532d}
+.pbtn.mark{background:#fef3c7;border-color:#d97706;color:#78350f}
+.pbtn.cur{outline:2.5px solid var(--primary);outline-offset:1px;background:#eff6ff}
+@media(min-width:720px){
+  .drawer-backdrop{align-items:center;padding:16px}
+  .drawer-sheet{border-radius:14px;max-height:78vh}
+}
+
+/* Result & STEREOCHEMISTRY-style explanation cards */
+.score-hero{background:#eff6ff;border:1px solid #bfdbfe;padding:16px;border-radius:12px;margin-bottom:14px}
+.stat-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.stat-box{background:#fff;border:1px solid #dbeafe;border-radius:9px;padding:10px 8px;text-align:center}
+.stat-val{font-size:20px;font-weight:800;color:#142b4a;font-variant-numeric:tabular-nums}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:2px;font-weight:700}
+
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.fbtn{border:1px solid #cbd5e1;background:#fff;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;color:#334155}
+.fbtn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.fbtn.f-wrong.active{background:#dc2626;border-color:#dc2626}
+.fbtn.f-true.active{background:#16a34a;border-color:#16a34a}
+.fbtn.f-skip.active{background:#d97706;border-color:#d97706}
+
+/* Solution Card (STEREOCHEMISTRY.html style) */
+.solution-card{background:#fff;border:1px solid #dce3ec;border-radius:12px;padding:16px;margin:14px 0;box-shadow:0 3px 10px rgba(15,23,42,.04)}
+.solution-card.card-wrong{border-left:4px solid #dc2626}
+.solution-card.card-correct{border-left:4px solid #16a34a}
+.solution-card.card-skip{border-left:4px solid #d97706}
+.sol-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sol-badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.time-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#eef2ff;color:#1e3a8a;font-variant-numeric:tabular-nums}
+.solution-status{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:700}
+.solution-status.correct-answer{background:#e8f5e9;color:#2e7d32}
+.solution-status.wrong-answer{background:#ffebee;color:#c62828}
+.solution-status.not-attempted{background:#fff3e0;color:#e65100}
+.solution-question{background:#f8faff;border:1px solid #e2e8f0;border-radius:9px;padding:12px;margin-bottom:10px;font-size:15px;font-weight:700;color:#1e293b;line-height:1.55}
+
+.solution-option{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:9px 10px 9px 44px;margin-bottom:6px;position:relative;font-size:14px;color:#334155}
+.solution-option::before{content:attr(data-option);position:absolute;left:0;top:0;width:34px;height:100%;background:#f8faff;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--primary);border-right:1px solid #e2e8f0;border-radius:7px 0 0 7px}
+.solution-option.correct{background:#e8f5e9;border-color:#16a34a;border-width:2px;font-weight:700;color:#14532d}
+.solution-option.correct::before{background:#16a34a;color:#fff;border-right-color:#16a34a}
+.solution-option.user-incorrect{background:#ffebee;border-color:#dc2626;border-width:2px;color:#7f1d1d}
+.solution-option.user-incorrect::before{background:#dc2626;color:#fff;border-right-color:#dc2626}
+
+.solution-explanation{margin-top:12px;padding:13px 14px;background:#f8faff;border-radius:9px;border-left:4px solid var(--primary)}
+.solution-explanation.wrong-exp{background:#fff8f8;border-left-color:#dc2626}
+.solution-explanation h6{margin:0 0 6px;font-size:14px;font-weight:800;color:var(--primary);display:flex;align-items:center;gap:6px}
+.solution-explanation.wrong-exp h6{color:#b91c1c}
+.solution-explanation-content{color:#1e293b;font-size:14px;line-height:1.6}
+.wrong-callout{font-size:12px;font-weight:700;color:#991b1b;background:#fee2e2;padding:5px 9px;border-radius:6px;margin-bottom:8px;display:inline-block}
+
+.foot{font-size:12px;color:var(--muted);padding:10px 4px 24px;text-align:center}
+
+@media(max-width:640px){
+  .subjgrid{grid-template-columns:1fr}
+  .stat-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wrap{padding:8px}
+  .panel{padding:12px}
+  .qtitle{font-size:16px}
+  .btn{flex:1;min-width:110px}
+  .exam-sticky{margin:-8px -8px 8px;padding:8px 10px}
+  .exam-top-title{font-size:13px}
+  .qtimer,.timer{font-size:11px;padding:4px 7px}
+  .top-icon-btn,.top-submit-btn{font-size:12px;padding:6px 9px}
+  .opt{padding:12px;font-size:15px}
+  .bbtn{padding:11px 8px;font-size:13px}
+}
+/* Export / Print PDF Bar */
+.pdf-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px;padding:10px 12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px}
+.pdf-bar-lbl{font-size:12px;font-weight:800;color:#334155;margin-right:4px}
+.pdf-btn{border:1px solid #1d5fa7;background:#fff;color:#1d5fa7;border-radius:8px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:38px}
+.pdf-btn:hover{background:#eff6ff}
+.pdf-btn.pdf-wrong{border-color:#dc2626;color:#b91c1c;background:#fff5f5}
+.pdf-btn.pdf-wrong:hover{background:#fee2e2}
+.pdf-btn.pdf-all{background:#142b4a;border-color:#142b4a;color:#fff}
+.pdf-btn.pdf-all:hover{background:#1e3a5f}
+
+/* Print / Save-as-PDF Revision Sheet */
+#printArea{display:none}
+.print-sheet-hdr{border-bottom:2px solid #142b4a;padding-bottom:8px;margin-bottom:12px}
+.print-sheet-hdr h2{margin:0 0 4px;font-size:17px;color:#142b4a}
+.print-sheet-meta{font-size:12px;color:#334155;line-height:1.5}
+.print-card{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:0 0 10px;background:#fff;break-inside:avoid;page-break-inside:avoid}
+.print-card.card-wrong{border-left:4px solid #dc2626}
+.print-card.card-correct{border-left:4px solid #16a34a}
+.print-card.card-skip{border-left:4px solid #d97706}
+@media print{
+  @page{margin:10mm 11mm}
+  body,html{background:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;padding:0!important;margin:0!important}
+  header.top,#home,#setup,#exam,#result,.foot,.bottom-bar,.drawer-backdrop{display:none!important}
+  .wrap{max-width:none!important;padding:0!important;margin:0!important}
+  #printArea{display:block!important}
+  .print-card .solution-question{background:#f8faff!important;padding:8px 10px;margin-bottom:7px;font-size:13.5px}
+  .print-card .solution-option{padding:6px 8px 6px 38px;margin-bottom:4px;font-size:12.5px}
+  .print-card .solution-option.correct::after{content:' ✔ સાચો';font-weight:800;color:#15803d}
+  .print-card .solution-option.user-incorrect::after{content:' ✘ તમારો જવાબ';font-weight:800;color:#b91c1c}
+  .print-card .solution-explanation{margin-top:8px;padding:8px 10px;font-size:12.5px}
+  .print-card .solution-explanation-content{font-size:12.5px;white-space:pre-line}
+  .print-card .q-img{max-height:310px;width:auto;max-width:100%;display:block;margin:4px auto}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>એકમ 4 · ખોરાક અને પોષણ</h1>
+  <p>1 પ્રકરણ · 121 પ્રશ્નો · No Time Limit + પ્રશ્ન મુજબ સમય + ખોટા જવાબની સમજૂતી</p>
+</header>
+
+<main class="wrap">
+  <!-- HOME: Subject Selection -->
+  <section id="home" class="panel">
+    <b>પરીક્ષા શરૂ કરવા વિષય (Subject / એકમ) પસંદ કરો</b>
+    <p class="muted">કોઈ સમય મર્યાદા નથી · દરેક પ્રશ્નનો સમય અલગથી નોંધાશે · Full Test અથવા 50-50 MCQ ના સેટ અને Randomize વિકલ્પ ઉપલબ્ધ છે.</p>
+    <div id="subjGrid" class="subjgrid"></div>
+  </section>
+
+  <!-- SETUP: Range (Full vs 50 MCQ), Chapter & Randomize -->
+  <section id="setup" class="panel hidden">
+    <div class="setup-head">
+      <div>
+        <div class="tag" id="setupUnitTag"></div>
+        <h2 id="setupTitle" style="margin:4px 0;font-size:19px;color:#142b4a"></h2>
+        <div class="muted" id="setupMeta"></div>
+      </div>
+      <button class="btn secondary" id="backFromSetup">← બધા વિષયો</button>
+    </div>
+
+    <div class="setup-group">
+      <label class="setup-label" for="chapterSelect">પ્રકરણ પસંદ કરો (Chapter Filter):</label>
+      <select id="chapterSelect" class="select-box"></select>
+    </div>
+
+    <div class="setup-group">
+      <span class="setup-label">પ્રશ્નોની સંખ્યા / મોડ પસંદ કરો (Full Test અથવા 50 MCQ ના ક્રમિક સેટ):</span>
+      <div id="batchGrid" class="batch-grid"></div>
+    </div>
+
+    <div class="setup-group">
+      <span class="setup-label">વધારાના વિકલ્પો (Test Options):</span>
+      <div class="toggle-row">
+        <label class="chk-card"><input type="checkbox" id="optRandom"> પ્રશ્નોનો ક્રમ રેન્ડમ કરો (Randomize MCQs)</label>
+        <label class="chk-card"><input type="checkbox" id="optNeg" checked> નેગેટિવ માર્કિંગ (+1 / −0.25)</label>
+        <label class="chk-card"><input type="checkbox" id="optAutoNext"> વિકલ્પ પસંદ કરતા જ આગળનો પ્રશ્ન (Auto Next)</label>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="startTestBtn" style="font-size:15px;padding:12px 24px">પરીક્ષા શરૂ કરો (Start Test) →</button>
+      <button type="button" class="pdf-btn" id="exportSetupPdfBtn">📥 પસંદ કરેલ પ્રશ્નો PDF ડાઉનલોડ</button>
+    </div>
+  </section>
+
+  <!-- EXAM -->
+  <section id="exam" class="hidden">
+    <div class="exam-sticky">
+      <div class="exam-top-row">
+        <div class="exam-top-left">
+          <div class="exam-top-title" id="examTitle">Test</div>
+          <div class="exam-top-sub">
+            <span id="examMeta"></span>
+            <span id="progress"></span>
+          </div>
+        </div>
+        <div class="exam-top-right">
+          <div class="qtimer" id="qTimerDisplay">00:00</div>
+          <div class="timer" id="totalTimerDisplay">00:00:00</div>
+          <button class="top-icon-btn" id="openPaletteBtn" title="બધા પ્રશ્નો">☰ Grid</button>
+          <button class="top-submit-btn" id="submit">Submit</button>
+        </div>
+      </div>
+      <div class="qstrip-bar">
+        <div id="qStrip" class="qstrip"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:8px">
+      <div id="sections" class="sections"></div>
+      <div class="bar">
+        <span class="tag" id="sectionLabel"></span>
+        <span class="tag" id="qLabel" style="color:var(--primary);font-size:13px"></span>
+      </div>
+      <div id="questionStage" class="q-stage">
+        <div id="question"></div>
+      </div>
+      <div class="swipe-hint">ટિપ: ફોનમાં ડાબે/જમણે Swipe કરીને અથવા નીચેના બટનથી સરળતાથી પ્રશ્ન બદલી શકો છો</div>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="bottom-inner">
+        <button class="bbtn bbtn-prev" id="prev">‹ પાછળ</button>
+        <button class="bbtn bbtn-clear" id="clearAns" title="જવાબ સાફ કરો">Clear</button>
+        <button class="bbtn bbtn-mark" id="markReview" title="બાદમાં જોવા માટે માર્ક કરો">★</button>
+        <button class="bbtn bbtn-next" id="saveNext">Save &amp; Next ›</button>
+      </div>
+    </div>
+
+    <!-- Slide-up Palette Drawer -->
+    <div id="paletteOverlay" class="drawer-backdrop hidden">
+      <div class="drawer-sheet" role="dialog" aria-label="Question Palette">
+        <div class="drawer-head">
+          <b style="font-size:15px;color:#142b4a" id="paletteTitle">પ્રશ્ન નેવિગેટર</b>
+          <button class="btn secondary" id="closePaletteBtn" style="min-height:36px;padding:6px 12px;font-size:13px">✕ બંધ કરો</button>
+        </div>
+        <div class="drawer-legend" id="paletteLegend"></div>
+        <div class="drawer-filters" id="paletteFilters"></div>
+        <div class="sections" id="drawerChapters" style="padding:2px 0"></div>
+        <div class="palette-scroll">
+          <div id="paletteGrid" class="palette-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT & REVIEW -->
+  <section id="result" class="panel hidden">
+    <div id="scoreBox" class="score-hero"></div>
+    <div class="actions">
+      <button class="btn secondary" id="backHome">બધા વિષયો પર પાછા જાઓ</button>
+      <button class="btn" id="retakeSetup">ફરીથી આ વિષય સેટ કરો</button>
+    </div>
+    <div id="pdfBar" class="pdf-bar">
+      <span class="pdf-bar-lbl">📥 Direct PDF Download:</span>
+      <button type="button" class="pdf-btn pdf-wrong" id="exportWrongPdfBtn">📥 ખોટા પ્રશ્નો PDF ડાઉનલોડ (Wrong Revision)</button>
+      <button type="button" class="pdf-btn pdf-all" id="exportAllPdfBtn">📥 બધા પ્રશ્નો PDF ડાઉનલોડ (All + Solutions)</button>
+      <button type="button" class="pdf-btn" id="printFallbackBtn" title="બ્રાઉઝર Print ડાયલોગ દ્વારા Save as PDF">🖨 Print / Save PDF</button>
+    </div>
+    <div id="filterBar" class="filter-bar"></div>
+    <div id="review"></div>
+  </section>
+
+  <!-- DEDICATED PRINT / PDF SHEET -->
+  <section id="printArea" aria-hidden="true"></section>
+
+  <div class="foot">FSO All PYQs (ગુજરાત + FSSAI + અન્ય રાજ્યો) · કોઈ સમય મર્યાદા નથી · દરેક પ્રશ્નનો સમય અને ખોટા જવાબની સમજૂતી Submit પછી જોવા મળશે.</div>
+</main>
+
+<script>
+const DB = {"units":[{"id":4,"title":"એકમ 4 · ખોરાક અને પોષણ","chapters":[15]}],"chapters":{"15":{"title":"પોષક જરૂરિયાતો, ઊણપના રોગો અને પોષણ કાર્યક્રમો","questions":[{"n":1,"q":"નીચેનામાંથી કયો રોગ પ્રોટીનની ઊણપથી થાય છે?","o":["એનિમિયા","હાઇપોથાયરોડિઝમ","ક્વોશિયોર્કર","સ્કર્વી"],"a":2,"exp":"ક્વોશિયોર્કર પ્રોટીનની ઊણપથી થાય છે, મોટે ભાગે 1–4 વર્ષનાં ધાવણ છૂટેલાં બાળકોમાં; સોજો, moon face અને ﬂag sign તેનાં ચિહ્ન છે. એનિમિયા લોહ-ફોલેટ-B12ની, હાઇપોથાયરોડિઝમ આયોડિનની અને સ્કર્વી વિટામિન Cની ઊણપથી થાય છે.","exam":"GMC 2024"},{"n":2,"q":"પેલાગ્રા રોગ નીચેનામાંથી કયા અનાજના સેવન સાથે સંકળાયેલો છે?","o":["મકાઈ","ચોખા","ઘઉં","રાગી (નાગલી)"],"a":0,"exp":"મકાઈ. મકાઈમાં નિયાસિન (B3) બંધાયેલા રૂપમાં હોય છે અને ટ્રિપ્ટોફેન પણ ઓછો હોય છે, તેથી મકાઈ પર જીવતી વસ્તીમાં પેલાગ્રા થાય છે. ચોખા સાથે ગૂંચવશો નહીં: પોલિશ કરેલા ચોખા બેરીબેરી (B1) સાથે જોડાયેલા છે.","exam":"GMC 2024"},{"n":3,"q":"નીચેનામાંથી કયો ખોરાક સૌથી ઓછી કેલરી આપશે?","o":["એક કપ કાળી કોફી","એક કપ ખાંડવાળું દહીં","એક કપ સાદું દૂધ","એક કપ ફ્લેવર્ડ દૂધ"],"a":0,"exp":"કાળી કોફી, કારણ કે ખાંડ-દૂધ વગર તેમાં ઊર્જા લગભગ શૂન્ય (2–5 kcal) છે. એક કપ સાદા દૂધમાં આશરે 130–150 kcal હોય, અને ખાંડવાળું દહીં કે ફ્લેવર્ડ દૂધ તેથી પણ વધુ ઊર્જા આપે.","exam":"GMC 2021"},{"n":4,"q":"રાષ્ટ્રીય ખાદ્ય સુરક્ષા અધિનિયમ (National Food Security Act) રજૂ કરવાની જાહેરાત કોણે કરી હતી?","o":["પ્રણવ મુખર્જી","મનમોહન સિંહ","પી. ચિદમ્બરમ","અરુણ જેટલી"],"a":0,"exp":"આ જાહેરાત પ્રણવ મુખર્જીએ કરી હતી. તેઓ તે વખતે નાણામંત્રી હતા અને 2009ના બજેટ ભાષણમાં તેમણે રાષ્ટ્રીય ખાદ્ય સુરક્ષા અધિનિયમ લાવવાની વાત કરી. પછી 2013માં રાષ્ટ્રપતિ તરીકે તેમણે જ વટહુકમ બહાર પાડ્યો, અને અધિનિયમ 10 સપ્ટેમ્બર 2013ના રોજ સૂચિત થયો; તે 5 જુલાઈ 2013 (વટહુકમની તારીખ)થી અમલમાં આવેલો ગણાય છે.","exam":"GSSSB 2018"},{"n":5,"q":"100 ગ્રામ ખોરાક દીઠ કેલ્શિયમનો સૌથી સમૃદ્ધ સ્રોત કયો છે?","o":["દૂધ","રાગી","બદામ","તલ"],"a":3,"exp":"તલ સાચો જવાબ છે. 100 ગ્રામ તલમાં આશરે 1000–1450 mg કેલ્શિયમ હોય છે (છોતરાં સહિતના તલમાં વધુ). સરખામણીમાં રાગીમાં આશરે 344 mg, બદામમાં આશરે 230 mg અને ગાયના દૂધમાં આશરે 120 mg/100 ગ્રામ હોય છે. ધ્યાન રાખજો: દૂધનું કેલ્શિયમ સહેલાઈથી શોષાય છે અને રોજ લેવાય છે, પણ 100 ગ્રામ દીઠ માત્રામાં તલ અને રાગી આગળ છે. અનાજમાં રાગી સૌથી વધુ કેલ્શિયમ ધરાવે છે.","exam":"FSSAI TO 01-10-2022"},{"n":6,"q":"નીચેનામાંથી લોહ (iron)નો સૌથી સમૃદ્ધ સ્રોત કયો છે?","o":["મેથીની ભાજી","ગોળ","રામતલ (Niger seeds)","સરગવાનાં પાન"],"a":2,"exp":"રામતલ (Niger seeds, Guizotia abyssinica) સાચો જવાબ છે. ICMR-NINના ખાદ્ય કોષ્ટક મુજબ તેમાં આશરે 56 mg લોહ/100 ગ્રામ છે, જે આપેલા વિકલ્પોમાં સૌથી વધુ છે. ગોળમાં આશરે 11 mg, મેથીની ભાજીમાં આશરે 2–16 mg (કોષ્ટકની આવૃત્તિ પ્રમાણે) અને સરગવાનાં પાનમાં આશરે 1–7 mg/100 ગ્રામ લોહ હોય છે. વનસ્પતિનું લોહ (નૉન- હીમ) વિટામિન C સાથે લેવાથી વધુ શોષાય છે, એટલે ભાજી સાથે લીંબુ નીચોવવું સારું.","exam":"FSSAI TO 01-10-2022"},{"n":7,"q":"નખ પર સફેદ ટપકાં (white spotting of nails) કઈ ઊણપને કારણે થાય છે?","o":["કેલ્શિયમ","ઝિંક","મેગ્નેશિયમ","લોહ"],"a":1,"exp":"નખ પરનાં સફેદ ટપકાં (લ્યુકોનિકિયા) પરંપરાગત રીતે ઝિંકની ઊણપનું ચિહ્ન ગણાય છે. ઝિંક કોષ વિભાજન અને કેરાટિન બનવા માટે જરૂરી છે, તેથી તેની ઊણપ નખ, વાળ અને ચામડી પર દેખાય છે. લોહની ઊણપમાં નખ ચમચી જેવા (koilonychia) અને ફિક્કા થાય છે. આમ તો રોજિંદા જીવનમાં સફેદ ટપકાંનું સૌથી સામાન્ય કારણ નખને લાગેલી નાની ઈજા હોય છે.","exam":"FSSAI TO 01-10-2022"},{"n":8,"q":"નીચેનામાંથી કયો આહાર પર્નિશિયસ એનિમિયા (pernicious anaemia) કરે તેવી સૌથી વધુ શક્યતા છે?","o":["શાકાહારી આહાર","ભૂમધ્ય (Mediterranean) આહાર","માંસાહારી (Carnivore) આહાર","વીગન (Vegan) આહાર"],"a":3,"exp":"વીગન આહાર. B12 કુદરતી રીતે ફક્ત પ્રાણીજ ખોરાક (દૂધ, ઈંડાં, માંસ)માં મળે છે, અને વીગન લોકો દૂધ-દહીં પણ લેતા નથી; તેથી B12ની ઊણપથી મેગાલોબ્લાસ્ટિક એનિમિયાનું જોખમ સૌથી વધુ છે. દૂધ લેતા શાકાહારીને થોડું B12 મળે છે. ખરેખર તો પર્નિશિયસ એનિમિયા ‘ઇન્ટ્રિન્સિક ફેક્ટર’ સામેનો ઓટોઇમ્યુન રોગ છે, પણ આહારની ઊણપ એવું જ ચિત્ર આપે છે.","exam":"FSSAI TO 01-10-2022"},{"n":9,"q":"ઊણપ અટકાવવા NIN/ICMRની ‘My Plate for the Day’ મુજબ પુખ્ત વ્યક્તિએ દૂધ અને સૂકો મેવો-તેલીબિયાં કેટલા પ્રમાણમાં લેવાં જોઈએ?","o":["100 મિ.લિ. દૂધ અને 50 ગ્રામ સૂકો મેવો-તેલીબિયાં","300 મિ.લિ. દૂધ અને 30 ગ્રામ સૂકો મેવો-તેલીબિયાં","200 મિ.લિ. દૂધ અને 40 ગ્રામ સૂકો મેવો-તેલીબિયાં","500 મિ.લિ. દૂધ અને 25 ગ્રામ સૂકો મેવો-તેલીબિયાં"],"a":1,"exp":"સાચો જવાબ 300 મિ.લિ. દૂધ અને 30 ગ્રામ સૂકો મેવો-તેલીબિયાં છે. પરીક્ષા વખતે ‘My Plate for the Day’ (2000 kcal)માં આ જ પ્રમાણ હતું. હવે ‘ભારતીયો માટે આહાર માર્ગદર્શિકા, 2024’માં દૂધ 300 મિ.લિ. યથાવત છે અને સૂકો મેવો-તેલીબિયાં 35 ગ્રામ થયાં છે. 300 મિ.લિ. એટલે રોજનો આશરે દોઢ ગ્લાસ દૂધ.","exam":"FSSAI TO 01-10-2022"},{"n":10,"q":"NIN/ICMRની ‘My Plate for the Day’માં દર્શાવેલા ખાદ્ય જૂથોના પ્રમાણમાં સેવન અંગે નીચેનામાંથી કયું સાચું છે? 1. ફાઇટોન્યુટ્રિયન્ટ અને જૈવસક્રિય સંયોજનો મેળવવા દરેક ખાદ્ય જૂથમાં વૈવિધ્યની ભલામણ કરે છે. 2. ‘છુપી ભૂખ’ (Hidden hunger) અટકાવવામાં મદદ કરે છે, આરોગ્યને પ્રોત્સાહન આપે છે અને રોગોથી રક્ષણ આપે છે. 3. આખાં ફળને બદલે ફળ અને શાકભાજીના રસનું ભરપૂર સેવન પ્રોત્સાહિત કરે છે. 4. ચોક્કસ તબીબી સ્થિતિની સારવાર માટે ખાસ આયોજિત છે.","o":["1, 2, 3 અને 4 બધાં સાચાં છે","ફક્ત 1, 2 અને 3 સાચાં છે","ફક્ત 1 અને 2 સાચાં છે","1, 2, 3 અને 4 બધાં ખોટાં છે"],"a":2,"exp":"ફક્ત 1 અને 2 સાચાં છે. My Plate દરેક જૂથમાં વૈવિધ્ય (જુદાં અનાજ, જુદા રંગનાં શાક-ફળ) રાખવાનું કહે છે, જેથી સૂક્ષ્મ પોષક તત્ત્વો અને ફાઇટોકેમિકલ્સ મળે, છુપી ભૂખ અટકે અને રોગોથી રક્ષણ મળે. વિધાન 3 ઊંધું છે: તે આખાં ફળ ખાવાનું કહે છે, કારણ કે રસમાં રેસા ઓછા અને મુક્ત શર્કરા વધુ છે. વિધાન 4 ખોટું છે, કારણ કે આ તંદુરસ્ત લોકોની સામાન્ય માર્ગદર્શિકા છે, રોગનો આહાર નથી.","exam":"FSSAI TO 01-10-2022"},{"n":11,"q":"ધૂમ્રપાન છોડવું મુશ્કેલ લાગતું હોય પણ બિનચેપી રોગો (NCDs) અટકાવવા માગતા તંદુરસ્ત યુવાનને કઈ સલાહ આપવી યોગ્ય ગણાય? 1. સંતૃપ્ત ચરબી અને ટ્રાન્સ ચરબી ટાળો, MUFA અને PUFA વાપરો. 2. સાદી શર્કરાનું કુલ સેવન ઘટાડો. 3. પૂરતો આરામ કરો અને બેઠાડુ જીવનશૈલી અપનાવો. 4. સિગારેટ પીવાને બદલે ધુમાડા વગરનું તમાકુ (smokeless tobacco) અપનાવો.","o":["ફક્ત 1, 2 અને 3 સાચાં છે","1, 2, 3 અને 4 બધાં સાચાં છે","1, 2, 3 અને 4 બધાં ખોટાં છે","ફક્ત 1 અને 2 સાચાં છે"],"a":3,"exp":"ફક્ત 1 અને 2 સાચી સલાહ છે. સંતૃપ્ત-ટ્રાન્સ ચરબીને બદલે MUFA- PUFA અને ઓછી ખાંડથી હૃદયરોગ, ડાયાબિટીસ અને સ્થૂળતાનું જોખમ ઘટે; FSSAI મુજબ તેલ-ચરબીમાં ટ્રાન્સ ચરબી 2%થી વધુ ન હોવી જોઈએ. બેઠાડુ જીવન પોતે NCDનું મોટું જોખમ છે (3 ખોટું), અને ગુટખા- ખૈની જેવું ધુમાડા વગરનું તમાકુ મોંનું કેન્સર અને હૃદયરોગ કરે છે (4 ખોટું).","exam":"FSSAI TO 01-10-2022"},{"n":12,"q":"સ્તંભ I માં આપેલાં પોષક તત્ત્વોને સ્તંભ II માં આપેલા સમૃદ્ધ સ્રોત સાથે જોડો. યાદી-I યાદી-II P. કોલેસ્ટેરોલ 1. ટોફુ Q. એસ્કોર્બિક એસિડ 2. અળવીનાં લીલાં પાન (Colocasia leaves) R. પ્રોટીન 3. માખણ S. કેરોટીન 4. જામફળ (સફેદ)","o":["P-4, Q-2, R-1, S-3","P-1, Q-2, R-3, S-4","P-4, Q-1, R-2, S-3","P-3, Q-4, R-1, S-2"],"a":3,"exp":"સાચું જોડાણ P-3, Q-4, R-1, S-2 છે. કોલેસ્ટેરોલ ફક્ત પ્રાણીજ ખોરાકમાં હોય, એટલે માખણ (આશરે 250 mg/100 ગ્રામ) તેનો સ્રોત છે. સફેદ જામફળમાં વિટામિન C આશરે 200 mg/100 ગ્રામ જેટલું હોય છે. સોયાબીનમાંથી બનતું ટોફુ પ્રોટીન આપે છે, અને અળવીનાં લીલાં પાન β - કેરોટીનથી ભરપૂર છે. યાદ રાખો: વનસ્પતિ ખોરાકમાં કોલેસ્ટેરોલ હોતું જ નથી.","exam":"FSSAI TO 01-10-2022"},{"n":13,"q":"નીચેનામાંથી કયો રોગ ઝિંકની ઊણપથી થાય છે?","o":["ક્રેટિનિઝમ (Cretinism)","એક્રોડર્મેટાઇટિસ એન્ટેરોપેથિકા (Acrodermatitis Enteropathica)","એમેનોરિયા (Amenorrhea)","અનિદ્રા (Insomnia)"],"a":1,"exp":"એક્રોડર્મેટાઇટિસ એન્ટેરોપેથિકા ઝિંકની ઊણપનો રોગ છે. તેમાં આંતરડામાંથી ઝિંક શોષવાની જનીનગત ખામી હોય છે (ZIP4 વાહક). મોં, ગુદા અને હાથપગ પાસે ચામડી પર સોજો, ઝાડા અને વાળ ખરવા જોવા મળે છે, અને ઝિંક આપવાથી દર્દી સાજો થાય છે. ક્રેટિનિઝમ ગર્ભાવસ્થામાં આયોડિનની ઊણપથી થાય; એમેનોરિયા અને અનિદ્રા કોઈ એક પોષક તત્ત્વની ઊણપના રોગ નથી.","exam":"FSSAI CFSO 01-10-2022"},{"n":14,"q":"સ્નાયુ દ્રવ્ય (muscle mass) બનાવવામાં કયું મેક્રો પોષક તત્ત્વ મુખ્ય ભૂમિકા ભજવે છે?","o":["ખનિજ","કાર્બોહાઇડ્રેટ","ચરબી","પ્રોટીન"],"a":3,"exp":"પ્રોટીન સાચો જવાબ છે, કારણ કે સ્નાયુ પોતે જ એક્ટિન અને માયોસિન જેવાં પ્રોટીનના બનેલા છે. ખોરાકનું પ્રોટીન એમિનો એસિડ (ખાસ કરીને લ્યુસિન) આપે છે, જેમાંથી નવું સ્નાયુ-પ્રોટીન બને છે; તેથી પ્રોટીનને શરીર બાંધનાર પોષક તત્ત્વ કહે છે. કાર્બોહાઇડ્રેટ અને ચરબી મુખ્યત્વે ઊર્જા આપે છે, અને ખનિજ મેક્રો પોષક તત્ત્વ જ નથી. ICMR-NIN 2020 મુજબ પુખ્ત માટે પ્રોટીનની RDA 0.83 ગ્રામ/કિ.ગ્રા./દિવસ છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":15,"q":"નીચેનામાંથી કઈ વિટામિન Eની ઊણપની અસર છે?","o":["કમળો (Jaundice)","ક્રેટિનિઝમ","ચામડીની એલર્જી","નબળું રોગપ્રતિકારક તંત્ર"],"a":3,"exp":"નબળું રોગપ્રતિકારક તંત્ર સાચો જવાબ છે. વિટામિન E (આલ્ફા- ટોકોફેરોલ) એન્ટિઓક્સિડન્ટ છે, એટલે કે કોષની દીવાલની ચરબીને બગડતી (ઓક્સિડેશનથી) બચાવે છે. તેની ઊણપથી T-કોષો બરાબર કામ કરતા નથી, ઉપરાંત ચેતા-સ્નાયુની નબળાઈ (ataxia) અને અકાળ જન્મેલાં શિશુમાં હીમોલાઇટિક એનિમિયા થાય છે. કમળો યકૃતના રોગ કે રક્તકણ તૂટવાથી થાય, અને ક્રેટિનિઝમ આયોડિનની ઊણપથી.","exam":"FSSAI CFSO 01-10-2022"},{"n":16,"q":"‘પેટેકી’ (Petechiae — ચામડી નીચે નાનાં લાલ ટપકાં) કયા વિટામિનની ઊણપથી થાય છે?","o":["વિટામિન A","વિટામિન D","વિટામિન E","વિટામિન C"],"a":3,"exp":"વિટામિન C. તે કોલેજન બનાવવા જરૂરી છે, જે નસોની દીવાલ મજબૂત રાખે છે; ઊણપ (સ્કર્વી)માં નાની નસો ફાટી ચામડી નીચે, ખાસ કરીને વાળના મૂળ પાસે, લાલ ટપકાં થાય, પેઢાંમાંથી લોહી નીકળે અને ઘા મોડા રુઝાય. વિટામિન Kની ઊણપથી પણ લોહી નીકળે, પણ તે વિકલ્પમાં નથી.","exam":"FSSAI CFSO 01-10-2022"},{"n":17,"q":"કાર્ડિયાક બેરીબેરી (Cardiac beri beri) કોની ઊણપથી થાય છે?","o":["થાયમિન (Thiamin)","નિયાસિન (Niacin)","કોલેસ્ટેરોલ","રિબોફ્લેવિન"],"a":0,"exp":"કાર્ડિયાક બેરીબેરી થાયમિન (વિટામિન B1)ની ઊણપથી થાય છે. તેને ભીની (wet) બેરીબેરી પણ કહે છે: હૃદયના સ્નાયુને ઊર્જા ન મળવાથી હૃદય મોટું થાય, હાર્ટ ફેલ્યોર થાય અને પગ-શરીરે સોજો આવે. સૂકી બેરીબેરીમાં ચેતાઓ પર અસર થાય છે. નિયાસિનની ઊણપથી પેલાગ્રા અને રિબોફ્લેવિનની ઊણપથી એરિબોફ્લેવિનોસિસ થાય; કોલેસ્ટેરોલ તો શરીર જાતે બનાવે છે. પોલિશ કરેલા ચોખા પર નભતી વસ્તીમાં બેરીબેરી વધુ જોવા મળે.","exam":"FSSAI CFSO 01-10-2022"},{"n":18,"q":"ICMRની પાંચ ખાદ્ય જૂથ પદ્ધતિમાં પાંચમું જૂથ કયું છે?","o":["દૂધ અને ઈંડાં","ચરબી અને ખાંડ","કઠોળ","શાકભાજી અને ફળ"],"a":1,"exp":"પાંચમું જૂથ ચરબી અને ખાંડ છે. ICMRનાં પાંચ જૂથ ક્રમમાં આ પ્રમાણે છે: (1) અનાજ, મિલેટ અને તેની બનાવટો, (2) કઠોળ અને દાળ, (3) દૂધ, ઈંડાં અને માંસ-માછલી, (4) ફળ અને શાકભાજી, (5) ચરબી-તેલ અને ખાંડ- ગોળ. છેલ્લું જૂથ મુખ્યત્વે ઊર્જા આપે છે અને સૌથી ઓછું લેવાનું હોય છે. ક્રમ યાદ રાખવા ‘અ-ક-દૂ-ફ-ચ’ બોલી જુઓ.","exam":"FSSAI CFSO 01-10-2022"},{"n":19,"q":"ICMR/NINની માર્ગદર્શિકા મુજબ 2000 kcal આહાર લેતા પુખ્ત માટે અનાજ અને પોષક અનાજ (nutricereals)માંથી મળતી ઊર્જાનું પ્રમાણ કેટલું છે?","o":["35%","45%","25%","70%"],"a":1,"exp":"સાચો જવાબ 45% છે. ‘My Plate for the Day’ (2000 kcal) મુજબ કુલ ઊર્જાનો આશરે 45% ભાગ અનાજ અને મિલેટ (શ્રી અન્ન)માંથી આવવો જોઈએ; DGI 2024 કહે છે કે 45%થી વધુ નહીં. કઠોળ-ઈંડાં- માંસમાંથી આશરે 14–15% અને દૂધમાંથી આશરે 11% ઊર્જા આવે. આપણા સામાન્ય આહારમાં તો અનાજમાંથી 60–70% ઊર્જા આવે છે, જે વધુ પડતી છે; 70%નો વિકલ્પ આ કારણે લલચાવે છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":20,"q":"ફ્લોરોસિસ (Fluorosis)નાં ચિહ્નો અને લક્ષણો કયાં છે? 1. જેનુ વાલ્ગમ (Genu valgum — ઘૂંટણ અંદર તરફ વળવા) 2. દાંત પર ડાઘ (Mottled teeth) 3. લેથિરિઝમ (Lathyrism) 4. કંજંક્ટિવલ ઝેરોસિસ (Conjunctival Xerosis)","o":["ફક્ત 1, 2 અને 3 સાચાં છે","1, 2, 3 અને 4 બધાં ખોટાં છે","1, 2, 3 અને 4 બધાં સાચાં છે","ફક્ત 1 અને 2 સાચાં છે"],"a":3,"exp":"ફક્ત 1 અને 2 સાચાં છે. પીવાના પાણીમાં ફ્લોરાઇડ 1.5 mg/Lથી વધુ હોય તો દાંત પર પીળા-કથ્થઈ ડાઘ (mottled teeth) પડે અને હાડકાંમાં પણ ફ્લોરોસિસ થાય; જુવાર પર આધાર રાખતા વિસ્તારોમાં ઘૂંટણ અંદર વળવા (genu valgum) પણ જોવા મળે. લેથિરિઝમ કેસરી દાળના ODAP ઝેરથી થતો લકવો છે, અને કંજંક્ટિવલ ઝેરોસિસ વિટામિન Aની ઊણપનું ચિહ્ન છે. પાણીમાંથી ફ્લોરાઇડ દૂર કરવા નાલગોંડા પદ્ધતિ વપરાય છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":21,"q":"નીચેનામાંથી કયાં રિબોફ્લેવિનની ઊણપનાં લક્ષણો છે? 1. એંગ્યુલર સ્ટોમેટાઇટિસ (Angular stomatitis — મોંના ખૂણા ફાટવા) 2. ગ્લોસાઇટિસ (Glossitis — જીભનો સોજો) 3. પેલાગ્રા (Pellagra) 4. ડિપ્રેશન (Depression)","o":["ફક્ત 1 અને 2 સાચાં છે","1, 2, 3 અને 4 બધાં સાચાં છે","1, 2, 3 અને 4 બધાં ખોટાં છે","ફક્ત 1, 2 અને 3 સાચાં છે"],"a":0,"exp":"ફક્ત 1 અને 2 સાચાં છે. રિબોફ્લેવિન (B2)ની ઊણપમાં મોંના ખૂણા ફાટે (angular stomatitis), હોઠ ફાટે (cheilosis), જીભ જાંબલી રંગની અને સૂજેલી (glossitis) થાય અને આંખમાં બળતરા થાય. પેલાગ્રા નિયાસિન (B3)ની ઊણપ છે, જેમાં 3D દેખાય: ચામડીનો સોજો (dermatitis), ઝાડા (diarrhoea) અને યાદશક્તિ-બુદ્ધિ ઘટવી (dementia). ડિપ્રેશન પણ વધારે નિયાસિન, B6 કે B12ની ઊણપ સાથે જોડાય છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":22,"q":"વિટામિન Aની ઊણપનાં ક્લિનિકલ ચિહ્નો કયાં છે? 1. બિટોટ સ્પોટ (Bitot spots) 2. કોર્નિયલ ઝેરોસિસ (Corneal Xerosis) 3. એન્સેફાલોપથી (Encephalopathy) 4. એક્રોડર્મેટાઇટિસ એન્ટેરોપેથિકા","o":["ફક્ત 1 અને 2 સાચાં છે","1, 2, 3 અને 4 બધાં ખોટાં છે","ફક્ત 1, 2 અને 3 સાચાં છે","1, 2, 3 અને 4 બધાં સાચાં છે"],"a":0,"exp":"ફક્ત 1 અને 2 સાચાં છે. વિટામિન Aની ઊણપ (ઝેરોફ્થાલ્મિયા)ના WHO તબક્કા: રતાંધળાપણું (XN), કંજંક્ટિવલ ઝેરોસિસ (X1A), બિટોટ સ્પોટ (X1B), કોર્નિયલ ઝેરોસિસ (X2) અને કેરાટોમેલેશિયા (X3). બિટોટ સ્પોટ એટલે આંખના સફેદ ભાગ પર ફીણ જેવા ત્રિકોણ ડાઘ. એન્સેફાલોપથી (વર્નિકે) થાયમિનની ઊણપ સાથે અને એક્રોડર્મેટાઇટિસ એન્ટેરોપેથિકા ઝિંકની ઊણપ સાથે જોડાયેલ છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":23,"q":"રાષ્ટ્રીય ખાદ્ય સુરક્ષા અધિનિયમ (National Food Security Act), 2013 અંગે નીચેનામાંથી કયું વિધાન ખોટું છે?","o":["જાહેર વિતરણ વ્યવસ્થા (PDS) દ્વારા સબસિડીવાળું અનાજ આપે છે","સ્ત્રીઓ અને બાળકોના પોષણ સહાય પર ખાસ ભાર મૂકે છે","ગ્રામીણ વસ્તીના 100% સુધી અને શહેરી વસ્તીના 75% સુધી આવરી લે છે","ઉપરનામાંથી કોઈ નહીં"],"a":2,"exp":"‘ગ્રામીણ 100% અને શહેરી 75%’ ખોટું છે. NFSA, 2013 ગ્રામીણ વસ્તીના 75% સુધી અને શહેરી વસ્તીના 50% સુધી, એટલે કુલ આશરે બે-તૃતીયાંશ (81 કરોડથી વધુ) લોકોને આવરે છે. તે PDS દ્વારા દર મહિને વ્યક્તિ દીઠ 5 કિ.ગ્રા. (AAY કુટુંબને 35 કિ.ગ્રા.) અનાજ આપે છે, અને સગર્ભા-ધાત્રી માતાઓ (ઓછામાં ઓછા ₹6,000 માતૃત્વ લાભ) તથા 6 મહિનાથી 14 વર્ષનાં બાળકોના પોષણ પર ભાર મૂકે છે. 1 જાન્યુઆરી 2024થી પાંચ વર્ષ માટે અનાજ મફત છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":24,"q":"શરીરના બંધારણીય ઘટકો બનાવવા અને જાળવવા માટે જરૂરી મુખ્ય મેક્રો પોષક તત્ત્વ કયું છે?","o":["કાર્બોહાઇડ્રેટ","પ્રોટીન","ચરબી","ઉપરનામાંથી કોઈ નહીં"],"a":1,"exp":"પ્રોટીન સાચો જવાબ છે. સ્નાયુ, ચામડી, વાળ, હાડકાંનું કોલેજન માળખું, ઉત્સેચકો, હોર્મોન અને એન્ટિબોડી બધાં પ્રોટીનમાંથી બને છે; એટલે શરીર બાંધવા અને ઘસાયેલી પેશી સમી કરવા પ્રોટીન જોઈએ. કાર્બોહાઇડ્રેટ મુખ્યત્વે ઊર્જા આપે છે. ચરબી ઊર્જાનો સંગ્રહ કરે અને કોષપટલમાં હોય, છતાં બંધારણનો મુખ્ય ઘટક પ્રોટીન જ છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":25,"q":"જુદા-જુદા વર્ગનાં આહાર પ્રોટીન એવી રીતે ભેળવવાં કે એકની ઊણપ બીજાના વધારાથી સંતુલિત થાય — આ પદ્ધતિને શું કહે છે?","o":["પ્રોટીનની ગુણવત્તા (Protein quality)","પ્રોટીનની પાચ્યતા (Protein digestibility)","પ્રોટીન પૂરકતા (Protein complementation)","નાઇટ્રોજન સંતુલન (Nitrogen balance)"],"a":2,"exp":"આને પ્રોટીન પૂરકતા (Protein complementation) કહે છે. અનાજમાં લાયસિન ઓછું અને મિથિયોનિન વધુ હોય, જ્યારે કઠોળમાં તેનાથી ઊલટું; બંને સાથે ખાઈએ ત્યારે એકની ઊણપ બીજું પૂરી દે છે. આપણાં દાળ-ભાત, ખીચડી, ઇડલી અને ઢોકળાં તેનાં સરસ ઉદાહરણ છે. પ્રોટીનની ગુણવત્તા (PDCAAS, DIAAS) અને પાચ્યતા તો માપદંડ છે, ભેળવવાની પદ્ધતિ નહીં. ICMR-NIN અનાજ અને કઠોળ આશરે 3:1 પ્રમાણમાં લેવાનું કહે છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":26,"q":"તમારા આહારની ‘પોષક ઘનતા’ (nutrient density)નું શ્રેષ્ઠ વર્ણન કયું વિધાન કરે છે?","o":["કોઈ પણ ખાદ્ય જૂથમાં એ જ જૂની ચીજને બદલે જુદા-જુદા ખોરાક પસંદ કરો","દરરોજ પાંચ મુખ્ય ખાદ્ય જૂથોમાંથી વિવિધ ખોરાક લો","પોષક સ્રોતો સમતોલ રહે તે રીતે આખા દિવસનો આહાર આયોજિત કરો","પોતાની કેલરીની સરખામણીમાં સૌથી વધુ પોષક તત્ત્વો ધરાવતા ખોરાક લો"],"a":3,"exp":"સાચો જવાબ છેલ્લો વિકલ્પ છે: કેલરીની સરખામણીમાં સૌથી વધુ પોષક તત્ત્વો આપતા ખોરાક. પોષક ઘનતા એટલે દરેક કેલરી સાથે કેટલાં વિટામિન, ખનિજ, પ્રોટીન અને રેસા મળે છે. લીલી ભાજી, ફળ, કઠોળ અને દૂધની પોષક ઘનતા વધુ છે, જ્યારે ખાંડ, સોફ્ટ ડ્રિંક અને તળેલો નાસ્તો ફક્ત ‘ખાલી કેલરી’ આપે છે. બાકીના ત્રણ વિકલ્પો આહાર વૈવિધ્ય અને આયોજનની વાત કરે છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":27,"q":"નીચેનામાંથી કયું વિધાન ખોટું છે?","o":["રિકેટ્સ વિટામિન Dની ઊણપનું મુખ્ય લક્ષણ છે","ગોઇટર આયોડિનની ઊણપનું મુખ્ય લક્ષણ છે","બેરીબેરી વિટામિન B2ની ઊણપનું મુખ્ય લક્ષણ છે","સ્કર્વી વિટામિન Cની ઊણપનું મુખ્ય લક્ષણ છે"],"a":2,"exp":"ખોટું વિધાન બેરીબેરીવાળું છે, કારણ કે બેરીબેરી વિટામિન B1 (થાયમિન)ની ઊણપથી થાય છે, B2થી નહીં. B2 (રિબોફ્લેવિન)ની ઊણપમાં મોંના ખૂણા ફાટે, હોઠ ફાટે અને જીભ સૂજે છે. બાકીનાં જોડાણ સાચાં છે: વિટામિન D – રિકેટ્સ, આયોડિન – ગોઇટર, વિટામિન C – સ્કર્વી. યાદ રાખો: B1 બેરીબેરી, B2 મોંના ખૂણા, B3 પેલાગ્રા, B12 પર્નિશિયસ એનિમિયા.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":28,"q":"‘છુપી ભૂખ’ (Hidden Hunger) શબ્દ શેને દર્શાવે છે?","o":["મેક્રો પોષક તત્ત્વોની ઊણપ","અપૂરતું ખોરાક સેવન","સૂક્ષ્મ (માઇક્રો) પોષક તત્ત્વોની ઊણપ","કુપોષણ"],"a":2,"exp":"છુપી ભૂખ એટલે સૂક્ષ્મ પોષક તત્ત્વોની ઊણપ, જેમ કે લોહ, આયોડિન, વિટામિન A, ઝિંક અને ફોલેટ. પેટ ભરાયેલું હોય અને ઊર્જા પૂરતી મળતી હોય, છતાં શરૂઆતમાં લક્ષણ દેખાતાં નથી, એટલે તેને ‘છુપી’ કહે છે. પ્રોટીન-ઊર્જાની ઊણપ (PEM) તો દેખાતી ભૂખ છે, અને કુપોષણ ઊણપ તથા વધુ પોષણ બંનેને આવરતો મોટો શબ્દ છે. તેના ઉપાય છે આહાર વૈવિધ્ય, ફોર્ટિફિકેશન અને બાયોફોર્ટિફિકેશન.","exam":"FSSAI TO 31-03-2022"},{"n":29,"q":"બિનચેપી રોગો (Non-Communicable Diseases) અંગે નીચેનામાંથી કયું વિધાન ખોટું (INCORRECT) છે?","o":["તેમને જીવનશૈલી સંબંધિત રોગો પણ કહે છે","સ્થૂળતા વ્યક્તિને બિનચેપી રોગો તરફ ધકેલે છે","સંતૃપ્ત ચરબી અને કોલેસ્ટેરોલનું વધુ પડતું સેવન ટાળવું જોઈએ","તેમને અટકાવી શકાતા નથી"],"a":3,"exp":"ખોટું વિધાન ‘તેમને અટકાવી શકાતા નથી’ છે. WHO મુજબ હૃદયરોગ, ડાયાબિટીસ, કેન્સર અને ઉચ્ચ રક્તદબાણ જેવા મોટા ભાગના NCD ચાર બદલી શકાય તેવાં કારણો સાથે જોડાયેલા છે: ખરાબ આહાર, કસરતનો અભાવ, તમાકુ અને દારૂ. એટલે સંતુલિત આહાર, કસરત અને વ્યસન છોડવાથી તેમને ઘણી હદે અટકાવી શકાય છે. બાકીનાં ત્રણ વિધાનો સાચાં છે.","exam":"FSSAI TO 31-03-2022"},{"n":30,"q":"નીચેનામાંથી કોને બિનચેપી રોગ (Non-Communicable Disease) કહી શકાય નહીં?","o":["એથેરોસ્ક્લેરોસિસ (Atherosclerosis)","હેપેટાઇટિસ (Hepatitis)","કેન્સર","ડાયાબિટીસ"],"a":1,"exp":"હેપેટાઇટિસ બિનચેપી રોગ નથી, કારણ કે તે મોટે ભાગે હેપેટાઇટિસ A, B, C, D, E વાયરસથી થતો ચેપી રોગ છે. A અને E દૂષિત ખોરાક-પાણીથી ફેલાય છે, જ્યારે B અને C લોહી તથા શરીરના પ્રવાહીથી. એથેરોસ્ક્લેરોસિસ (ધમનીમાં ચરબીના થર), કેન્સર અને ડાયાબિટીસ એક વ્યક્તિથી બીજીમાં ફેલાતા નથી.","exam":"FSSAI TO 31-03-2022"},{"n":31,"q":"આરોગ્યને પ્રોત્સાહન આપતી, છુપી ભૂખ અટકાવતી અને રોગોથી રક્ષણ આપતી ‘My Plate for the Day’ કયા વર્ષમાં વિકસાવવામાં આવી હતી?","o":["2011","2018","2021","2015"],"a":1,"exp":"સાચો જવાબ 2018 છે. ICMR-NINએ 2011ની આહાર માર્ગદર્શિકા પછી, બધાં ખાદ્ય જૂથોનું પ્રમાણ એક થાળીના રૂપમાં બતાવતી ‘My Plate for the Day’ 2018માં રજૂ કરી. 2011માં આવેલી જૂની આહાર માર્ગદર્શિકામાં આ થાળી ન હતી, એટલે 2011 ખોટો છે. હવે મે 2024ની ‘ભારતીયો માટે આહાર માર્ગદર્શિકા’ (DGI 2024, 17 માર્ગદર્શિકા)માં My Plateની સુધારેલી આવૃત્તિ છે. ધ્યાન રાખજો: RDA અહેવાલ (2020) અને આહાર માર્ગદર્શિકા (2011/2024) અલગ દસ્તાવેજ છે.","exam":"FSSAI TO 31-03-2022"},{"n":32,"q":"એશિયન-ભારતીયો માટે BMIની સામાન્ય (normal) મર્યાદા કેટલી છે?","o":["< 18.49","> 25","23.0–24.9","18.5–22.9"],"a":3,"exp":"18.5–22.9. ભારતીયોમાં ઓછા BMIએ પણ પેટની ચરબી અને ડાયાબિટીસ-હૃદયરોગનું જોખમ વધુ છે, તેથી ભારતીય ધોરણમાં 23.0– 24.9 વધુ વજન અને 25 કે વધુ સ્થૂળતા (કિ.ગ્રા./મી²) છે; 18.5થી ઓછું ઓછું વજન. WHOના વૈશ્વિક ધોરણમાં સામાન્ય 18.5–24.9 અને સ્થૂળતા ≥ 30 છે.","exam":"FSSAI CFSO 30-03-2022"},{"n":33,"q":"કયા વિટામિનની ઊણપથી ન્યુરલ ટ્યુબ ખામી (neural tube defect) થાય છે?","o":["ફોલિક એસિડ","ફેટી એસિડ","નિકોટિનિક એસિડ","એસ્કોર્બિક એસિડ"],"a":0,"exp":"ફોલિક એસિડ. ગર્ભની ન્યુરલ ટ્યુબ ગર્ભધારણ પછી પહેલા 28 દિવસમાં બંધ થાય છે, અને તે માટે DNA બનાવતું ફોલિક એસિડ જોઈએ; ઊણપથી સ્પાઇના બિફિડા અને એનેન્સેફાલી થાય. તેથી ગર્ભધારણ પહેલાંથી 400 µg/દિવસ ફોલિક એસિડની ભલામણ છે. ફેટી એસિડ વિટામિન નથી; નિકોટિનિક એસિડની ઊણપથી પેલાગ્રા અને એસ્કોર્બિક એસિડની ઊણપથી સ્કર્વી થાય.","exam":"FSSAI CFSO 30-03-2022"},{"n":34,"q":"લગભગ બધા તંદુરસ્ત લોકોની પોષક જરૂરિયાત પૂરી કરવા માટે પૂરતા દૈનિક આહાર પોષક સેવન સ્તરને શું કહે છે?","o":["સહ્ય ઉપલી મર્યાદા (TUL)","ભલામણ કરેલ આહાર ભથ્થું (RDA)","અંદાજિત સરેરાશ જરૂરિયાત (EAR)","જરૂરી દૈનિક ભથ્થું (Required Daily Allowance)"],"a":1,"exp":"આને RDA (ભલામણ કરેલ આહાર ભથ્થું) કહે છે. RDA = EAR + 2 SD, અને તે એક વય-જાતિ જૂથના 97–98% તંદુરસ્ત લોકોની જરૂરિયાત પૂરી કરે છે. EAR ફક્ત 50% લોકોની જરૂરિયાત પૂરી કરે છે, અને TUL એટલે નુકસાન વગર લઈ શકાય તેટલું મહત્તમ સેવન. ‘Required Daily Allowance’ નામનો કોઈ પ્રમાણભૂત શબ્દ જ નથી; તે ‘Recommended’ સાથે ગૂંચવવા મૂકેલો વિકલ્પ છે.","exam":"FSSAI CFSO 30-03-2022"},{"n":35,"q":"માઇક્રોસાઇટિક એનિમિયા (Microcytic Anaemia — નાના રક્તકણોવાળી પાંડુતા) અટકાવવામાં કયું પોષક તત્ત્વ મદદ કરે છે?","o":["ફોલિક એસિડ","લોહ (Iron)","વિટામિન K","વિટામિન B12"],"a":1,"exp":"લોહ સાચો જવાબ છે. હીમોગ્લોબિનનો મુખ્ય ભાગ હીમ લોહમાંથી બને છે; લોહ ઓછું હોય તો હીમોગ્લોબિન ઓછું બને અને રક્તકણો નાના (microcytic, MCV < 80 fL) તથા ફિક્કા (hypochromic) રહે. ફોલિક એસિડ અને B12ની ઊણપમાં ઊલટું મોટા રક્તકણોવાળો મેગાલોબ્લાસ્ટિક એનિમિયા થાય. વિટામિન Kનું કામ લોહી જમાવવાનું છે. ટૂંકમાં: લોહ = નાના કણ, B12/ફોલેટ = મોટા કણ.","exam":"FSSAI CFSO 30-03-2022"},{"n":36,"q":"સૂક્ષ્મ પોષક તત્ત્વો કોનામાંથી વધુ સારી રીતે શોષાય છે અને વધુ જૈવઉપલબ્ધ (bioavailable) હોય છે?","o":["ફોર્ટિફાઇડ ખાદ્ય ઉત્પાદનો","વિટામિન અને ખનિજની ગોળીઓ","‘My Food Plate for the Day’માં ભલામણ કરેલા કુદરતી ખોરાક","વિટામિન અને ખનિજ પૂરક (supplements)"],"a":2,"exp":"My Plateમાં ભલામણ કરેલા કુદરતી ખોરાક સાચો જવાબ છે. કુદરતી ખોરાકમાં વિટામિન-ખનિજ બીજાં ઘટકો (વિટામિન C, પ્રોટીન, ચરબી) સાથે હોય છે, જે શોષણમાં મદદ કરે છે અને પોષક તત્ત્વોને એકબીજા સાથે હરીફાઈ કરવા દેતાં નથી. ગોળી કે પૂરકમાં એક જ તત્ત્વની મોટી માત્રા હોય, જે બીજાનું શોષણ રોકી શકે, જેમ કે લોહ અને ઝિંક. ફોર્ટિફિકેશન જાહેર આરોગ્ય માટે ઉપયોગી છે, પણ સૌથી સારું શોષણ કુદરતી આહારમાંથી જ મળે છે.","exam":"FSSAI CFSO 30-03-2022"},{"n":37,"q":"‘DASH’ આહારનું પૂરું નામ શું છે?","o":["Dietary Approach to Stay Healthy","Dietary Application to Stop Hyperglycemia","Dietary Approach to Stop Hypoglycemia","Dietary Approach to Stop Hypertension"],"a":3,"exp":"DASH = Dietary Approaches to Stop Hypertension, એટલે ઉચ્ચ રક્તદબાણ ઘટાડવાનો આહાર. અમેરિકાની NHLBIએ તે વિકસાવ્યો છે. તેમાં ફળ, શાકભાજી, આખું અનાજ, ઓછી ચરબીવાળું દૂધ, કઠોળ અને સૂકો મેવો વધુ લેવાય, જ્યારે મીઠું, સંતૃપ્ત ચરબી, લાલ માંસ અને ખાંડ ઓછાં; તેથી પોટેશિયમ, કેલ્શિયમ અને મેગ્નેશિયમ વધુ મળે છે. Hyperglycemia/Hypoglycemia લોહીની શર્કરા સાથે સંબંધિત છે, DASH સાથે નહીં.","exam":"FSSAI પર્સ. આસિસ્ટન્ટ 2022"},{"n":38,"q":"WHO સલામત સ્તર તરીકે દરરોજ કેટલા સોડિયમના સેવનની ભલામણ કરે છે?","o":["7.5 ગ્રામ","5000 mg","10 ગ્રામ","2000 mg"],"a":3,"exp":"સાચો જવાબ 2000 mg છે. WHO પુખ્ત વ્યક્તિને દરરોજ 2000 mgથી ઓછું સોડિયમ લેવાનું કહે છે, એટલે કે આશરે 5 ગ્રામથી ઓછું મીઠું, લગભગ એક ચમચી. મીઠામાં આશરે 40% સોડિયમ હોય છે (5 ગ્રામ × 0.4 = 2 ગ્રામ). ધ્યાન રાખજો: 5000 mg (5 ગ્રામ) મીઠાની મર્યાદા છે, સોડિયમની નહીં; 7.5 અને 10 ગ્રામ તો ભારતમાં સામાન્ય રીતે ખવાતા મીઠાનું પ્રમાણ છે.","exam":"FSSAI પર્સ. આસિસ્ટન્ટ 2022"},{"n":39,"q":"સૂક્ષ્મ પોષક તત્ત્વોના કુપોષણથી શું થાય છે?","o":["ડાયાબિટીસ","ગોઇટર (Goiter)","સ્થૂળતા","PEM"],"a":1,"exp":"ગોઇટર, કારણ કે તે આયોડિન જેવા સૂક્ષ્મ પોષક તત્ત્વની ઊણપથી થાય છે: આયોડિન ઓછું મળે ત્યારે TSH વધે અને થાઇરોઇડ મોટી થાય. PEM મેક્રો પોષક તત્ત્વોની ઊણપ છે, અને સ્થૂળતા-ડાયાબિટીસ વધુ ઊર્જા અને જીવનશૈલીથી થાય. NIDDCP હેઠળ આયોડિનયુક્ત મીઠામાં ઉત્પાદન સ્તરે ઓછામાં ઓછું 30 ppm અને ગ્રાહક સ્તરે 15 ppm આયોડિન જોઈએ.","exam":"FSSAI CFSO 2019"},{"n":40,"q":"પ્રોટીન આવશ્યક છે —","o":["શરીરમાં પ્રવાહીનું યોગ્ય નિયમન જાળવવા","આહારમાં રેસા ઉમેરવા","મગજના કામ માટે","તાત્કાલિક ઊર્જા આપવા"],"a":0,"exp":"સાચો જવાબ પ્રવાહીનું નિયમન છે. લોહીમાંનું આલ્બ્યુમિન નામનું પ્રોટીન ઓન્કોટિક દબાણ ઊભું કરે છે, જે પાણીને રક્તવાહિનીની અંદર પકડી રાખે છે. એટલે જ ક્વોશિયોર્કરમાં આલ્બ્યુમિન ઘટે ત્યારે પાણી પેશીઓમાં જઈ સોજો આવે છે. રેસા કાર્બોહાઇડ્રેટમાંથી મળે, મગજ મુખ્યત્વે ગ્લુકોઝ વાપરે, અને તાત્કાલિક ઊર્જા પણ કાર્બોહાઇડ્રેટ જ આપે છે.","exam":"FSSAI TO 2019"},{"n":41,"q":"કોનું વધુ સેવન કોરોનરી હૃદયરોગનું જોખમ વધારી શકે?","o":["નાળિયેર તેલ","નાળિયેર","લાલ પામ તેલ (Red palm oil)","પ્રાણીજ ચરબી (Animal fats)"],"a":3,"exp":"પ્રાણીજ ચરબી સાચો જવાબ છે. ઘી, માખણ અને ચરબીવાળા માંસમાં સંતૃપ્ત ચરબી સાથે કોલેસ્ટેરોલ પણ હોય છે; બંને મળી LDL (ખરાબ) કોલેસ્ટેરોલ વધારે, ધમનીમાં થર જામે અને હૃદયરોગનું જોખમ વધે. નાળિયેર તેલમાં પણ સંતૃપ્ત ચરબી વધુ છે, પણ તે મધ્યમ લંબાઈના ફેટી એસિડ છે અને તેમાં કોલેસ્ટેરોલ નથી. લાલ પામ તેલ તો β -કેરોટીન અને ટોકોટ્રાઇનોલથી ભરપૂર છે.","exam":"FSSAI TO 2019"},{"n":42,"q":"પાણી, પ્રોટીન, કાર્બોહાઇડ્રેટ અને ચરબી ઉપરાંત શરીરને સામાન્ય વૃદ્ધિ અને ચયાપચય માટે કયાં આવશ્યક પોષક તત્ત્વો જોઈએ?","o":["ખનિજ","વિટામિન","(a) કે (b) બેમાંથી કોઈ નહીં","(a) અને (b) બંને"],"a":3,"exp":"જવાબ છે ખનિજ અને વિટામિન બંને. આવશ્યક પોષક તત્ત્વોના છ વર્ગ છે: કાર્બોહાઇડ્રેટ, પ્રોટીન, ચરબી, વિટામિન, ખનિજ અને પાણી. વિટામિન અને ખનિજ થોડી માત્રામાં જ જોઈએ, છતાં ઉત્સેચકોને કામ કરવામાં, હાડકાં બાંધવામાં અને ચયાપચય ચલાવવામાં તેમના વગર ચાલે નહીં.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-I"},{"n":43,"q":"સીલિયેક રોગ (Celiac disease) શેનું સ્વરૂપ છે?","o":["લેક્ટોઝ અસહિષ્ણુતા","ટ્રોપિકલ સ્પ્રૂ (Tropical sprue)","લાંબા ગાળાની કબજિયાત","ગ્લુટેન અસહિષ્ણુતા (Gluten intolerance)"],"a":3,"exp":"સીલિયેક રોગ ગ્લુટેન અસહિષ્ણુતાનું સ્વરૂપ છે. ઘઉં, જવ અને રાઈના ગ્લુટેન (ગ્લિયાડિન) સામે શરીર પોતાના જ નાના આંતરડા પર હુમલો કરે છે (ઓટોઇમ્યુન); આંતરડાના વિલાઇ ઘસાઈ જાય એટલે પોષક તત્ત્વો શોષાતાં નથી. લેક્ટોઝ અસહિષ્ણુતા લેક્ટેઝ ઉત્સેચકની ઊણપ છે, અને ટ્રોપિકલ સ્પ્રૂ ગરમ પ્રદેશમાં થતો જુદો શોષણ વિકાર છે. સારવાર આજીવન ગ્લુટેન-મુક્ત આહાર છે; FSSAI મુજબ ગ્લુટેન-ફ્રી એટલે 20 mg/kgથી ઓછું ગ્લુટેન.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":44,"q":"બાળકોમાં વિટામિન Dની ઊણપથી ______ થાય છે.","o":["સ્કર્વી","રિકેટ્સ (Rickets)","ઓસ્ટિઓમેલેશિયા","ઓસ્ટિઓપોરોસિસ"],"a":1,"exp":"બાળકોમાં વિટામિન Dની ઊણપથી રિકેટ્સ થાય છે. વિટામિન D આંતરડામાંથી કેલ્શિયમ-ફોસ્ફરસ શોષવામાં મદદ કરે છે; તે ન હોય તો વધતાં હાડકાં મજબૂત બનતાં નથી. પરિણામે પગ વાંકા (bow legs), કાંડાં પહોળાં અને છાતી પર ‘રેચિટિક રોઝરી’ દેખાય છે. પુખ્તમાં આ જ ઊણપથી ઓસ્ટિઓમેલેશિયા (હાડકાં નરમ પડવાં) થાય, જ્યારે ઓસ્ટિઓપોરોસિસ ઉંમર સાથે હાડકાં પોલાં થવાનો રોગ છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":45,"q":"શારીરિક પ્રવૃત્તિ ગુણોત્તર (Physical Activity Ratio, PAR) શેને દર્શાવે છે?","o":["શારીરિક પ્રવૃત્તિ અને આરામનો ગુણોત્તર","એકમ સમય દીઠ પ્રવૃત્તિનો ઊર્જા ખર્ચ","પ્રવૃત્તિ માટેની ઊર્જા અને કુલ ઊર્જાનો ગુણોત્તર","શારીરિક પ્રવૃત્તિના સમય અને કુલ સમયનો ગુણોત્તર"],"a":1,"exp":"PAR એટલે કોઈ પ્રવૃત્તિ કરતી વખતે એકમ સમયમાં થતો ઊર્જા ખર્ચ, જે BMRના ગુણાંકમાં બતાવાય છે. જેમ કે ઊંઘ ≈ 1.0, બેસવું ≈ 1.2 અને ઝડપથી ચાલવું ≈ 3–4 × BMR. આખા દિવસની બધી પ્રવૃત્તિઓનો સમય ગણી સરેરાશ કાઢીએ ત્યારે PAL (Physical Activity Level) મળે. ICMR-NIN 2020 બેઠાડુ, મધ્યમ અને ભારે શ્રમ માટે આશરે 1.53, 1.80 અને 2.30 PAL વાપરે છે, અને ઊર્જા જરૂરિયાત = BMR × PAL.","exam":"કેરળ 2025"},{"n":46,"q":"પુખ્ત સ્ત્રીઓ માટે લોહ (iron)ની RDA કેટલી છે?","o":["18 mg","24 mg","29 mg","27 mg"],"a":2,"exp":"સાચો જવાબ 29 mg છે. ICMR-NIN 2020 મુજબ પ્રજનન વયની પુખ્ત સ્ત્રી માટે લોહની RDA 29 mg/દિવસ (EAR 15 mg) અને પુખ્ત પુરુષ માટે 19 mg/દિવસ છે. માસિક સ્રાવમાં લોહ ગુમાવાય છે, એટલે સ્ત્રીને વધુ જોઈએ. ધ્યાન રાખજો: 27 mg સગર્ભાની RDA છે (ધાત્રી માટે 23 mg), અને 18 mg અમેરિકાની સ્ત્રીઓની RDA છે.","exam":"કેરળ 2025"},{"n":47,"q":"આરોગ્ય જાળવવા અને શરીરની વૃદ્ધિમાં ફાળો આપતા ખોરાકના આવશ્યક ઘટકોને શું કહે છે?","o":["સ્ટાર્ચ","પોષક તત્ત્વો","વિટામિન","સ્કર્વી"],"a":1,"exp":"આ ઘટકોને પોષક તત્ત્વો કહે છે: કાર્બોહાઇડ્રેટ, પ્રોટીન, ચરબી, વિટામિન, ખનિજ અને પાણી. સ્ટાર્ચ અને વિટામિન તો તેના ભાગ માત્ર છે, અને સ્કર્વી એક રોગનું નામ છે.","exam":"મેઘાલય 2023"},{"n":48,"q":"ચોખા શું છે?","o":["મુખ્ય આહાર (staple food)","પ્રોટીનથી ભરપૂર ખોરાક","વિટામિનથી ભરપૂર ખોરાક","ઉપરના બધા"],"a":0,"exp":"ચોખા મુખ્ય આહાર (staple food) છે, કારણ કે ઘઉંની જેમ રોજની સૌથી વધુ ઊર્જા તેમાંથી મળે છે. તેમાં પ્રોટીન કે વિટામિન ભરપૂર નથી, એટલે બાકીના વિકલ્પો ખોટા છે.","exam":"મેઘાલય 2023"},{"n":49,"q":"સંતુલિત આહારના ઘટકો કયા છે?","o":["કાર્બોહાઇડ્રેટ, પ્રોટીન, ચરબી, વિટામિન, ખનિજ અને પાણી","ટ્રાન્સ ચરબી, પ્રોટીન, ખાંડ","ગ્લુકોઝ, ફ્રુક્ટોઝ","ઉપરનામાંથી એક પણ નહીં"],"a":0,"exp":"પહેલો વિકલ્પ સાચો છે: કાર્બોહાઇડ્રેટ, પ્રોટીન, ચરબી, વિટામિન, ખનિજ અને પાણી, સાથે રેસા. ટ્રાન્સ ચરબી અને ખાંડ તો ઘટાડવાની ચીજો છે, અને ગ્લુકોઝ-ફ્રુક્ટોઝ ફક્ત શર્કરાના પ્રકાર છે.","exam":"મેઘાલય 2023"},{"n":50,"q":"દૂધ શેનો નબળો સ્રોત છે?","o":["કેલ્શિયમ","વિટામિન C","વિટામિન B","વિટામિન D"],"a":1,"exp":"દૂધ વિટામિન Cનો નબળો સ્રોત છે, કારણ કે તેમાં તે બહુ ઓછું હોય છે. બીજી બાજુ દૂધ કેલ્શિયમનો ઉત્તમ સ્રોત છે અને રિબોફ્લેવિન (B2) જેવાં B વિટામિન પણ આપે છે.","exam":"મેઘાલય 2023"},{"n":51,"q":"લોહતત્ત્વની ઊણપથી શું થાય છે?","o":["એનિમિયા","રિકેટ્સ","રતાંધળાપણું","પેલાગ્રા"],"a":0,"exp":"લોહની ઊણપથી એનિમિયા થાય છે, કારણ કે હીમોગ્લોબિન બનાવવા લોહ જોઈએ. ભારતમાં એનિમિયાનું સૌથી મોટું કારણ પણ લોહની ઊણપ જ છે. રિકેટ્સ વિટામિન D, રતાંધળાપણું વિટામિન A અને પેલાગ્રા નિયાસિનની ઊણપથી થાય છે.","exam":"મેઘાલય 2023"},{"n":52,"q":"પેલાગ્રા કોના સેવનથી મટી શકે?","o":["ફોલેસિન (Folacin)","નિયાસિન (Niacin)","બાયોટિન (Biotin)","રિબોફ્લેવિન (Riboﬂavin)"],"a":1,"exp":"નિયાસિન સાચો જવાબ છે, કારણ કે પેલાગ્રા નિયાસિન (વિટામિન B3)ની ઊણપથી જ થાય છે. નિયાસિન (નિકોટિનામાઇડ) આપવાથી અને દૂધ, ઈંડાં, મગફળી જેવો ટ્રિપ્ટોફેનવાળો ખોરાક લેવાથી રોગ મટે છે; 60 mg ટ્રિપ્ટોફેનમાંથી આશરે 1 mg નિયાસિન બને છે. ગોલ્ડબર્ગરે 20મી સદીમાં બતાવ્યું કે પેલાગ્રા ચેપી નથી, આહારની ઊણપનો રોગ છે. ફોલેસિન, બાયોટિન અને રિબોફ્લેવિનનો પેલાગ્રા સાથે સીધો સંબંધ નથી.","exam":"ઝારખંડ 2024 પેપર-I"},{"n":53,"q":"ખાદ્ય સુરક્ષા અધિનિયમ (Food Security Act) સંસદમાં કયા વર્ષે પસાર થયો હતો?","o":["2013","2014","2015","2016"],"a":0,"exp":"સાચો જવાબ 2013 છે. રાષ્ટ્રીય ખાદ્ય સુરક્ષા અધિનિયમ ઓગસ્ટ 2013માં લોકસભા અને સપ્ટેમ્બર 2013માં રાજ્યસભામાં પસાર થયો, અને 10 સપ્ટેમ્બર 2013ના રોજ સૂચિત થયો; તે પહેલાં જુલાઈ 2013માં વટહુકમ આવ્યો હતો. આ કાયદો અનાજને લાભાર્થીનો કાનૂની હક બનાવે છે. તેને ખાદ્ય સલામતી અને ધોરણ અધિનિયમ (Food Safety and Standards Act), 2006 સાથે ભેળવશો નહીં.","exam":"ઝારખંડ 2024 પેપર-I"},{"n":54,"q":"ફૂડ પિરામિડમાં કેટલાં ખાદ્ય જૂથ છે?","o":["3","5","7","9"],"a":1,"exp":"પાંચ. USDAના ફૂડ ગાઇડ પિરામિડ (1992)માં બ્રેડ-અનાજ, શાકભાજી, ફળ, દૂધ-દહીં-ચીઝ અને માંસ-કઠોળ-ઈંડાં જૂથ છે. ટોચની ચરબી-તેલ- મીઠાઈ ફક્ત ‘થોડા પ્રમાણમાં’ લેવા માટે છે.","exam":"ઝારખંડ 2024 પેપર-II"},{"n":55,"q":"નીચેનામાંથી કયું ખાદ્ય જૂથ ઊર્જાનો શ્રેષ્ઠ સ્રોત છે?","o":["દૂધ અને ચીઝ","માંસ જૂથ","ચરબી, તેલ અને મીઠાઈ","બ્રેડ અને અનાજ"],"a":3,"exp":"બ્રેડ અને અનાજ જૂથ ઊર્જાનો શ્રેષ્ઠ સ્રોત છે. તે પિરામિડના પાયામાં છે અને રોજની ઊર્જાનો સૌથી મોટો અને સસ્તો ભાગ આપે છે. ચરબી 1 ગ્રામે વધુ (9 kcal) ઊર્જા આપે, છતાં તે ઓછું ખાવાનું જૂથ છે. દૂધ અને માંસ જૂથ મુખ્યત્વે પ્રોટીન અને કેલ્શિયમ માટે છે.","exam":"ઝારખંડ 2024 પેપર-II"},{"n":56,"q":"દૂધમાં કયા વિટામિનની ઊણપ હોય છે?","o":["વિટામિન D","વિટામિન A","વિટામિન B","વિટામિન C"],"a":3,"exp":"દૂધમાં વિટામિન Cની ઊણપ હોય છે. દૂધ લગભગ ‘સંપૂર્ણ ખોરાક’ ગણાય, પણ તેમાં વિટામિન C અને લોહ બહુ ઓછાં છે, અને ઉકાળવાથી બચેલું વિટામિન C પણ ઘટી જાય છે. ફોર્ટિફાઇડ ન હોય તેવા દૂધમાં વિટામિન D પણ ઓછું હોય, પણ પરીક્ષામાં ‘દૂધમાં ઊણપ’ તરીકે વિટામિન C જ પુછાય છે.","exam":"ઝારખંડ 2024 પેપર-II"},{"n":57,"q":"સ્પિરુલિના શેનો સમૃદ્ધ સ્રોત છે?","o":["પ્રોટીન","ખનિજ","વિટામિન","ઉપરના બધા"],"a":0,"exp":"સ્પિરુલિના પ્રોટીનનો સમૃદ્ધ સ્રોત છે. આ નીલ-હરિત શેવાળના સૂકા વજનમાં 55–70% જેટલું પ્રોટીન હોય છે. તેમાં થોડાં ખનિજ અને વિટામિન પણ છે, પણ તેની ખરી ઓળખ ઊંચા પ્રોટીનથી છે.","exam":"ઝારખંડ 2024 પેપર-II"},{"n":58,"q":"ઉચ્ચ રક્તદબાણના દર્દીઓ માટે કયો આહાર ભલામણ થાય છે?","o":["BRAT","DASH","ઓછું પ્રોટીન","વધુ ચરબી"],"a":1,"exp":"ઉચ્ચ રક્તદબાણમાં DASH આહાર ભલામણ થાય છે. તેમાં મીઠું ઓછું, અને ફળ-શાકભાજી, આખું અનાજ તથા ઓછી ચરબીવાળું દૂધ વધુ હોય છે, તેથી પોટેશિયમ, કેલ્શિયમ અને મેગ્નેશિયમ વધુ મળે છે. BRAT (કેળાં, ભાત, સફરજન, ટોસ્ટ) તો ઝાડા પછી અપાતો હળવો આહાર છે.","exam":"ઝારખંડ 2024 પેપર-II"},{"n":59,"q":"બાફવાની (boiling) સરખામણીમાં કઈ રાંધણ પદ્ધતિમાં શાકભાજીનાં પોષક તત્ત્વો વધુ જળવાય છે?","o":["બેકિંગ","વરાળથી રાંધવું (Steaming)","તળવું","માઇક્રોવેવ"],"a":1,"exp":"વરાળથી રાંધવું. વરાળમાં શાક પાણીમાં ડૂબતું નથી, એટલે પાણીમાં ઓગળતાં વિટામિન B અને C ઓછાં વહી જાય. બાફવામાં આ વિટામિન પાણીમાં જાય, અને તળવામાં વધુ ગરમીથી નુકસાન થાય.","exam":"ઝારખંડ 2024 પેપર-II"},{"n":60,"q":"બેરીબેરી રોગ કયા વિટામિનની ઊણપથી થાય છે?","o":["વિટામિન B12","વિટામિન B2","વિટામિન B1","વિટામિન B3"],"a":2,"exp":"બેરીબેરી વિટામિન B1 (થાયમિન)ની ઊણપથી થાય છે, ખાસ કરીને જ્યાં લોકો પોલિશ કરેલા ચોખા પર આધાર રાખે છે. B2ની ઊણપથી એરિબોફ્લેવિનોસિસ, B3ની ઊણપથી પેલાગ્રા અને B12ની ઊણપથી મેગાલોબ્લાસ્ટિક-પર્નિશિયસ એનિમિયા થાય.","exam":"ઝારખંડ 2024 પેપર-II"},{"n":61,"q":"ઝિંકની ઊણપનું પરંપરાગત (classical) ચિહ્ન કયું છે?","o":["એનિમિયા","ગોઇટર","દાંત પર ડાઘ (Mottled teeth)","વૃદ્ધિ અટકવી"],"a":3,"exp":"વૃદ્ધિ અટકવી સાચો જવાબ છે. ઝિંકની ઊણપનું પરંપરાગત ચિહ્ન છે ઠીંગણાપણું અને જાતીય પરિપક્વતા મોડી થવી; આ સ્થિતિ પહેલી વાર ઈરાન અને ઇજિપ્તમાં નોંધાઈ હતી. દાંત પર ડાઘ ફ્લોરાઇડ વધુ હોવાથી, ગોઇટર આયોડિનની ઊણપથી અને એનિમિયા મુખ્યત્વે લોહની ઊણપથી થાય છે.","exam":"ઝારખંડ 2024 પેપર-II"},{"n":62,"q":"વિધાન (A) અને કારણ (R) અંગે સાચો વિકલ્પ પસંદ કરો. વિધાન (A): પૂર્વ-પ્રાથમિક બાળકોની પોષણ સ્થિતિ મૂલવવા માટે સૌથી વધુ વપરાતો સૂચક ઉંમર પ્રમાણે વજન (weight for age) છે. કારણ (R): ઉંમર પ્રમાણે વજન સરળતાથી માપી શકાય તેવો માપદંડ છે.","o":["A અને R બંને સાચાં છે અને R એ Aની સાચી સમજૂતી છે","A અને R બંને સાચાં છે પણ R એ Aની સાચી સમજૂતી નથી","A સાચું છે પણ R ખોટું છે","A ખોટું છે પણ R સાચું છે"],"a":0,"exp":"A અને R બંને સાચાં છે, અને R જ Aનું કારણ છે. આંગણવાડીમાં દર મહિને ગ્રોથ ચાર્ટ પર ઉંમર પ્રમાણે વજન (WAZ) જ નોંધાય છે, એટલે તે સૌથી વધુ વપરાતો સૂચક છે. તે એટલા માટે વપરાય છે કે વજન-કાંટાથી ઓછી તાલીમવાળો કર્મચારી પણ ઝડપથી માપી શકે. તેની એક મર્યાદા છે: તે ઠીંગણાપણું (ઉંમર પ્રમાણે ઊંચાઈ) અને દૂબળાપણું (ઊંચાઈ પ્રમાણે વજન) અલગ પાડી શકતો નથી.","exam":"આંધ્રપ્રદેશ 2023"},{"n":63,"q":"કોઈ પોષક તત્ત્વના નિયમિત સેવનનું એવું મહત્તમ સ્તર, જેનાથી મનુષ્યમાં આરોગ્ય પર પ્રતિકૂળ અસર કે ઝેરી અસર થવાની શક્યતા ન હોય, તેને શું કહે છે?","o":["અંદાજિત સરેરાશ જરૂરિયાત (EAR)","ભલામણ કરેલ આહાર ભથ્થું (RDA)","સહ્ય ઉપલી મર્યાદા (Tolerable Upper Limit)","દૈનિક મૂલ્ય (Daily Values)"],"a":2,"exp":"આને સહ્ય ઉપલી મર્યાદા (TUL) કહે છે, એટલે લાંબા સમય સુધી રોજ લઈએ તો પણ નુકસાન ન કરે તેવું મહત્તમ સેવન. ભારતમાં તે પહેલી વાર ICMR-NIN 2020 અહેવાલમાં અપાયું. EAR 50% લોકોની અને RDA (EAR + 2 SD) 97–98% લોકોની જરૂરિયાત પૂરી કરે છે; Daily Value અમેરિકાના લેબલ પરનું સંદર્ભ મૂલ્ય છે. ક્રમ યાદ રાખો: EAR < RDA < TUL.","exam":"આંધ્રપ્રદેશ 2023"},{"n":64,"q":"વિધાન (A) અને કારણ (R) અંગે સાચો વિકલ્પ પસંદ કરો. વિધાન (A): વ્યક્તિ કે કુટુંબે ખાધેલા ખાદ્ય પદાર્થો અને પોષક તત્ત્વોની માત્રા જાણવા આહાર સર્વેક્ષણ (dietary survey) કરવામાં આવે છે. કારણ (R): વ્યક્તિગત ખોરાક સેવનની માહિતી એકત્ર કરવાની મુખ્ય પદ્ધતિઓ 24 કલાક રિકોલ અને ફૂડ ફ્રિક્વન્સી પ્રશ્નાવલી છે.","o":["A અને R બંને સાચાં છે અને R એ Aની સાચી સમજૂતી છે","A અને R બંને સાચાં છે પણ R એ Aની સાચી સમજૂતી નથી","A સાચું છે પણ R ખોટું છે","A ખોટું છે પણ R સાચું છે"],"a":1,"exp":"A અને R બંને સાચાં છે, પણ R એ Aની સમજૂતી નથી. આહાર સર્વેક્ષણ (ABCDનો ‘D’) વ્યક્તિ કે કુટુંબે કેટલો ખોરાક અને કેટલાં પોષક તત્ત્વો લીધાં તે જાણવા થાય છે, તેથી A સાચું. 24 કલાક રિકોલ અને ફૂડ ફ્રિક્વન્સી પ્રશ્નાવલી (FFQ) સેવન જાણવાની મુખ્ય પદ્ધતિઓ છે, તેથી R પણ સાચું. પણ R ફક્ત માહિતી ‘કેવી રીતે’ લેવાય તે કહે છે; સર્વેક્ષણ ‘શા માટે’ થાય તે સમજાવતું નથી.","exam":"આંધ્રપ્રદેશ 2023"},{"n":65,"q":"નીચે એક વિધાન અને તેના પછી 1 અને 2 ક્રમાંકવાળા બે વિકલ્પ આપેલા છે. તેના આધારે સાચો વિકલ્પ પસંદ કરો. 1. વિધાન: કિશોરાવસ્થાના એનિમિયાની સમસ્યા ઘટાડવા આરોગ્ય અને પરિવાર કલ્યાણ મંત્રાલયે WIFS કાર્યક્રમ શરૂ કર્યો હતો. 2. વિકલ્પ 1: શાળાએ જતા કિશોર-કિશોરીઓ અને શાળા બહારની કિશોરીઓને 52 અઠવાડિયાં સુધી અઠવાડિયે એક વાર IFA ગોળી આપવામાં આવે છે. 3. વિકલ્પ 2: દરેક IFA ગોળીમાં 1000 mg તત્ત્વરૂપ લોહ (elemental iron) અને 500 mg ફોલિક એસિડ હોય છે.","o":["ફક્ત વિકલ્પ 1 સાચો હોય તો","ફક્ત વિકલ્પ 2 સાચો હોય તો","1 અને 2 બંને સાચા હોય તો","1 અને 2 બંને ખોટા હોય તો"],"a":0,"exp":"ફક્ત વિકલ્પ 1 સાચો છે. WIFS (2012)માં ધોરણ 6–12ના કિશોર- કિશોરીઓ અને શાળા બહારની કિશોરીઓ (આંગણવાડી મારફતે)ને આખું વર્ષ અઠવાડિયે એક વાદળી IFA ગોળી અને વર્ષમાં બે વાર કૃમિની ગોળી અપાય છે. વિકલ્પ 2માં એકમની ભૂલ છે: ગોળીમાં 100 mg તત્ત્વરૂપ લોહ અને 500 µg ફોલિક એસિડ હતાં; 1000 mg લોહ તો ઝેરી માત્રા ગણાય. હવે એનિમિયા મુક્ત ભારત (2018)માં કિશોરોની ગોળીમાં 60 mg લોહ અને 500 µg ફોલિક એસિડ છે.","exam":"આંધ્રપ્રદેશ 2023"},{"n":66,"q":"નીચે એક વિધાન અને તેના પછી 1 અને 2 ક્રમાંકવાળા બે વિકલ્પ આપેલા છે. તેના આધારે સાચો વિકલ્પ પસંદ કરો. 1. વિધાન: મહિલા અને બાળ વિકાસ મંત્રાલયની ICDS યોજના છ વર્ષથી નાનાં બાળકો અને તેમની માતાઓને ખોરાક, પૂર્વ-પ્રાથમિક શિક્ષણ અને પ્રાથમિક આરોગ્ય સંભાળ આપે છે. 2. વિકલ્પ 1: આ યોજના છ સેવાઓનું પેકેજ આપે છે, જેમાંથી આરોગ્ય સંબંધિત ત્રણ સેવાઓ આરોગ્ય અને પરિવાર કલ્યાણ મંત્રાલય હેઠળના જાહેર આરોગ્ય માળખા દ્વારા અપાય છે. 3. વિકલ્પ 2: લાભાર્થીઓ ગરીબી રેખા નીચે (BPL)ના કુટુંબોનાં આર્થિક રીતે વંચિત બાળકો છે.","o":["ફક્ત વિકલ્પ 1 સાચો હોય તો","ફક્ત વિકલ્પ 2 સાચો હોય તો","1 અને 2 બંને સાચા હોય તો","1 અને 2 બંને ખોટા હોય તો"],"a":0,"exp":"ફક્ત વિકલ્પ 1 સાચો છે. ICDS (1975)ની છ સેવાઓ છે: પૂરક પોષણ, પૂર્વ-શાળા શિક્ષણ, પોષણ-આરોગ્ય શિક્ષણ, રસીકરણ, આરોગ્ય તપાસ અને રેફરલ સેવા. છેલ્લી ત્રણ આરોગ્ય સેવાઓ આરોગ્ય મંત્રાલયનાં PHC અને સબસેન્ટર મારફતે અપાય છે. વિકલ્પ 2 ખોટો છે, કારણ કે ICDS સાર્વત્રિક યોજના છે: 0–6 વર્ષનાં બધાં બાળકો, સગર્ભા અને ધાત્રી માતાઓ આવક જોયા વિના લાભ લઈ શકે. હાલ ICDS ‘સક્ષમ આંગણવાડી અને પોષણ 2.0’ હેઠળ છે.","exam":"આંધ્રપ્રદેશ 2023"},{"n":67,"q":"સ્તંભ I માં આપેલી વિવિધ જૂથોની પોષક જરૂરિયાતને સ્તંભ II માં આપેલા RDA સાથે જોડો. યાદી-I યાદી-II P. ધાત્રી માતા માટે વિટામિન D (IU/દિવસ) 1. 440 Q. સગર્ભા માટે વિટામિન A (µg/દિવસ) 2. 140 R. પુખ્ત સ્ત્રી માટે આયોડિન (µg/દિવસ) 3. 600 S. ભારે શ્રમ કરતા પુખ્ત પુરુષ માટે મેગ્નેશિયમ (mg/દિવસ) 4. 900","o":["P-4, Q-3, R-1, S-2","P-1, Q-2, R-3, S-4","P-3, Q-4, R-2, S-1","P-2, Q-1, R-4, S-3"],"a":2,"exp":"સાચું જોડાણ P-3, Q-4, R-2, S-1 છે. ICMR-NIN 2020 મુજબ વિટામિન D બધા પુખ્ત, સગર્ભા અને ધાત્રી માટે 600 IU/દિવસ છે. સગર્ભા માટે વિટામિન A 900 µg/દિવસ, પુખ્ત સ્ત્રી માટે આયોડિન 140 µg/દિવસ અને ભારે શ્રમ કરતા પુરુષ માટે મેગ્નેશિયમ 440 mg/દિવસ છે. 600 અને 900 વચ્ચે ગૂંચવાશો નહીં: 600 વિટામિન D (IU) છે અને 900 વિટામિન A (µg).","exam":"આંધ્રપ્રદેશ 2023"},{"n":68,"q":"સંતુલિત આહાર માટે ICMR-NINની ‘My Plate for the Day’ મુજબ સ્તંભ I ના ખોરાકને સ્તંભ II માં આપેલી દૈનિક માત્રા સાથે જોડો. યાદી-I યાદી-II P. ફળ 1. 90 Q. ચરબી અને તેલ 2. 27 R. કઠોળ અને માંસાહારી ખોરાક 3. 30 S. સૂકો મેવો અને તેલીબિયાં 4. 150","o":["P-1, Q-3, R-2, S-4","P-4, Q-2, R-1, S-3","P-2, Q-4, R-3, S-1","P-3, Q-2, R-1, S-4"],"a":1,"exp":"સાચું જોડાણ P-4, Q-2, R-1, S-3 છે. પરીક્ષા વખતની ‘My Plate for the Day’ (2000 kcal)માં ફળ 150 ગ્રામ, ચરબી-તેલ 27 ગ્રામ, કઠોળ- માંસાહારી ખોરાક 90 ગ્રામ અને સૂકો મેવો-તેલીબિયાં 30 ગ્રામ હતાં. હવે ‘ભારતીયો માટે આહાર માર્ગદર્શિકા, 2024’માં ફળ 100 ગ્રામ, કઠોળ (ઈંડાં-માંસ સહિત) 85 ગ્રામ, સૂકો મેવો-તેલીબિયાં 35 ગ્રામ, ચરબી-તેલ 27 ગ્રામ, શાકભાજી 400 ગ્રામ અને દૂધ 300 મિ.લિ. છે. તેલના 27 ગ્રામ બંને આવૃત્તિમાં સરખા છે.","exam":"આંધ્રપ્રદેશ 2023"},{"n":69,"q":"નિયાસિનની ઊણપથી કયો રોગ થાય છે?","o":["બેરીબેરી","એનિમિયા","પેલાગ્રા","સ્કર્વી"],"a":2,"exp":"નિયાસિન (B3)ની ઊણપથી પેલાગ્રા થાય છે. બેરીબેરી થાયમિનની, સ્કર્વી વિટામિન Cની અને એનિમિયા મુખ્યત્વે લોહ, ફોલેટ કે B12ની ઊણપથી થાય છે.","exam":"રાજસ્થાન 2022"},{"n":70,"q":"પોલિશ કરેલા ચોખા કે બીજા રિફાઇન્ડ ખોરાકનું વધુ સેવન કયા વિટામિનની ઊણપ કરે છે?","o":["વિટામિન B6","વિટામિન E","વિટામિન D","વિટામિન B1"],"a":3,"exp":"વિટામિન B1 (થાયમિન) સાચો જવાબ છે. થાયમિન મુખ્યત્વે અનાજના બહારના પડ (ભૂસું) અને ગર્ભ (germ)માં હોય છે; ચોખા પોલિશ કરીએ કે ઘઉંમાંથી મેંદો બનાવીએ ત્યારે તે મોટે ભાગે નીકળી જાય છે. ઉકાળેલા (parboiled) ચોખામાં થાયમિન દાણાની અંદર ઊતરી જાય છે, તેથી ઓછું ગુમાવાય. ઇજકમેને જાવામાં મરઘાં પર પ્રયોગ કરીને પોલિશ્ડ ચોખા અને બેરીબેરીનો સંબંધ બતાવ્યો હતો.","exam":"કેરળ 2022"},{"n":71,"q":"મોટી વસ્તીના આહાર સેવનની માહિતી એકત્ર કરવા કઈ પદ્ધતિ વધુ યોગ્ય છે?","o":["ખોરાક વજન પદ્ધતિ","24 કલાક રિકોલ પદ્ધતિ","આહાર ઇતિહાસ પદ્ધતિ","ખોરાક ડાયરી પદ્ધતિ"],"a":1,"exp":"24 કલાક રિકોલ. ‘ગઈકાલે શું ખાધું?’ પૂછીને લખી લેવાની આ પદ્ધતિ ઝડપી, સસ્તી અને ઓછું ભણેલા લોકોમાં પણ ચાલે છે, એટલે મોટી વસ્તી માટે સૌથી યોગ્ય. વજન પદ્ધતિ સૌથી ચોક્કસ પણ મોંઘી છે, આહાર ઇતિહાસ વ્યક્તિગત સલાહ માટે અને ડાયરી ભણેલા લોકો માટે છે.","exam":"તેલંગાણા 2022"},{"n":72,"q":"Body Mass Index (BMI) અંગે નીચેનાં વિધાનોમાંથી કયાં સાચાં છે? 1. પુખ્તની ઊંચાઈના સંબંધમાં શરીરનું વજન (body mass) માપે છે. 2. શરીરમાં ચરબીનું પ્રમાણ (adiposity) દર્શાવે છે. 3. તેને Quetelet Index પણ કહે છે. 4. તે (ઊંચાઈ સેમીમાં − 100) વડે ગણાય છે.","o":["1, 3 અને 4","1, 2 અને 3","1, 2 અને 4","2, 3 અને 4"],"a":1,"exp":"1, 2 અને 3 સાચાં છે. BMI ઊંચાઈના પ્રમાણમાં શરીરનું વજન દર્શાવે છે, શરીરમાં ચરબી કેટલી છે તેનો અંદાજ આપે છે, અને તેને Quetelet Index પણ કહે છે. ‘ઊંચાઈ (સેમી) − 100’ BMI નથી; તે આદર્શ વજન કાઢવાનો બ્રોકા સૂચકાંક છે. BMI = વજન (કિ.ગ્રા.) ÷ ઊંચાઈ (મી)².","exam":"તેલંગાણા 2022"},{"n":73,"q":"આવશ્યક ફેટી એસિડની ઊણપનું ચિહ્ન કયું છે?","o":["ગ્લોસાઇટિસ","ફ્રાઇનોડર્મા","ખસ (Scabies)","એક્ઝિમા"],"a":1,"exp":"ફ્રાઇનોડર્મા. લિનોલેઇક અને α -લિનોલેનિક જેવા આવશ્યક ફેટી એસિડની ઊણપથી કોણી-ઘૂંટણ પર દેડકાની ચામડી જેવી ખરબચડી ચામડી થાય છે. ગ્લોસાઇટિસ B-complexની ઊણપ છે, ખસ પરોપજીવીથી અને એક્ઝિમા એલર્જી-ત્વચારોગથી થાય.","exam":"તેલંગાણા 2022"},{"n":74,"q":"પોષણની ઊણપને તેના ક્લિનિકલ ચિહ્ન સાથે જોડો. 1. ઊણપ: 1. ક્વોશિયોર્કર 2. આયોડિન 3. વિટામિન C 4. રિબોફ્લેવિન 2. ચિહ્ન: A. ક્રેટિનિઝમ B. મોંના ખૂણે ચીરા (Angular stomatitis) C. Moon face D. પેઢાંમાંથી લોહી","o":["1-C, 2-D, 3-A, 4-B","1-B, 2-A, 3-D, 4-C","1-A, 2-C, 3-B, 4-D","1-C, 2-A, 3-D, 4-B"],"a":3,"exp":"1-C, 2-A, 3-D, 4-B. ક્વોશિયોર્કરમાં moon face, ગર્ભાવસ્થામાં આયોડિનની ઊણપથી ક્રેટિનિઝમ, વિટામિન Cની ઊણપમાં પેઢાંમાંથી લોહી, અને રિબોફ્લેવિનની ઊણપમાં મોંના ખૂણે ચીરા.","exam":"તેલંગાણા 2022"},{"n":75,"q":"નેત્રશ્લેષ્મા (conjunctiva) પર ચાંદી જેવી રાખોડી, ફીણવાળી સપાટીવાળા અનિયમિત ત્રિકોણ આકારના ડાઘને શું કહે છે?","o":["બિટોટ્સ સ્પોટ (Bitot's spot)","કીકીની શુષ્કતા (Corneal xerosis)","કેરાટોમેલેશિયા","નેત્રશ્લેષ્માની શુષ્કતા (Conjunctival xerosis)"],"a":0,"exp":"આ ડાઘને બિટોટ્સ સ્પોટ કહે છે. વિટામિન Aની ઊણપમાં આંખના સફેદ ભાગ પર, કીકીની બાજુએ, ચાંદી જેવા રાખોડી અને ફીણવાળા ત્રિકોણ ડાઘ દેખાય છે; WHO તેને X1B વર્ગ ગણે છે. નેત્રશ્લેષ્માની શુષ્કતા X1A, કીકીની શુષ્કતા X2 અને કીકી ઓગળી જવી (કેરાટોમેલેશિયા) X3B છે.","exam":"તેલંગાણા 2022"},{"n":76,"q":"ડર્મેટાઇટિસ, ડિમેન્શિયા અને ડાયેરિયા કયા પોષક તત્ત્વની ઊણપનાં લાક્ષણિક ચિહ્ન છે?","o":["થાયમિન","પાયરિડોક્સિન","નિયાસિન","રિબોફ્લેવિન"],"a":2,"exp":"નિયાસિન. Dermatitis, Diarrhoea અને Dementia પેલાગ્રાના ‘3 D’ છે; સારવાર ન મળે તો ચોથો D, Death. થાયમિનની ઊણપથી બેરીબેરી, પાયરિડોક્સિનથી ચેતાઓમાં સોજો અને રિબોફ્લેવિનથી મોંના ખૂણે ચીરા થાય છે.","exam":"તેલંગાણા 2022"},{"n":77,"q":"ન્યુરલ ટ્યૂબની ખામી (Neural tube defects) મુખ્યત્વે કઈ ઊણપને કારણે થાય છે?","o":["ફોલિક એસિડ","પાયરિડોક્સિન","થાયમિન","પેન્ટોથેનિક એસિડ"],"a":0,"exp":"ફોલિક એસિડની ઊણપ. ગર્ભના પહેલા 28 દિવસમાં મગજ-કરોડરજ્જુની નળી બંધ થાય છે; ત્યારે ફોલિક એસિડ ઓછું હોય તો સ્પાઇના બાયફિડા કે એનેન્સેફાલી થાય. એટલે ગર્ભ પહેલાંથી પહેલા 3 મહિના સુધી 400 µg ફોલિક એસિડ ભલામણ થાય છે.","exam":"તેલંગાણા 2022"},{"n":78,"q":"શાકભાજીમાંનાં પોષણવિરોધી તત્ત્વો વિટામિન Cના શોષણમાં અવરોધ કરે તો કયો રોગ થઈ શકે?","o":["ઝેરોફ્થાલ્મિયા","ઓસ્ટિઓમેલેશિયા","બેરીબેરી","સ્કર્વી"],"a":3,"exp":"સ્કર્વી સાચો જવાબ છે, કારણ કે તે વિટામિન Cની ઊણપથી થાય છે. ખોરાકમાં વિટામિન C હોય છતાં કોઈ ઘટક તેનું શોષણ રોકે, તો પણ શરીરમાં ઊણપ ઊભી થાય; પેઢાં સૂજે, લોહી નીકળે અને ઘા મોડા રુઝાય. ઝેરોફ્થાલ્મિયા વિટામિન A, ઓસ્ટિઓમેલેશિયા વિટામિન D અને બેરીબેરી B1ની ઊણપથી થાય છે.","exam":"તેલંગાણા 2022"},{"n":79,"q":"ચમચી આકારના નખ (Koilonychia) કઈ ઊણપનું લાક્ષણિક ક્લિનિકલ ચિહ્ન છે?","o":["લોહતત્ત્વની ઊણપ","કેલ્શિયમની ઊણપ","વિટામિન Aની ઊણપ","આયોડિનની ઊણપ"],"a":0,"exp":"ચમચી આકારના નખ લોહની ઊણપના એનિમિયાનું લાક્ષણિક ચિહ્ન છે. કેલ્શિયમની ઊણપથી હાડકાં નરમ પડે અને tetany થાય, વિટામિન Aની ઊણપ આંખ પર અને આયોડિનની ઊણપ થાઇરોઇડ (ગોઇટર) પર અસર કરે છે.","exam":"તેલંગાણા 2022"},{"n":80,"q":"સ્વાદ અને ગંધની શક્તિ ઘટવી (Hypogeusia અને hyposmia) કઈ ઊણપનાં નોંધપાત્ર ચિહ્ન છે?","o":["ઝિંક","મેગ્નેશિયમ","સેલેનિયમ","કેલ્શિયમ"],"a":0,"exp":"ઝિંક. તેની ઊણપમાં સ્વાદ અને ગંધની શક્તિ ઘટે (hypogeusia, hyposmia), ભૂખ ઓછી લાગે, ઘા મોડા રુઝાય અને વૃદ્ધિ અટકે. સેલેનિયમની ઊણપથી કેશાન રોગ અને કેલ્શિયમની ઊણપથી tetany થાય છે.","exam":"તેલંગાણા 2022"},{"n":81,"q":"ક્રાયોલાઇટ ઉદ્યોગના લોકોને કયું જોખમ હોય છે?","o":["ફ્લોરિનની દીર્ઘકાલીન ઝેરી અસર","સ્થાનિક (Endemic) ફ્લોરોસિસ","વ્યાવસાયિક (Occupational) ફ્લોરોસિસ","ફ્લોરિનની તીવ્ર ઝેરી અસર"],"a":2,"exp":"વ્યાવસાયિક ફ્લોરોસિસ. ક્રાયોલાઇટ, એલ્યુમિનિયમ અને ફોસ્ફેટ ખાતરનાં કારખાનાંમાં કામદારો રોજ ફ્લોરાઇડના સંપર્કમાં રહે છે. સ્થાનિક (endemic) ફ્લોરોસિસ તો જમીનના પાણીમાં ફ્લોરાઇડ વધુ હોવાથી થાય છે.","exam":"તેલંગાણા 2022"},{"n":82,"q":"ભારતમાં 6 વર્ષથી નાનાં બાળકોની આરોગ્ય અને પોષણ જરૂરિયાતો સંભાળતો મુખ્ય પોષણ કાર્યક્રમ કયો છે?","o":["ICDS યોજના","મધ્યાહ્ન ભોજન કાર્યક્રમ","અંત્યોદય અન્ન યોજના","કામના બદલામાં અનાજ કાર્યક્રમ"],"a":0,"exp":"ICDS યોજના સાચો જવાબ છે. 2 ઓક્ટોબર 1975થી શરૂ થયેલી ICDS 0–6 વર્ષનાં બાળકો, સગર્ભા અને ધાત્રી માતાઓને આંગણવાડી મારફતે 6 સેવાઓ આપે છે. મધ્યાહ્ન ભોજન (હવે PM POSHAN) શાળાનાં બાળકો માટે છે, જ્યારે અંત્યોદય અન્ન યોજના અને કામના બદલામાં અનાજ ખાદ્ય સુરક્ષાની યોજનાઓ છે.","exam":"તેલંગાણા 2022"},{"n":83,"q":"મધ્યાહ્ન ભોજન કાર્યક્રમનું ભોજન દરરોજ બાળકની ભલામણ કરેલી જરૂરિયાત (RDI)નો કેટલો ભાગ આપે તેવી અપેક્ષા છે?","o":["ઊર્જાનો 2/3 અને પ્રોટીનનો 1/4","ઊર્જાનો 1/2 અને પ્રોટીનનો 2/3","ઊર્જાનો 1/3 અને પ્રોટીનનો 1/2","ઊર્જાનો 1/2 અને પ્રોટીનનો 1/3"],"a":2,"exp":"ઊર્જાનો 1/3 અને પ્રોટીનનો 1/2. શાળાનું ભોજન બાળકની રોજની ઊર્જાનો આશરે ત્રીજો અને પ્રોટીનનો અડધો ભાગ પૂરો કરે, એવો સિદ્ધાંત છે. PM POSHANનાં ધોરણ: પ્રાથમિક 450 kcal અને 12 ગ્રામ પ્રોટીન, ઉચ્ચ પ્રાથમિક 700 kcal અને 20 ગ્રામ પ્રોટીન.","exam":"તેલંગાણા 2022"},{"n":84,"q":"પોષણ કાર્યક્રમને પોષક ઊણપ સાથે જોડો. 1. કાર્યક્રમ: 1. NIDDCP 2. NPPNB (વિટામિન A ઊણપથી અંધાપો) 3. WIFS 4. કિચન ગાર્ડન 2. ઊણપ: A. વિટામિન A B. આયોડિન C. આહાર વૈવિધ્ય D. લોહ","o":["1-C, 2-A, 3-D, 4-B","1-B, 2-A, 3-D, 4-C","1-C, 2-D, 3-A, 4-B","1-A, 2-C, 3-B, 4-D"],"a":1,"exp":"સાચું જોડાણ 1-B, 2-A, 3-D, 4-C: NIDDCP → આયોડિન, NPPNB → વિટામિન A, WIFS → લોહ, કિચન ગાર્ડન → આહાર વૈવિધ્ય.","exam":"તેલંગાણા 2022"},{"n":85,"q":"વિટામિન B12ની ઊણપથી ______ એનિમિયા થાય છે.","o":["પર્નિશિયસ (Pernicious)","એપ્લાસ્ટિક (Aplastic)","હીમોલાઇટિક (Haemolytic)","સિકલ સેલ (Sickle cell)"],"a":0,"exp":"પર્નિશિયસ એનિમિયા સાચો જવાબ છે. તેમાં જઠરમાં ‘ઇન્ટ્રિન્સિક ફેક્ટર’ બનતું નથી, એટલે B12 શોષાતું નથી; પરિણામે મોટા રક્તકણોવાળો મેગાલોબ્લાસ્ટિક એનિમિયા થાય અને ચેતાતંત્ર પર પણ અસર (subacute combined degeneration) થાય. સારવાર B12નાં ઇન્જેક્શન છે. એપ્લાસ્ટિક એનિમિયા અસ્થિમજ્જા કામ ન કરે ત્યારે, હીમોલાઇટિક રક્તકણો તૂટવાથી અને સિકલ સેલ હીમોગ્લોબિનની જનીનગત ખામી (HbS)થી થાય છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":86,"q":"હૃદય તરફ લોહીનો સામાન્ય પ્રવાહ રોકતો, કોરોનરી ધમનીમાં લોહીનો ગઠ્ઠો હોય તે સ્થિતિને શું કહે છે?","o":["કોરોનરી થ્રોમ્બોસિસ (Coronary thrombosis)","એનિમિયા","એથેરોસ્ક્લેરોસિસ (Atherosclerosis)","ઉચ્ચ રક્તદબાણ (Hypertension)"],"a":0,"exp":"આ સ્થિતિને કોરોનરી થ્રોમ્બોસિસ કહે છે. થ્રોમ્બસ એટલે નસની અંદર જામેલો લોહીનો ગઠ્ઠો; તે હૃદયની ધમનીમાં બને તો સ્નાયુને લોહી ન મળે અને હાર્ટ એટેક (myocardial infarction) આવે. એથેરોસ્ક્લેરોસિસ ધમનીમાં ચરબી-કોલેસ્ટેરોલના થર જામવાની ધીમી પ્રક્રિયા છે; આ થર તૂટે ત્યારે ગઠ્ઠો બને છે, એટલે બંને જોડાયેલા છે પણ એક નથી. ઉચ્ચ રક્તદબાણ જોખમ વધારતું પરિબળ છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":87,"q":"FDA (Food and Drug Administration)એ મંજૂર કરેલા પોષણરહિત ગળપણ (non-nutritive sweeteners)નું વધુ પડતું સેવન શેમાં પરિણમી શકે?","o":["કબજિયાત","અપચો (Dyspepsia)","સ્નાયુનો દુખાવો (Myalgia)","આંતરડાના સૂક્ષ્મજીવોનું અસંતુલન (Gut dysbiosis)"],"a":3,"exp":"આંતરડાના સૂક્ષ્મજીવોનું અસંતુલન (gut dysbiosis) સાચો જવાબ છે. સુક્રાલોઝ, સેકરિન અને એસ્પાર્ટેમ જેવાં ગળપણ લાંબો સમય વધુ લેવાથી આંતરડાના સારા બેક્ટેરિયાનું સંતુલન બગડે છે અને લોહીની શર્કરાના નિયંત્રણ પર પણ ખરાબ અસર થઈ શકે, એવું અભ્યાસો બતાવે છે. WHO (2023)એ વજન ઘટાડવા માટે આ ગળપણ ન વાપરવાની સલાહ આપી છે. કબજિયાત, અપચો કે સ્નાયુના દુખાવા સાથે તેનો સાબિત સંબંધ નથી.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":88,"q":"બાળકોમાં તીવ્ર (acute) પોષણ સમસ્યા દર્શાવતું શરીર માપ (anthropometric measure) કયું છે?","o":["માથાનો ઘેરાવો","ઉંમર પ્રમાણે લંબાઈ/ઊંચાઈ","ઘૂંટણની ઊંચાઈ","ઉંમર પ્રમાણે વજન"],"a":3,"exp":"ઉંમર પ્રમાણે વજન. તીવ્ર કુપોષણનાં શ્રેષ્ઠ સૂચક ઊંચાઈ પ્રમાણે વજન અને MUAC છે, પણ તે વિકલ્પમાં નથી. ઉંમર પ્રમાણે વજન તાજેતરના વજન ઘટાડાથી પણ ઘટે, જ્યારે ઉંમર પ્રમાણે ઊંચાઈ ફક્ત લાંબા ગાળાની ખામી બતાવે; માથાનો ઘેરાવો મગજનો વિકાસ અને ઘૂંટણની ઊંચાઈ ઊંચાઈનો અંદાજ આપે.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":89,"q":"સ્નાયુઓમાં ચરબી ભરાવી અને સ્નાયુઓના અત્યંત ક્ષય (wasting)ની લાક્ષણિકતા કઈ સ્થિતિમાં હોય છે?","o":["મસ્ક્યુલર ડિસ્ટ્રોફી","મસ્ક્યુલર લાઇપોટ્રોફી","મસ્ક્યુલર એન્ટ્રોપી","મસ્ક્યુલર એટ્રોફી"],"a":0,"exp":"મસ્ક્યુલર ડિસ્ટ્રોફી. તેમાં સ્નાયુમાં ચરબી ભરાય અને સ્નાયુ ખૂબ ઘસાય છે. માણસમાં તે મોટે ભાગે વારસાગત છે; પ્રાણીઓમાં વિટામિન E- સેલેનિયમની ઊણપથી તેનું પોષણજન્ય રૂપ થાય.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":90,"q":"લોહની ઊણપથી થતા એનિમિયા માટે હસ્તક્ષેપ કાર્યક્રમ (intervention programme)નું આયોજન કરતી વખતે કયું મહત્ત્વનું પાસું ધ્યાનમાં લેવું જોઈએ?","o":["આહારમાં ઓમેગા-3 તેલનો ઉપયોગ","વિટામિન A પૂરક","ખોરાકમાં ફેરસ સલ્ફેટનું ફોર્ટિફિકેશન","કેલ્શિયમ અને વિટામિન D સાથે ખોરાકનું ફોર્ટિફિકેશન"],"a":2,"exp":"ફેરસ સલ્ફેટથી ફોર્ટિફિકેશન. લોહની ઊણપ સામે ખોરાકમાં લોહ ઉમેરવું (ફેરસ સલ્ફેટ, NaFeEDTA, ફેરિક પાયરોફોસ્ફેટ) અને IFA ગોળી મુખ્ય ઉપાય છે; FSSAI હેઠળ PDS, ICDS, PM POSHANમાં ફોર્ટિફાઇડ ચોખા અને ડબલ ફોર્ટિફાઇડ મીઠું આ જ હેતુથી છે. ઓમેગા-3, વિટામિન A કે કેલ્શિયમ-વિટામિન D લોહની ઊણપ સુધારતાં નથી; કેલ્શિયમ તો લોહનું શોષણ ઘટાડે છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":91,"q":"______ની ઊણપ ચેપ સામે ઘટેલી રોગપ્રતિકારકતા, ઝાડાની વધેલી તીવ્રતા અને સમયગાળો તથા વૃદ્ધિ અટકવા સાથે સંકળાયેલી છે.","o":["આયોડિન","કેલ્શિયમ","ફોસ્ફરસ","ઝિંક"],"a":3,"exp":"ઝિંક સાચો જવાબ છે. ઝિંક 300થી વધુ ઉત્સેચકો, T-કોષોની કામગીરી અને આંતરડાની અંદરની દીવાલના સમારકામ માટે જરૂરી છે. તેની ઊણપમાં ચેપ જલદી લાગે, ઝાડા વધુ તીવ્ર અને લાંબા ચાલે અને બાળક ઠીંગણું રહે. એટલે જ WHO-UNICEF બાળકના ઝાડામાં ORS સાથે 10– 14 દિવસ ઝિંક આપવાનું કહે છે. આયોડિનની ઊણપથી ગોઇટર- ક્રેટિનિઝમ અને કેલ્શિયમ-ફોસ્ફરસની ઊણપથી હાડકાંના રોગ થાય.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":92,"q":"પેલાગ્રા (Pellagra) કયા વિટામિનના અભાવથી થાય છે?","o":["B6","B2","B3","B12"],"a":2,"exp":"પેલાગ્રા વિટામિન B3 (નિયાસિન)ની ઊણપથી થાય છે. તેનાં લક્ષણો 4D તરીકે યાદ રહે છે: ચામડીનો સોજો (Dermatitis; ગળા પર ‘કેસલ્સ નેકલેસ’), ઝાડા (Diarrhoea), યાદશક્તિ-બુદ્ધિ ઘટવી (Dementia) અને છેલ્લે મૃત્યુ (Death). મકાઈમાં નિયાસિન બંધાયેલું હોય છે, અને જુવારમાંનું વધુ લ્યુસિન ટ્રિપ્ટોફેનમાંથી નિયાસિન બનતું રોકે છે; તેથી આવા આહાર પર જીવતા લોકોમાં પેલાગ્રા વધુ દેખાય. B2ની ઊણપથી મોંના ખૂણા ફાટે અને B12ની ઊણપથી મેગાલોબ્લાસ્ટિક એનિમિયા થાય.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":93,"q":"નીચેનામાંથી કયું ગંભીર ઝિંક ઊણપ દર્શાવે છે?","o":["ડાઉન્સ સિન્ડ્રોમ (Down's syndrome)","એક્રોડર્મેટાઇટિસ એન્ટેરોપેથિકા (Acrodermatitis Enteropathica)","પ્રોટીન-ઊર્જા કુપોષણ (PEM)","ડિમેન્શિયા (Dementia)"],"a":1,"exp":"એક્રોડર્મેટાઇટિસ એન્ટેરોપેથિકા, જે ઝિંક શોષવાની જનીનગત ખામીથી થતી ગંભીર ઊણપ છે. તેમાં મોં-ગુદા-હાથપગ પાસે ફોલ્લાવાળો ચામડીનો સોજો, ઝાડા અને વાળ ખરવા (alopecia) સાથે દેખાય, અને ઝિંક આપવાથી મટે. ડાઉન્સ સિન્ડ્રોમ રંગસૂત્ર 21ની ત્રિસૂત્રતા છે, PEM પ્રોટીન- ઊર્જાની ઊણપ છે, અને ડિમેન્શિયા પેલાગ્રા કે B12 સાથે વધુ જોડાય છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":94,"q":"બોડી માસ ઇન્ડેક્સ (BMI) =","o":["વજન (કિ.ગ્રા.) / ઊંચાઈ (મી.)","વજન (કિ.ગ્રા.) / ઊંચાઈ (મી.)²","વજન (કિ.ગ્રા.)² / ઊંચાઈ (મી.)","ઊંચાઈ (મી.) / વજન (કિ.ગ્રા.)"],"a":1,"exp":"BMI = વજન (કિ.ગ્રા.) ÷ ઊંચાઈ (મી.)², અને તેનો એકમ કિ.ગ્રા./મી² છે. દાખલો લઈએ: 70 કિ.ગ્રા. વજન અને 1.65 મી. ઊંચાઈ હોય તો 70 ÷ 2.7225 = 25.7, જે ભારતીય ધોરણે સ્થૂળતા ( ≥ 25) ગણાય. દાખલા ગણતી વખતે ઊંચાઈનો વર્ગ કરવાનું ભૂલશો નહીં, અને ઊંચાઈ સેન્ટિમીટરમાં નહીં, મીટરમાં લેવી.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":95,"q":"ઉચ્ચ રક્તદબાણ (hypertension)ના દર્દીઓ માટે કઈ આહાર પદ્ધતિ વધુ મહત્ત્વની છે?","o":["પ્રોટીન પર નિયંત્રણ","પ્રવાહીનું સેવન વધારવું","આહારમાં સોડિયમ પર નિયંત્રણ","કેલ્શિયમનું સેવન વધારવું"],"a":2,"exp":"સોડિયમ પર નિયંત્રણ સાચો જવાબ છે. સોડિયમ શરીરમાં પાણી રોકી રાખે છે, જેથી નસોમાં દબાણ વધે; એટલે ઉચ્ચ રક્તદબાણમાં મીઠું ઘટાડવું સૌથી મહત્ત્વનો આહાર ઉપાય છે. WHO પુખ્ત માટે સોડિયમ 2000 mg (મીઠું 5 ગ્રામ)થી ઓછું રાખવાનું કહે છે, અને DASH આહાર પણ ઓછું મીઠું તથા વધુ પોટેશિયમ પર આધારિત છે. અથાણાં, પાપડ અને નમકીનમાં છુપાયેલું મીઠું પણ ગણવું. પ્રોટીન નિયંત્રણ કિડનીના રોગમાં અને વધુ પ્રવાહી પથરીમાં મહત્ત્વનાં છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":96,"q":"મધ્ય-ઉપલા હાથનો ઘેરાવો (MUAC) —","o":["ખભાના છેડા અને કોણીના છેડા વચ્ચેના મધ્યબિંદુએ માપવામાં આવે છે","છ મહિનાથી ઓછી ઉંમરનાં શિશુઓ માટે ભલામણ કરાય છે","સોજા (oedema)વાળા લોકોની પોષણ સ્થિતિ મૂલવવામાં ઉપયોગી છે","જમણા ઉપલા હાથનો ઘેરાવો છે"],"a":0,"exp":"પહેલું વિધાન સાચું છે: MUAC ખભાના છેડા (acromion) અને કોણીના છેડા (olecranon) વચ્ચેના મધ્યબિંદુએ મપાય છે. માપ લેતી વખતે ડાબો હાથ સીધો લટકતો રાખવામાં આવે છે, એટલે ‘જમણો હાથ’ ખોટું છે. તે 6–59 મહિનાનાં બાળકો માટે છે (SAM < 11.5 સેમી, MAM 11.5–12.5 સેમી), છ મહિનાથી નાનાં શિશુઓ માટે નહીં. સોજો હોય તો હાથ ફૂલવાથી માપ ખોટું વધુ આવે છે.","exam":"આંધ્રપ્રદેશ 2022"},{"n":97,"q":"પોલિન્યુરાઇટિસ એટલે કે ચેતાઓનો સોજો અને હાથ-પગ સુન્ન થવા એ કઈ ઊણપનાં લક્ષણો છે?","o":["થાયમિન (Thiamine)","રિબોફ્લેવિન (Riboﬂavin)","એસ્કોર્બિક એસિડ (Ascorbic acid)","રેટિનોલ (Retinol)"],"a":0,"exp":"થાયમિન (વિટામિન B1) સાચો જવાબ છે. કાર્બોહાઇડ્રેટમાંથી ઊર્જા બનાવતા ઉત્સેચકોને થાયમિન જોઈએ; તે ઓછું હોય તો ચેતાઓને ઊર્જા મળતી નથી. તેથી સૂકી બેરીબેરીમાં ચેતાઓમાં સોજો (પોલિન્યુરાઇટિસ), હાથ-પગ સુન્ન થવા, ઝણઝણાટી અને સ્નાયુની નબળાઈ થાય. રિબોફ્લેવિનની ઊણપથી મોંના ખૂણા ફાટે, એસ્કોર્બિક એસિડની ઊણપથી સ્કર્વી અને રેટિનોલની ઊણપથી રતાંધળાપણું થાય.","exam":"આંધ્રપ્રદેશ 2022"},{"n":98,"q":"ભારતીય RDA 2020 મુજબ ધાવણના પ્રથમ વર્ષ દરમિયાન વિટામિન Cની દૈનિક જરૂરિયાત કેટલી છે?","o":["65 mg/દિવસ","80 mg/દિવસ","100 mg/દિવસ","115 mg/દિવસ"],"a":3,"exp":"સાચો જવાબ 115 mg/દિવસ છે. ICMR-NIN 2020 મુજબ વિટામિન Cની RDA પુખ્ત પુરુષ માટે 80 mg, સ્ત્રી માટે 65 mg, સગર્ભા માટે 80 mg અને ધાત્રી માતા માટે 115 mg/દિવસ છે. ધાવણ સાથે વિટામિન C બાળકને જાય છે, એટલે ધાત્રીની જરૂરિયાત સૌથી વધુ છે. 65 અને 80 mgના વિકલ્પો સ્ત્રી અને પુરુષની જરૂરિયાત છે, એટલે ગૂંચવાશો નહીં.","exam":"આંધ્રપ્રદેશ 2022"},{"n":99,"q":"ભારતમાં મધ્યાહ્ન ભોજન (Mid-Day Meal)નો ખ્યાલ સૌપ્રથમ કયા રાજ્યમાં શરૂ થયો હતો?","o":["તમિલનાડુ","ગુજરાત","કેરળ","કર્ણાટક"],"a":0,"exp":"તમિલનાડુ સાચો જવાબ છે. 1925માં મદ્રાસ કોર્પોરેશને ગરીબ બાળકો માટે શાળામાં ભોજન શરૂ કર્યું, અને 1956માં મુખ્યમંત્રી કે. કામરાજે તેને આખા મદ્રાસ રાજ્ય (આજનું તમિલનાડુ)માં લાગુ કર્યું; 1982માં એમ.જી. રામચંદ્રને તેને વધુ વિસ્તાર્યું. રાષ્ટ્રીય સ્તરે NP-NSPE 15 ઓગસ્ટ 1995થી શરૂ થઈ અને 2021થી PM POSHAN નામે ચાલે છે. ગુજરાતે 1984માં રાજ્યવ્યાપી યોજના શરૂ કરી, પણ પહેલ તમિલનાડુની હતી.","exam":"આંધ્રપ્રદેશ 2022"},{"n":100,"q":"સાપ્તાહિક લોહ-ફોલિક એસિડ પૂરક (WIFS) કોને આપવામાં આવે છે?","o":["પૂર્વ-પ્રાથમિક બાળકો","પ્રાથમિક શાળાનાં બાળકો","માધ્યમિક શાળાનાં બાળકો","સગર્ભા અને ધાત્રી માતાઓ"],"a":2,"exp":"માધ્યમિક શાળાનાં બાળકો સાચો જવાબ છે. WIFS (2012) 10–19 વર્ષના કિશોર-કિશોરીઓ માટે છે, એટલે ધોરણ 6–12ના વિદ્યાર્થીઓ અને શાળા બહારની કિશોરીઓ; હવે તે એનિમિયા મુક્ત ભારત (2018) હેઠળ છે. પૂર્વ- પ્રાથમિક બાળકોને IFA સિરપ અઠવાડિયે બે વાર, 5–9 વર્ષનાં બાળકોને ગુલાબી IFA ગોળી અઠવાડિયે એક વાર, અને સગર્ભા-ધાત્રીને રોજ IFA ગોળી અપાય છે.","exam":"આંધ્રપ્રદેશ 2022"},{"n":101,"q":"રાષ્ટ્રીય ખાદ્ય સુરક્ષા મિશન (NFSM) અંગે કયું વિધાન ખોટું (INCORRECT) છે?","o":["NFSM ઓક્ટોબર 2007માં શરૂ થયું હતું","તે કૃષિ મંત્રાલય હેઠળ આવે છે","તેનો હેતુ આગામી ત્રણ વર્ષમાં તેલીબિયાંનું હાલનું ઉત્પાદન બમણું કરવાનો છે","તેનો હેતુ 12મી પંચવર્ષીય યોજનાના અંત સુધીમાં 25 મિલિયન ટન વધુ અનાજ (ઘઉં, ચોખા, કઠોળ અને બરછટ અનાજ) ઉત્પન્ન કરવાનો હતો"],"a":2,"exp":"ખોટું વિધાન તેલીબિયાંવાળું છે, કારણ કે ‘ત્રણ વર્ષમાં તેલીબિયાં બમણાં’ કરવાનું લક્ષ્ય NFSMમાં હતું જ નહીં. NFSM ઓક્ટોબર 2007 (રવિ 2007–08)થી કૃષિ અને ખેડૂત કલ્યાણ મંત્રાલય હેઠળ શરૂ થયું. 11મી યોજનામાં ચોખા 10, ઘઉં 8 અને કઠોળ 2 મિલિયન ટન (કુલ 20 MT), અને 12મી યોજનામાં 25 MT વધારાના અનાજનું લક્ષ્ય હતું. હાલ 2024– 25થી તે ‘રાષ્ટ્રીય ખાદ્ય સુરક્ષા અને પોષણ મિશન’ (NFSNM) તરીકે ચાલે છે; તેલીબિયાં માટે અલગ ખાદ્ય તેલ મિશન છે.","exam":"આંધ્રપ્રદેશ 2022"},{"n":102,"q":"લોહતત્ત્વની ઊણપથી શું થાય છે?","o":["ઊબકા","ચામડી ફિક્કી પડવી","ગોઇટર","થાઇરોઇડ"],"a":1,"exp":"ચામડી ફિક્કી પડવી. લોહ ઓછું હોય તો હીમોગ્લોબિન ઘટે, એટલે ચામડી, આંખની અંદરની બાજુ, જીભ, હથેળી અને નખ ફિક્કાં (pallor) દેખાય છે. ઊબકા લાક્ષણિક ચિહ્ન નથી, અને ગોઇટર-થાઇરોઇડ આયોડિન સાથે જોડાયેલાં છે.","exam":"આસામ 2022"},{"n":103,"q":"SFA : MUFA : PUFAનો ભલામણ કરેલો તંદુરસ્ત ગુણોત્તર ______ છે.","o":["1:2:1","1:3:1","2:1:1","1:1.5:1"],"a":3,"exp":"સાચો ગુણોત્તર 1 : 1.5 : 1 છે, એટલે MUFA સૌથી વધુ, અને સંતૃપ્ત (SFA) તથા બહુઅસંતૃપ્ત (PUFA) ચરબી લગભગ સરખી. આ સંતુલન માટે ICMR-NIN એક જ તેલને બદલે જુદાં તેલ (મગફળી/સરસવ સાથે સોયાબીન/સૂર્યમુખી) વારાફરતી કે ભેળવીને વાપરવાનું કહે છે. કેટલાંક લખાણો 1:1:1 આપે છે, પણ આપેલા વિકલ્પોમાં 1:1.5:1 જ સાચો છે. 2:1:1માં સંતૃપ્ત ચરબી વધુ છે, જે યોગ્ય નથી; ટ્રાન્સ ચરબી ઊર્જાના 1%થી ઓછી રાખવી.","exam":"ત્રિપુરા 2022"},{"n":104,"q":"ફળ અને શાકભાજી સામાન્ય રીતે શેના સારા સ્રોત ગણાય છે?","o":["પ્રોટીન","વિટામિન અને ખનિજ","અસંતૃપ્ત ચરબી","કાર્બોહાઇડ્રેટ"],"a":1,"exp":"ફળ અને શાકભાજી વિટામિન અને ખનિજના સારા સ્રોત છે, તેથી તેમને ‘રક્ષણાત્મક ખોરાક’ કહે છે. તેમાંથી પ્રોટીન કે ચરબી ખાસ મળતાં નથી.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":105,"q":"પોષક તત્ત્વ ઓછું હોય કે વધુ, બંને માનવ માટે કેવાં છે?","o":["ઉપયોગી","નુકસાનકારક","સ્વાદિષ્ટ","ઉપરના બધા"],"a":1,"exp":"બંને નુકસાનકારક છે. પોષક તત્ત્વ ઓછું મળે (undernutrition) તો ઊણપના રોગ થાય, અને વધુ મળે (overnutrition) તો સ્થૂળતા કે ઝેરી અસર થાય, જેમ કે વિટામિન A વધુ લેવાથી hypervitaminosis A. આ બંને સ્થિતિ કુપોષણમાં જ ગણાય છે.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":106,"q":"નીચેનામાંથી કયું ખોરાકમાં મળતું પોષક તત્ત્વ નથી?","o":["પ્લાઝ્મા","પ્રોટીન","કાર્બોહાઇડ્રેટ","વિટામિન"],"a":0,"exp":"પ્લાઝ્મા પોષક તત્ત્વ નથી; તે લોહીનો પ્રવાહી ભાગ છે. પ્રોટીન, કાર્બોહાઇડ્રેટ અને વિટામિન ખોરાકમાંથી મળતાં પોષક તત્ત્વો છે.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":107,"q":"ઊર્જા પૂરી પાડતું શ્રેષ્ઠ ખાદ્ય જૂથ કયું છે?","o":["માંસ, ઈંડાં અને માછલી","ચરબી, તેલ અને મીઠાઈ","બ્રેડ અને અનાજ","દૂધ અને ચીઝ"],"a":2,"exp":"બ્રેડ અને અનાજ, કારણ કે રોજની મોટા ભાગની ઊર્જા રોટલી-ભાત જેવા અનાજમાંથી આવે છે. ચરબી ગ્રામ દીઠ સૌથી વધુ ઊર્જા આપે, પણ પિરામિડમાં તે ટોચે ‘થોડા પ્રમાણમાં’ છે.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":108,"q":"નીચેનામાંથી કયો ખોરાક આ ખાદ્ય જૂથ (દૂધ જૂથ)માં આવતો નથી?","o":["ચોકલેટ દૂધ","આઇસક્રીમ","દહીં (યોગર્ટ)","સલાડ ડ્રેસિંગ"],"a":3,"exp":"સલાડ ડ્રેસિંગ દૂધ જૂથમાં આવતું નથી. મેયોનીઝ જેવું ડ્રેસિંગ મુખ્યત્વે તેલમાંથી બને છે, એટલે તે ચરબી-તેલ જૂથમાં જાય. ચોકલેટ દૂધ, આઇસક્રીમ અને દહીં દૂધની બનાવટો છે.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":109,"q":"તંદુરસ્ત આહાર પિરામિડમાં ફળ અને શાકભાજી કયા સ્તરે છે?","o":["સ્તર 1","સ્તર 2","સ્તર 3","સ્તર 4"],"a":1,"exp":"ફળ અને શાકભાજી સ્તર 2 પર છે. પિરામિડમાં સૌથી નીચે (સ્તર 1) અનાજ, પછી સ્તર 2 ફળ-શાકભાજી, સ્તર 3 દૂધ-કઠોળ-માંસ-ઈંડાં, અને ટોચે (સ્તર 4) તેલ-ચરબી-ખાંડ છે. નીચેથી ઉપર જતાં ખાવાની માત્રા ઘટતી જાય છે.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":110,"q":"સંતુલિત આહારમાં ઓછામાં ઓછાં કેટલા ગ્રામ શાકભાજી હોય છે?","o":["300 ગ્રામ","200 ગ્રામ","100 ગ્રામ","400 ગ્રામ"],"a":0,"exp":"સાચો જવાબ 300 ગ્રામ છે. આ જવાબ ICMR-NINની 2011ની જૂની આહાર માર્ગદર્શિકા પર આધારિત છે, જેમાં લીલી ભાજી, બીજાં શાક અને કંદમૂળ મળીને ઓછામાં ઓછાં 300 ગ્રામ શાકભાજી સૂચવાયાં હતાં. હવે DGI 2024ની ‘My Plate for the Day’માં શાકભાજી-લીલી ભાજી 400 ગ્રામ અને ફળ 100 ગ્રામ છે.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":111,"q":"વિટામિન Bના સમૃદ્ધ સ્રોત કયા છે?","o":["અનાજ અને કઠોળ","ઈંડાંની જરદી","લીલાં પાંદડાંવાળાં શાકભાજી","(a) અને (c) બંને"],"a":3,"exp":"સાચો જવાબ (a) અને (c) બંને છે. આખાં અનાજ અને તેનું ભૂસું, કઠોળ અને લીલી ભાજી B-complexના મુખ્ય અને સસ્તા સ્રોત છે. ઈંડાંની જરદીમાં પણ કેટલાંક B વિટામિન હોય છે, પણ અહીં જવાબ મુખ્ય વનસ્પતિજ સ્રોતો તરફ છે.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":112,"q":"વધુ પ્રોટીન ધરાવતું અને લોહ તથા કેલ્શિયમનો સારો સ્રોત હોય તેવું કઠોળ કયું છે?","o":["તુવેર","મગ","ચોળા","સોયાબીન"],"a":3,"exp":"સોયાબીન. તેમાં આશરે 40% પ્રોટીન છે, બીજાં કઠોળમાં 20–25%; ઉપરાંત તે લોહ અને કેલ્શિયમનો પણ સારો સ્રોત છે. તુવેર, મગ અને ચોળામાં પ્રોટીન ઓછું છે.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":113,"q":"વધુ સક્રિય (ભારે કામ કરતી) પુખ્ત સ્ત્રીને કેટલી કેલરી જોઈએ?","o":["2925 kcal","2000 kcal","1850 kcal","1500 kcal"],"a":0,"exp":"સાચો જવાબ 2925 kcal છે. આ જવાબ 1989ના જૂના ICMR RDA પર આધારિત છે, જેમાં ભારે કામ કરતી સ્ત્રી માટે 2925 kcal (બેઠાડુ 1875, મધ્યમ 2225) હતી. હાલના ICMR-NIN 2020 મુજબ 55 કિ.ગ્રા.ની સંદર્ભ સ્ત્રીને ભારે કામમાં 2720 kcal (બેઠાડુ 1660, મધ્યમ 2130) જોઈએ.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":114,"q":"પુખ્ત પુરુષ માટે ઝિંકનું સૂચવેલું દૈનિક સેવન કેટલું છે?","o":["5 mg","12 mg","20 mg","35 mg"],"a":1,"exp":"સાચો વિકલ્પ 12 mg છે. આ ICMR 2010ના RDA મુજબ છે, જેમાં પુખ્ત પુરુષ માટે ઝિંક 12 mg હતું. હાલના ICMR-NIN 2020 મુજબ પુરુષ માટે 17 mg અને સ્ત્રી માટે 13 mg છે; વિકલ્પમાં 17 નથી, એટલે 12 mg જ પસંદ કરવો.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":115,"q":"પેલાગ્રા રોગ કયા પોષક તત્ત્વની ઊણપથી થાય છે?","o":["રિબોફ્લેવિન","ફોલિક એસિડ","નિયાસિન","ટોકોફેરોલ"],"a":2,"exp":"નિયાસિન (B3). ટ્રિપ્ટોફેનમાંથી પણ નિયાસિન બને છે (60 mg → 1 mg). રિબોફ્લેવિનની ઊણપથી એરિબોફ્લેવિનોસિસ અને ફોલિક એસિડની ઊણપથી મેગાલોબ્લાસ્ટિક એનિમિયા થાય; ટોકોફેરોલ (વિટામિન E)ની ઊણપ ભાગ્યે જ જોવા મળે.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":116,"q":"સગર્ભા સ્ત્રીઓમાં પર્નિશિયસ એનિમિયાનું કારણ શું છે?","o":["વિટામિન C","ફોલિક એસિડ","પેન્ટોથેનિક એસિડ","વિટામિન B12"],"a":3,"exp":"વિટામિન B12 સાચો જવાબ છે. પર્નિશિયસ એનિમિયામાં જઠર ‘ઇન્ટ્રિન્સિક ફેક્ટર’ બનાવતું નથી, એટલે ખોરાકનું B12 શોષાતું નથી; તેથી સારવાર ઇન્જેક્શનથી થાય છે. ફોલિક એસિડની ઊણપથી પણ મોટા રક્તકણોવાળો એનિમિયા થાય, પણ ‘પર્નિશિયસ’ નામ ફક્ત B12 માટે વપરાય છે.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":117,"q":"આયોડિનની ઊણપથી શું થઈ શકે?","o":["વારંવાર ગર્ભપાત","મંદબુદ્ધિ બાળક","(a) અને (b) બંને","આમાંથી એક પણ નહીં"],"a":2,"exp":"(a) અને (b) બંને. ગર્ભાવસ્થામાં આયોડિનની ઊણપથી વારંવાર ગર્ભપાત, મૃત જન્મ અને ક્રેટિનિઝમ (મંદબુદ્ધિ, બહેરાશ-મૂંગાપણું) થાય છે; આ સમૂહને આયોડિન ઊણપના વિકાર (IDD) કહે છે.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":118,"q":"રાઇટ ટુ ફૂડ અને રાષ્ટ્રીય ખાદ્ય સુરક્ષા અધિનિયમ મુજબ ગરીબી રેખા નીચેનું દરેક કુટુંબ શેનું હકદાર છે?","o":["₹2 પ્રતિ કિ.ગ્રા.એ 10 કિ.ગ્રા. ચોખા","₹3 પ્રતિ કિ.ગ્રા.એ 20 કિ.ગ્રા. ચોખા","₹3 પ્રતિ કિ.ગ્રા.એ 15 કિ.ગ્રા. ચોખા કે ઘઉં","ઉપરનામાંથી એક પણ નહીં"],"a":3,"exp":"‘ઉપરનામાંથી એક પણ નહીં’. NFSA મુજબ અગ્રતા કુટુંબને દર વ્યક્તિએ દર મહિને 5 કિ.ગ્રા. અને અંત્યોદય કુટુંબને 35 કિ.ગ્રા. અનાજ ચોખા ₹3, ઘઉં ₹2, બરછટ અનાજ ₹1 પ્રતિ કિ.ગ્રા.ના ભાવે મળતું. 1 જાન્યુઆરી 2023થી તે મફત છે, અને 2024થી પાંચ વર્ષ માટે લંબાવાયું. 10, 15 કે 20 કિ.ગ્રા.ના આંકડા કાયદામાં નથી.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":119,"q":"હોર્મોન બનાવવા, તંદુરસ્ત ત્વચા અને કોષપટલ બનાવવા માટે કયું પોષક તત્ત્વ જરૂરી છે?","o":["ચરબી (Fat)","કાર્બોહાઇડ્રેટ","રેસા (Fiber)","વિટામિન B12"],"a":0,"exp":"ચરબી સાચો જવાબ છે. ચરબીમાંથી મળતા ફોસ્ફોલિપિડ અને કોલેસ્ટેરોલથી કોષપટલ બને છે. કોલેસ્ટેરોલમાંથી ઇસ્ટ્રોજન, ટેસ્ટોસ્ટેરોન, કોર્ટિસોલ જેવા હોર્મોન અને વિટામિન D બને છે. લિનોલેઇક એસિડ જેવા આવશ્યક ફેટી એસિડ ન મળે તો ચામડી સૂકી અને ભીંગડાવાળી થાય. કાર્બોહાઇડ્રેટ ઊર્જા આપે, રેસા પાચનમાં મદદ કરે અને B12 લોહી-ચેતા માટે છે; આ ત્રણેય કામ ચરબી જ કરે છે.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":120,"q":"સૂક્ષ્મ (માઇક્રો) પોષક તત્ત્વોમાં કયાંનો સમાવેશ થાય છે?","o":["કોલેસ્ટેરોલ","વિટામિન","ખનિજ","(B) અને (C) બંને"],"a":3,"exp":"સાચો જવાબ (B) અને (C) બંને છે. સૂક્ષ્મ પોષક તત્ત્વો એટલે વિટામિન અને ખનિજ, જે મિલિગ્રામ કે માઇક્રોગ્રામ જેટલી થોડી માત્રામાં જોઈએ; કાર્બોહાઇડ્રેટ, પ્રોટીન અને ચરબી ગ્રામમાં જોઈએ, એટલે મેક્રો છે. કોલેસ્ટેરોલ એક લિપિડ છે અને શરીર તેને જાતે બનાવે છે, તેથી તે આવશ્યક પોષક તત્ત્વ પણ નથી.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":121,"q":"મજબૂત હાડકાં માટે નીચેનામાંથી કયા સિવાય બધાં જરૂરી છે?","o":["થાયમિન (Thiamine)","કેલ્શિયમ","મેગ્નેશિયમ","વિટામિન D"],"a":0,"exp":"થાયમિન સાચો જવાબ છે, કારણ કે તે હાડકાં માટે નહીં, કાર્બોહાઇડ્રેટ ચયાપચય અને ચેતાતંત્ર માટે જરૂરી છે. હાડકાંનો કઠણ ભાગ કેલ્શિયમ ફોસ્ફેટ (હાઇડ્રોક્સિએપેટાઇટ)નો બનેલો છે. વિટામિન D કેલ્શિયમનું શોષણ વધારે છે, અને શરીરનું આશરે 60% મેગ્નેશિયમ હાડકાંમાં હોય છે, જે વિટામિન Dને સક્રિય કરવામાં પણ મદદ કરે. ફોસ્ફરસ, વિટામિન K અને પ્રોટીન પણ હાડકાં માટે જરૂરી છે.","exam":"ઝારખંડ 2016 પેપર-II"}]}}};
+
+const $ = id => document.getElementById(id);
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtClock(sec){
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+}
+function fmtQClock(ms){
+  const sec = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function fmtDuration(ms){
+  const sec = ms / 1000;
+  if (sec < 60) return `${sec.toFixed(1)}s`;
+  const m = Math.floor(sec / 60);
+  const r = Math.round(sec % 60);
+  return `${m}m ${String(r).padStart(2,'0')}s`;
+}
+
+let selectedUnitId = null;
+let selectedBatch = 'ALL'; // 'ALL' or index 0,1,2... for 50-question slice
+let activePool = [];       // questions in active test
+let activeUnitObj = null;
+let answers = {};          // idx -> option index (0..3)
+let marked = {};           // idx -> bool
+let qTimesMs = [];         // accumulated ms per question idx
+let pos = 0;
+let submitted = false;
+let testStartMs = 0;
+let qEnterMs = 0;
+let pausedAtMs = null;
+let totalPausedMs = 0;
+let timerHandle = null;
+let reviewResults = [];    // computed result items for filtering
+let activeFilter = 'all';  // 'all' | 'wrong' | 'correct' | 'unattempted'
+let paletteFilter = 'all'; // 'all' | 'unanswered' | 'marked'
+let paletteOpen = false;
+let autoNextTimer = null;
+
+function getUnitQuestions(unitId, chapterFilter){
+  const u = DB.units.find(x => x.id === unitId);
+  if (!u) return [];
+  const chIds = chapterFilter === 'ALL' ? u.chapters : [parseInt(chapterFilter, 10)];
+  const list = [];
+  for (const chId of chIds){
+    const ch = DB.chapters[String(chId)];
+    if (!ch) continue;
+    for (const q of ch.questions){
+      list.push({
+        ch: chId,
+        chTitle: ch.title,
+        origN: q.n,
+        q: q.q,
+        o: q.o,
+        a: q.a,
+        exp: q.exp,
+        exam: q.exam
+      });
+    }
+  }
+  return list;
+}
+
+function showView(name){
+  ['home', 'setup', 'exam', 'result'].forEach(v => $(v).classList.toggle('hidden', v !== name));
+  if (document.body && document.body.classList){
+    document.body.classList.toggle('in-exam', name === 'exam');
+  }
+}
+
+function initHome(){
+  $('subjGrid').innerHTML = DB.units.map(u => {
+    const qs = getUnitQuestions(u.id, 'ALL');
+    const chRange = u.chapters.length === 1
+      ? `પ્રકરણ ${u.chapters[0]}`
+      : `પ્રકરણ ${u.chapters[0]}–${u.chapters[u.chapters.length - 1]}`;
+    return `
+      <button class="subjcard" onclick="openSetup(${u.id})">
+        <span class="utag">${esc(chRange)} · ${u.chapters.length} પ્રકરણ</span>
+        <span class="utitle">${esc(u.title)}</span>
+        <span class="umeta">કુલ ${qs.length} પ્રશ્નો (PYQs)</span>
+      </button>`;
+  }).join('');
+  if (DB.units.length === 1){
+    // Single-subject build opens straight to setup (still keeps back link optional)
+    $('backFromSetup').classList.add('hidden');
+    $('backHome').classList.add('hidden');
+    openSetup(DB.units[0].id);
+  }
+}
+
+function openSetup(unitId){
+  selectedUnitId = unitId;
+  activeUnitObj = DB.units.find(x => x.id === unitId);
+  selectedBatch = 'ALL';
+  $('setupUnitTag').textContent = activeUnitObj.chapters.length === 1
+    ? `પ્રકરણ ${activeUnitObj.chapters[0]}`
+    : `પ્રકરણ ${activeUnitObj.chapters[0]} થી ${activeUnitObj.chapters[activeUnitObj.chapters.length - 1]}`;
+  $('setupTitle').textContent = activeUnitObj.title;
+
+  const chSelect = $('chapterSelect');
+  const fullCount = getUnitQuestions(unitId, 'ALL').length;
+  let optsHtml = `<option value="ALL">બધા પ્રકરણો (${fullCount} પ્રશ્નો)</option>`;
+  for (const cid of activeUnitObj.chapters){
+    const ch = DB.chapters[String(cid)];
+    optsHtml += `<option value="${cid}">પ્રકરણ ${cid}: ${esc(ch.title)} (${ch.questions.length} પ્રશ્નો)</option>`;
+  }
+  chSelect.innerHTML = optsHtml;
+  chSelect.onchange = () => { selectedBatch = 'ALL'; refreshBatchGrid(); };
+
+  refreshBatchGrid();
+  showView('setup');
+  window.scrollTo(0, 0);
+}
+
+function refreshBatchGrid(){
+  const chVal = $('chapterSelect').value;
+  const pool = getUnitQuestions(selectedUnitId, chVal);
+  const total = pool.length;
+  $('setupMeta').textContent = `પસંદ કરેલ વિભાગમાં કુલ ${total} પ્રશ્નો છે.`;
+
+  let html = `<button type="button" class="chip-btn ${selectedBatch==='ALL'?'active':''}" onclick="selectBatch('ALL')">Full Test (${total} પ્રશ્નો)</button>`;
+  if (total > 50){
+    const numBatches = Math.ceil(total / 50);
+    for (let b = 0; b < numBatches; b++){
+      const start = b * 50 + 1;
+      const end = Math.min((b + 1) * 50, total);
+      html += `<button type="button" class="chip-btn ${selectedBatch===b?'active':''}" onclick="selectBatch(${b})">Set ${b + 1}: Q ${start}–${end}</button>`;
+    }
+  }
+  $('batchGrid').innerHTML = html;
+}
+
+function selectBatch(b){
+  selectedBatch = b;
+  refreshBatchGrid();
+}
+
+function shuffleArray(arr){
+  for (let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function flushActiveQuestionTime(){
+  if (submitted || qEnterMs === 0 || pausedAtMs !== null) return;
+  const now = Date.now();
+  qTimesMs[pos] = (qTimesMs[pos] || 0) + Math.max(0, now - qEnterMs);
+  qEnterMs = now;
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!timerHandle || submitted) return;
+  const now = Date.now();
+  if (document.hidden){
+    flushActiveQuestionTime();
+    pausedAtMs = now;
+  } else if (pausedAtMs !== null){
+    totalPausedMs += (now - pausedAtMs);
+    pausedAtMs = null;
+    qEnterMs = now;
+  }
+});
+
+$('startTestBtn').onclick = () => {
+  const chVal = $('chapterSelect').value;
+  let pool = getUnitQuestions(selectedUnitId, chVal);
+  let rangeLabel = `Full Test (${pool.length} પ્રશ્નો)`;
+  if (selectedBatch !== 'ALL' && pool.length > 50){
+    const s = selectedBatch * 50;
+    const e = Math.min(s + 50, pool.length);
+    pool = pool.slice(s, e);
+    rangeLabel = `Set ${selectedBatch + 1} (${s + 1}–${e})`;
+  }
+  if ($('optRandom').checked){
+    pool = shuffleArray([...pool]);
+    rangeLabel += ' · Randomized';
+  }
+  if (!pool.length) return;
+
+  activePool = pool;
+  answers = {};
+  marked = {};
+  qTimesMs = new Array(pool.length).fill(0);
+  pos = 0;
+  submitted = false;
+  pausedAtMs = null;
+  totalPausedMs = 0;
+  testStartMs = Date.now();
+  qEnterMs = testStartMs;
+
+  $('examTitle').textContent = activeUnitObj.title;
+  $('examMeta').textContent = `${pool.length} પ્રશ્નો · ${rangeLabel} · No Time Limit`;
+
+  clearInterval(timerHandle);
+  clearTimeout(autoNextTimer);
+  paletteOpen = false;
+  $('paletteOverlay').classList.add('hidden');
+  updateTimersUI();
+  timerHandle = setInterval(updateTimersUI, 250);
+
+  showView('exam');
+  renderExamQuestion(0, 0);
+  window.scrollTo(0, 0);
+};
+
+function updateTimersUI(){
+  if (submitted) return;
+  const now = pausedAtMs !== null ? pausedAtMs : Date.now();
+  const totalSec = (now - testStartMs - totalPausedMs) / 1000;
+  const curQMs = (qTimesMs[pos] || 0) + (pausedAtMs === null ? Math.max(0, now - qEnterMs) : 0);
+  $('totalTimerDisplay').textContent = fmtClock(totalSec);
+  $('qTimerDisplay').textContent = `⏱ ${fmtQClock(curQMs)}`;
+  $('progress').textContent = `જવાબ: ${Object.keys(answers).length}/${activePool.length}`;
+}
+
+function drawChapterPills(){
+  const curCh = activePool[pos].ch;
+  const seen = [];
+  for (let i = 0; i < activePool.length; i++){
+    if (!seen.some(x => x.ch === activePool[i].ch)){
+      seen.push({ch: activePool[i].ch, firstIdx: i});
+    }
+  }
+  const el = $('sections');
+  if (seen.length <= 1){
+    el.classList.add('hidden');
+    return;
+  }
+  el.classList.remove('hidden');
+  el.innerHTML = seen.map(s =>
+    `<button class="sec ${s.ch===curCh?'active':''}" onclick="jumpTo(${s.firstIdx})">પ્રકરણ ${s.ch}</button>`
+  ).join('');
+  const act = el.querySelector('.sec.active');
+  if (act && act.scrollIntoView) act.scrollIntoView({inline:'center', block:'nearest'});
+}
+
+function drawQStrip(){
+  const strip = $('qStrip');
+  if (!strip) return;
+  const total = activePool.length;
+  // Render a fast window of up to 41 pills centered around pos (instant even for 818 Qs on phone)
+  const half = 20;
+  let start = Math.max(0, pos - half);
+  let end = Math.min(total - 1, start + 40);
+  if (end - start < 40) start = Math.max(0, end - 40);
+
+  let html = '';
+  if (start > 0) html += `<button class="qp" onclick="openPalette()">1…</button>`;
+  for (let i = start; i <= end; i++){
+    const cls = ['qp'];
+    if (answers[i] !== undefined) cls.push('ans');
+    else if (marked[i]) cls.push('mark');
+    if (i === pos) cls.push('cur');
+    html += `<button class="${cls.join(' ')}" data-idx="${i}" onclick="jumpTo(${i})">${i + 1}</button>`;
+  }
+  if (end < total - 1) html += `<button class="qp" onclick="openPalette()">…${total}</button>`;
+  strip.innerHTML = html;
+  const curBtn = strip.querySelector('.qp.cur');
+  if (curBtn && curBtn.scrollIntoView) curBtn.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
+}
+
+function setPaletteFilter(f){
+  paletteFilter = f;
+  drawPalette();
+}
+
+function openPalette(){
+  paletteOpen = true;
+  paletteFilter = 'all';
+  $('paletteOverlay').classList.remove('hidden');
+  drawPalette();
+}
+
+function closePalette(){
+  paletteOpen = false;
+  $('paletteOverlay').classList.add('hidden');
+}
+
+function jumpFromPalette(i){
+  closePalette();
+  jumpTo(i);
+}
+
+function drawPalette(){
+  if (!paletteOpen) return;
+  const total = activePool.length;
+  const ansCount = Object.keys(answers).length;
+  const markCount = Object.keys(marked).filter(k => marked[k]).length;
+  const unansCount = total - ansCount;
+
+  $('paletteTitle').textContent = `પ્રશ્ન નેવિગેટર (${pos + 1} / ${total})`;
+  $('paletteLegend').innerHTML = `
+    <span><i class="dot" style="background:#dcfce7;border-color:#16a34a"></i>જવાબ આપેલ (${ansCount})</span>
+    <span><i class="dot" style="background:#fef3c7;border-color:#d97706"></i>માર્ક (${markCount})</span>
+    <span><i class="dot" style="background:#fff"></i>બાકી (${unansCount})</span>
+  `;
+  $('paletteFilters').innerHTML = `
+    <button class="fbtn ${paletteFilter==='all'?'active':''}" onclick="setPaletteFilter('all')">બધા (${total})</button>
+    <button class="fbtn f-skip ${paletteFilter==='unanswered'?'active':''}" onclick="setPaletteFilter('unanswered')">બાકી (${unansCount})</button>
+    <button class="fbtn f-wrong ${paletteFilter==='marked'?'active':''}" onclick="setPaletteFilter('marked')">★ માર્ક (${markCount})</button>
+  `;
+
+  // Chapter quick-jump inside drawer
+  const seen = [];
+  for (let i = 0; i < total; i++){
+    if (!seen.some(x => x.ch === activePool[i].ch)) seen.push({ch: activePool[i].ch, firstIdx: i});
+  }
+  const dc = $('drawerChapters');
+  if (seen.length > 1){
+    dc.classList.remove('hidden');
+    dc.innerHTML = seen.map(s => `<button class="sec ${s.ch===activePool[pos].ch?'active':''}" onclick="jumpFromPalette(${s.firstIdx})">પ્ર. ${s.ch}</button>`).join('');
+  } else {
+    dc.classList.add('hidden');
+  }
+
+  const btns = [];
+  for (let i = 0; i < total; i++){
+    if (paletteFilter === 'unanswered' && answers[i] !== undefined) continue;
+    if (paletteFilter === 'marked' && !marked[i]) continue;
+    const cls = ['pbtn'];
+    if (answers[i] !== undefined) cls.push('ans');
+    else if (marked[i]) cls.push('mark');
+    if (i === pos) cls.push('cur');
+    btns.push(`<button class="${cls.join(' ')}" onclick="jumpFromPalette(${i})">${i + 1}</button>`);
+  }
+  $('paletteGrid').innerHTML = btns.length ? btns.join('') : `<div class="muted" style="grid-column:1/-1;text-align:center;padding:12px">આ ફિલ્ટરમાં કોઈ પ્રશ્ન નથી.</div>`;
+}
+
+function jumpTo(newPos){
+  if (newPos < 0 || newPos >= activePool.length || newPos === pos) return;
+  clearTimeout(autoNextTimer);
+  const dir = newPos > pos ? 1 : -1;
+  flushActiveQuestionTime();
+  pos = newPos;
+  renderExamQuestion(pos, dir);
+  if (window.scrollY > 60) window.scrollTo(0, 0);
+}
+
+function renderExamQuestion(idx, dir = 0){
+  pos = idx;
+  const item = activePool[pos];
+  drawChapterPills();
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+
+  $('sectionLabel').innerHTML = `પ્રકરણ ${item.ch}: ${esc(item.chTitle)} (મૂળ #${item.origN})`
+    + (item.exam ? `<span class="exam-pill">${esc(item.exam)}</span>` : '');
+  $('qLabel').textContent = `પ્રશ્ન ${pos + 1} / ${activePool.length}`;
+
+  const stage = $('questionStage');
+  if (stage && stage.classList && dir !== 0){
+    stage.classList.remove('anim-next', 'anim-prev');
+    void stage.offsetWidth; // trigger CSS transition cleanly
+    stage.classList.add(dir > 0 ? 'anim-next' : 'anim-prev');
+  }
+
+  $('question').innerHTML = `<div class="qtitle">${esc(item.q)}</div>` + item.o.map((optText, j) => `
+    <label class="opt ${answers[pos]===j ? 'selected' : ''}">
+      <input type="radio" name="answer" value="${j}" ${answers[pos]===j ? 'checked' : ''}>
+      <span><b>${String.fromCharCode(65 + j)}.</b> ${esc(optText)}</span>
+    </label>
+  `).join('');
+
+  $('question').querySelectorAll('input').forEach(inp => {
+    inp.onchange = () => selectOption(parseInt(inp.value, 10));
+  });
+
+  $('prev').disabled = pos === 0;
+  $('markReview').classList.toggle('is-marked', !!marked[pos]);
+  $('saveNext').textContent = pos === activePool.length - 1 ? 'Save & Finish' : 'Save & Next ›';
+  updateTimersUI();
+}
+
+function selectOption(optIdx){
+  if (submitted) return;
+  clearTimeout(autoNextTimer);
+  answers[pos] = optIdx;
+  delete marked[pos];
+  $('question').querySelectorAll('.opt').forEach((lbl, k) => lbl.classList.toggle('selected', k === optIdx));
+  $('question').querySelectorAll('input').forEach((inp, k) => { inp.checked = (k === optIdx); });
+  $('markReview').classList.remove('is-marked');
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+  updateTimersUI();
+  if ($('optAutoNext') && $('optAutoNext').checked && pos < activePool.length - 1){
+    autoNextTimer = setTimeout(() => { if (!submitted) jumpTo(pos + 1); }, 170);
+  }
+}
+
+$('prev').onclick = () => { if (pos > 0) jumpTo(pos - 1); };
+$('clearAns').onclick = () => {
+  clearTimeout(autoNextTimer);
+  delete answers[pos];
+  $('question').querySelectorAll('input').forEach(inp => inp.checked = false);
+  $('question').querySelectorAll('.opt').forEach(lbl => lbl.classList.remove('selected'));
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+  updateTimersUI();
+};
+$('markReview').onclick = () => {
+  marked[pos] = !marked[pos];
+  $('markReview').classList.toggle('is-marked', !!marked[pos]);
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+};
+$('saveNext').onclick = () => {
+  clearTimeout(autoNextTimer);
+  if (pos < activePool.length - 1){
+    jumpTo(pos + 1);
+  } else {
+    if (confirm('આ છેલ્લો પ્રશ્ન છે. શું તમે પરીક્ષા Submit કરવા માંગો છો?')){
+      finishTest();
+    }
+  }
+};
+$('submit').onclick = () => {
+  if (confirm('શું તમે પરીક્ષા અંતિમ રીતે Submit કરવા માંગો છો?')){
+    finishTest();
+  }
+};
+$('openPaletteBtn').onclick = () => openPalette();
+$('closePaletteBtn').onclick = () => closePalette();
+$('paletteOverlay').onclick = (e) => { if (e.target === $('paletteOverlay')) closePalette(); };
+
+// Smooth horizontal touch swipe for phone question navigation
+let touchStartX = 0, touchStartY = 0;
+if ($('questionStage') && $('questionStage').addEventListener){
+  $('questionStage').addEventListener('touchstart', e => {
+    if (!e.changedTouches || !e.changedTouches.length) return;
+    touchStartX = e.changedTouches[0].clientX;
+    touchStartY = e.changedTouches[0].clientY;
+  }, {passive: true});
+  $('questionStage').addEventListener('touchend', e => {
+    if (submitted || !timerHandle || !e.changedTouches || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.8){
+      if (dx < 0 && pos < activePool.length - 1) jumpTo(pos + 1);
+      else if (dx > 0 && pos > 0) jumpTo(pos - 1);
+    }
+  }, {passive: true});
+}
+
+// Desktop keyboard navigation
+document.addEventListener('keydown', e => {
+  if (!timerHandle || submitted || paletteOpen) return;
+  if (e.key === 'ArrowRight' && pos < activePool.length - 1) jumpTo(pos + 1);
+  else if (e.key === 'ArrowLeft' && pos > 0) jumpTo(pos - 1);
+  else if (['1','2','3','4'].includes(e.key)) selectOption(parseInt(e.key, 10) - 1);
+});
+$('backFromSetup').onclick = () => showView('home');
+$('backHome').onclick = () => {
+  clearInterval(timerHandle);
+  timerHandle = null;
+  showView('home');
+  window.scrollTo(0, 0);
+};
+$('retakeSetup').onclick = () => {
+  clearInterval(timerHandle);
+  timerHandle = null;
+  openSetup(selectedUnitId);
+};
+
+function finishTest(){
+  if (submitted) return;
+  clearTimeout(autoNextTimer);
+  closePalette();
+  flushActiveQuestionTime();
+  submitted = true;
+  clearInterval(timerHandle);
+  timerHandle = null;
+
+  const negPenalty = $('optNeg').checked ? 0.25 : 0;
+  let score = 0, correct = 0, wrong = 0, unattempted = 0;
+  let totalTimeMs = 0, correctTimeMs = 0, wrongTimeMs = 0;
+  const letters = ['A', 'B', 'C', 'D'];
+
+  reviewResults = activePool.map((q, idx) => {
+    const uAns = answers[idx];
+    const tMs = qTimesMs[idx] || 0;
+    totalTimeMs += tMs;
+    let status = 'unattempted';
+    if (uAns === undefined){
+      unattempted++;
+    } else if (uAns === q.a){
+      correct++;
+      score += 1;
+      correctTimeMs += tMs;
+      status = 'correct';
+    } else {
+      wrong++;
+      score -= negPenalty;
+      wrongTimeMs += tMs;
+      status = 'wrong';
+    }
+    return { idx, q, uAns, tMs, status, letters };
+  });
+
+  const avgAllMs = activePool.length ? totalTimeMs / activePool.length : 0;
+  const avgCorrectMs = correct ? correctTimeMs / correct : 0;
+  const avgWrongMs = wrong ? wrongTimeMs / wrong : 0;
+  const pct = activePool.length ? ((correct / activePool.length) * 100).toFixed(1) : '0.0';
+
+  $('scoreBox').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div>
+        <div class="tag">${esc(activeUnitObj.title)}</div>
+        <strong style="font-size:26px;color:#142b4a">${score.toFixed(2)} / ${activePool.length}</strong>
+        <span class="muted" style="margin-left:8px;font-weight:700">(${pct}% ચોકસાઈ · Marking: +1 / ${negPenalty ? '−0.25' : '0'})</span>
+      </div>
+      <div class="time-badge" style="font-size:14px;padding:7px 14px">⏱ કુલ સમય: ${fmtDuration(totalTimeMs)}</div>
+    </div>
+    <div class="stat-cards">
+      <div class="stat-box"><div class="stat-val" style="color:#16a34a">${correct}</div><div class="stat-lbl">સાચા (True)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#dc2626">${wrong}</div><div class="stat-lbl">ખોટા (False)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#d97706">${unattempted}</div><div class="stat-lbl">જવાબ વગર</div></div>
+      <div class="stat-box"><div class="stat-val">${fmtDuration(avgAllMs)}</div><div class="stat-lbl">સરેરાશ સમય / પ્રશ્ન</div></div>
+      <div class="stat-box"><div class="stat-val" style="font-size:15px">${correct?fmtDuration(avgCorrectMs):'—'} / ${wrong?fmtDuration(avgWrongMs):'—'}</div><div class="stat-lbl">Avg સાચો / ખોટો</div></div>
+    </div>
+  `;
+
+  activeFilter = 'all';
+  if ($('exportWrongPdfBtn')) $('exportWrongPdfBtn').textContent = `📥 ખોટા પ્રશ્નો PDF ડાઉનલોડ (Wrong · ${wrong})`;
+  if ($('exportAllPdfBtn')) $('exportAllPdfBtn').textContent = `📥 બધા પ્રશ્નો PDF ડાઉનલોડ (All · ${activePool.length})`;
+  renderFilterBar();
+  renderReviewList();
+  showView('result');
+  window.scrollTo(0, 0);
+}
+
+let lastExportState = null;
+
+function makeDefaultPdfName(kindTag){
+  const rawSubj = (activeUnitObj && activeUnitObj.title) ? activeUnitObj.title : (document.title || 'Mock_Test');
+  const chSel = $('chapterSelect') ? $('chapterSelect').value : 'ALL';
+  const chPart = (chSel && chSel !== 'ALL') ? `_Ch${chSel}` : '';
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const clean = s => String(s || '').replace(/[\\/:*?"<>|·()[\],]+/g, ' ').trim().replace(/\s+/g, '_').slice(0, 48);
+  return `${clean(rawSubj)}${chPart}_${clean(kindTag)}_${y}-${m}-${d}.pdf`;
+}
+
+function pdfRoundedRect(ctx, x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+}
+
+function wrapCanvasText(ctx, text, maxW){
+  const lines = [];
+  const paras = String(text ?? '').split(/\r?\n/);
+  for (const para of paras){
+    if (!para.trim()){
+      lines.push('');
+      continue;
+    }
+    const words = para.split(/\s+/);
+    let cur = '';
+    for (const w of words){
+      const test = cur ? (cur + ' ' + w) : w;
+      if (ctx.measureText(test).width <= maxW){
+        cur = test;
+      } else {
+        if (cur){
+          lines.push(cur);
+          cur = '';
+        }
+        if (ctx.measureText(w).width <= maxW){
+          cur = w;
+        } else {
+          let part = '';
+          for (const ch of Array.from(w)){
+            if (ctx.measureText(part + ch).width <= maxW) part += ch;
+            else { if (part) lines.push(part); part = ch; }
+          }
+          cur = part;
+        }
+      }
+    }
+    if (cur) lines.push(cur);
+  }
+  return lines.length ? lines : [''];
+}
+
+function loadCanvasImage(src){
+  return new Promise(resolve => {
+    if (!src || typeof Image === 'undefined'){ resolve(null); return; }
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = () => resolve(null);
+    im.src = src;
+  });
+}
+
+function dataUrlToUint8(dataUrl){
+  const b64 = dataUrl.split(',')[1] || '';
+  const bin = atob(b64);
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+
+function buildPdfBlobFromJpegs(jpegPages){
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const pushStr = s => { const b = enc.encode(s); chunks.push(b); offset += b.length; };
+  const pushBin = b => { chunks.push(b); offset += b.length; };
+
+  pushStr('%PDF-1.4\n');
+  pushBin(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+  const offsets = [0];
+  const objTotal = 2 + jpegPages.length * 3;
+  const kidsRefs = jpegPages.map((_, i) => `${3 + i * 3} 0 R`).join(' ');
+
+  offsets[1] = offset;
+  pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  offsets[2] = offset;
+  pushStr(`2 0 obj\n<< /Type /Pages /Kids [ ${kidsRefs} ] /Count ${jpegPages.length} >>\nendobj\n`);
+
+  for (let i = 0; i < jpegPages.length; i++){
+    const pObj = 3 + i * 3, cObj = 4 + i * 3, iObj = 5 + i * 3;
+    const pg = jpegPages[i];
+    const cBytes = enc.encode('q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n');
+    offsets[pObj] = offset;
+    pushStr(`${pObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${iObj} 0 R >> >> /Contents ${cObj} 0 R >>\nendobj\n`);
+    offsets[cObj] = offset;
+    pushStr(`${cObj} 0 obj\n<< /Length ${cBytes.length} >>\nstream\n`);
+    pushBin(cBytes);
+    pushStr('\nendstream\nendobj\n');
+    offsets[iObj] = offset;
+    pushStr(`${iObj} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.bytes.length} >>\nstream\n`);
+    pushBin(pg.bytes);
+    pushStr('\nendstream\nendobj\n');
+  }
+
+  const xrefPos = offset;
+  pushStr(`xref\n0 ${objTotal + 1}\n0000000000 65535 f \n`);
+  for (let id = 1; id <= objTotal; id++){
+    pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
+  }
+  pushStr(`trailer\n<< /Size ${objTotal + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`);
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
+function triggerBlobDownload(blob, filename){
+  if (typeof navigator !== 'undefined' && typeof navigator.msSaveOrOpenBlob === 'function'){
+    navigator.msSaveOrOpenBlob(blob, filename);
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    if (a.parentNode) a.parentNode.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 60000);
+}
+
+async function generateAndDownloadPdf(items, title, metaLine, filename, btnEl){
+  const origBtnTxt = btnEl ? btnEl.textContent : '';
+  if (btnEl){ btnEl.disabled = true; btnEl.textContent = `⏳ PDF તૈયાર થઈ રહી છે (0/${items.length})...`; }
+  try {
+    if (typeof document.createElement !== 'function' || typeof Blob === 'undefined' || typeof TextEncoder === 'undefined' || typeof atob !== 'function'){
+      throw new Error('Canvas/Blob API unavailable');
+    }
+    const canvas = document.createElement('canvas');
+    if (!canvas || typeof canvas.getContext !== 'function') throw new Error('Canvas unsupported');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('2D context unsupported');
+
+    const W = 1240, H = 1754, M = 44, CW = W - 2 * M;
+    const FONT_BASE = "'Noto Sans Gujarati','Nirmala UI','Shruti',Arial,sans-serif";
+    canvas.width = W; canvas.height = H;
+
+    const jpegPages = [];
+    let pageNum = 1;
+    let curY = M;
+
+    const startPage = (isFirst) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      if (isFirst){
+        pdfRoundedRect(ctx, M, M, CW, 86, 10);
+        ctx.fillStyle = '#142b4a';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold 24px ${FONT_BASE}`;
+        ctx.fillText(title, M + 18, M + 36, CW - 36);
+        ctx.font = `16px ${FONT_BASE}`;
+        ctx.fillStyle = '#dbeafe';
+        ctx.fillText(metaLine, M + 18, M + 66, CW - 36);
+        curY = M + 102;
+      } else {
+        ctx.fillStyle = '#475569';
+        ctx.font = `bold 15px ${FONT_BASE}`;
+        ctx.fillText(title, M, M + 18, CW - 140);
+        ctx.textAlign = 'right';
+        ctx.fillText(`પાનું ${pageNum}`, W - M, M + 18);
+        ctx.textAlign = 'left';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(M, M + 28); ctx.lineTo(W - M, M + 28); ctx.stroke();
+        curY = M + 42;
+      }
+    };
+
+    const flushPage = () => {
+      jpegPages.push({ w: W, h: H, bytes: dataUrlToUint8(canvas.toDataURL('image/jpeg', 0.88)) });
+      pageNum++;
+      startPage(false);
+    };
+
+    startPage(true);
+
+    for (let idxItem = 0; idxItem < items.length; idxItem++){
+      if (btnEl && idxItem % 4 === 0){
+        btnEl.textContent = `⏳ PDF તૈયાર થઈ રહી છે (${idxItem + 1}/${items.length})...`;
+        await new Promise(r => setTimeout(r, 0));
+      }
+      const it = items[idxItem];
+      const { q, uAns, tMs, status, letters } = it;
+      const numLabel = (typeof it.idx === 'number') ? (it.idx + 1) : (idxItem + 1);
+      const isAnsRight = j => (typeof isCorrectAns === 'function')
+        ? isCorrectAns(q, j)
+        : (Array.isArray(q.a) ? q.a.includes(j) : j === q.a);
+      const corrLbl = (typeof correctLetters === 'function')
+        ? correctLetters(q, letters)
+        : (Array.isArray(q.a) ? q.a : [q.a]).map(i => letters[i]).join(' / ');
+
+      const qImgObj = await loadCanvasImage(q.img);
+      const sImgObj = await loadCanvasImage(q.simg);
+
+      // Measure sections cleanly
+      const pad = 16;
+      const innerW = CW - pad * 2 - 6;
+      const qImgDim = qImgObj ? (() => {
+        const s = Math.min(1.65, (innerW - 24) / qImgObj.naturalWidth, 390 / qImgObj.naturalHeight);
+        return { w: Math.round(qImgObj.naturalWidth * s), h: Math.round(qImgObj.naturalHeight * s) };
+      })() : null;
+      const sImgDim = sImgObj ? (() => {
+        const s = Math.min(1.65, (innerW - 28) / sImgObj.naturalWidth, 400 / sImgObj.naturalHeight);
+        return { w: Math.round(sImgObj.naturalWidth * s), h: Math.round(sImgObj.naturalHeight * s) };
+      })() : null;
+
+      ctx.font = `bold 21px ${FONT_BASE}`;
+      const stemLines = wrapCanvasText(ctx, q.q || '', innerW - 22);
+      const stemBoxH = 14 + stemLines.length * 29 + (qImgDim ? qImgDim.h + 14 : 0) + 10;
+
+      ctx.font = `19px ${FONT_BASE}`;
+      const optLayouts = q.o.map((oText, j) => {
+        const tag = isAnsRight(j) ? '  [✔ સાચો]' : (uAns === j ? '  [✘ તમારો]' : '');
+        const lines = wrapCanvasText(ctx, `${letters[j]}. ${oText}${tag}`, innerW - 24);
+        const h = Math.max(36, 12 + lines.length * 26 + 6);
+        return { lines, h, right: isAnsRight(j), userWrong: (!isAnsRight(j) && uAns === j) };
+      });
+      const optsTotalH = optLayouts.reduce((s, o) => s + o.h + 6, 0);
+
+      ctx.font = `18px ${FONT_BASE}`;
+      const expLines = wrapCanvasText(ctx, q.exp || 'સમજૂતી ઉપલબ્ધ નથી.', innerW - 28);
+      const wrongHdrH = (status === 'wrong') ? 26 : 0;
+      const expBoxH = 38 + wrongHdrH + expLines.length * 25 + (sImgDim ? sImgDim.h + 14 : 0) + 12;
+
+      const hdrRowH = 32;
+      const totalCardH = pad + hdrRowH + 8 + stemBoxH + 10 + optsTotalH + 6 + expBoxH + pad;
+
+      const pageMinY = (pageNum === 1 ? M + 102 : M + 42);
+      if (curY + totalCardH > H - M && curY > pageMinY + 10){
+        flushPage();
+      }
+
+      // Draw card frame & status stripe
+      let stripeCol = '#d97706';
+      let statusTxt = '− Not Attempted';
+      if (status === 'correct'){ stripeCol = '#16a34a'; statusTxt = '✔ True (સાચો)'; }
+      else if (status === 'wrong'){ stripeCol = '#dc2626'; statusTxt = '✘ False (ખોટો)'; }
+      else if (status === 'study'){ stripeCol = '#16a34a'; statusTxt = `✔ સાચો: ${corrLbl}`; }
+
+      const cardTop = curY;
+      pdfRoundedRect(ctx, M, cardTop, CW, totalCardH, 10);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = stripeCol;
+      ctx.fillRect(M, cardTop + 4, 6, totalCardH - 8);
+
+      let y = cardTop + pad;
+      const lx = M + 18;
+      // Top metadata row
+      ctx.fillStyle = '#142b4a';
+      ctx.font = `bold 20px ${FONT_BASE}`;
+      const headLeft = `પ્રશ્ન ${numLabel}  [પ્રકરણ ${q.ch} · #${q.origN}]` + (q.exam ? `  ·  ${q.exam}` : '');
+      ctx.fillText(headLeft, lx, y + 20, innerW - 260);
+      ctx.textAlign = 'right';
+      const tStr = (status !== 'study' && typeof tMs === 'number') ? `⏱ ${fmtDuration(tMs)}   ` : '';
+      ctx.font = `bold 17px ${FONT_BASE}`;
+      ctx.fillStyle = stripeCol;
+      ctx.fillText(`${tStr}${statusTxt}`, M + CW - pad, y + 20);
+      ctx.textAlign = 'left';
+      y += hdrRowH + 8;
+
+      // Stem box
+      pdfRoundedRect(ctx, lx, y, innerW, stemBoxH, 8);
+      ctx.fillStyle = '#f8faff';
+      ctx.fill();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `bold 21px ${FONT_BASE}`;
+      let sy = y + 29;
+      for (const ln of stemLines){ ctx.fillText(ln, lx + 12, sy); sy += 29; }
+      if (qImgObj && qImgDim){
+        const ix = lx + Math.round((innerW - qImgDim.w) / 2);
+        ctx.drawImage(qImgObj, ix, sy - 6, qImgDim.w, qImgDim.h);
+      }
+      y += stemBoxH + 10;
+
+      // Options
+      ctx.font = `19px ${FONT_BASE}`;
+      for (const ol of optLayouts){
+        pdfRoundedRect(ctx, lx, y, innerW, ol.h, 7);
+        if (ol.right){ ctx.fillStyle = '#ecfdf3'; ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2; }
+        else if (ol.userWrong){ ctx.fillStyle = '#fff1f2'; ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2; }
+        else { ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#dbe3ed'; ctx.lineWidth = 1; }
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = ol.right ? '#14532d' : (ol.userWrong ? '#7f1d1d' : '#1e293b');
+        let oy = y + 25;
+        for (const ln of ol.lines){ ctx.fillText(ln, lx + 12, oy); oy += 26; }
+        y += ol.h + 6;
+      }
+      y += 4;
+
+      // Explanation box
+      pdfRoundedRect(ctx, lx, y, innerW, expBoxH, 8);
+      ctx.fillStyle = status === 'wrong' ? '#fff8f8' : '#f8faff';
+      ctx.fill();
+      ctx.fillStyle = status === 'wrong' ? '#dc2626' : '#1d5fa7';
+      ctx.fillRect(lx, y + 3, 5, expBoxH - 6);
+      let ey = y + 24;
+      if (status === 'wrong'){
+        ctx.fillStyle = '#991b1b';
+        ctx.font = `bold 16px ${FONT_BASE}`;
+        ctx.fillText(`તમારો વિકલ્પ: ${letters[uAns]}  ·  સાચો વિકલ્પ: ${corrLbl}`, lx + 14, ey);
+        ey += 26;
+      }
+      ctx.fillStyle = status === 'wrong' ? '#b91c1c' : '#1d5fa7';
+      ctx.font = `bold 18px ${FONT_BASE}`;
+      ctx.fillText(status === 'wrong' ? '💡 ખોટા જવાબની સમજૂતી' : '💡 સમજૂતી (Solution)', lx + 14, ey);
+      ey += 26;
+      ctx.fillStyle = '#1e293b';
+      ctx.font = `18px ${FONT_BASE}`;
+      for (const ln of expLines){ ctx.fillText(ln, lx + 14, ey); ey += 25; }
+      if (sImgObj && sImgDim){
+        const sx = lx + Math.round((innerW - sImgDim.w) / 2);
+        ctx.drawImage(sImgObj, sx, ey - 4, sImgDim.w, sImgDim.h);
+      }
+
+      curY = cardTop + totalCardH + 14;
+      if (curY > H - M && idxItem < items.length - 1){
+        flushPage();
+      }
+    }
+
+    jpegPages.push({ w: W, h: H, bytes: dataUrlToUint8(canvas.toDataURL('image/jpeg', 0.88)) });
+    const pdfBlob = buildPdfBlobFromJpegs(jpegPages);
+    triggerBlobDownload(pdfBlob, filename);
+    if (btnEl){
+      btnEl.textContent = `✔ ડાઉનલોડ થઈ (${filename})`;
+      setTimeout(() => { btnEl.textContent = origBtnTxt; btnEl.disabled = false; }, 3500);
+    }
+    return pdfBlob;
+  } catch (err) {
+    if (btnEl){ btnEl.textContent = origBtnTxt; btnEl.disabled = false; }
+    // Graceful fallback to OS Save-as-PDF Print dialog with default filename pre-set
+    const oldTitle = document.title;
+    document.title = filename.replace(/\.pdf$/i, '');
+    if (typeof window !== 'undefined' && typeof window.print === 'function'){
+      window.print();
+    }
+    setTimeout(() => { document.title = oldTitle; }, 1000);
+    return null;
+  }
+}
+
+function buildPrintCardHtml(item, numLabel){
+  const { q, uAns, tMs, status, letters } = item;
+  const isAnsRight = j => (typeof isCorrectAns === 'function')
+    ? isCorrectAns(q, j)
+    : (Array.isArray(q.a) ? q.a.includes(j) : j === q.a);
+  const corrLbl = (typeof correctLetters === 'function')
+    ? correctLetters(q, letters)
+    : (Array.isArray(q.a) ? q.a : [q.a]).map(i => letters[i]).join(' / ');
+
+  let cardCls = 'card-skip';
+  let badgeHtml = `<span class="solution-status not-attempted">− Not Attempted</span>`;
+  if (status === 'correct'){
+    cardCls = 'card-correct';
+    badgeHtml = `<span class="solution-status correct-answer">✔ True (સાચો)</span>`;
+  } else if (status === 'wrong'){
+    cardCls = 'card-wrong';
+    badgeHtml = `<span class="solution-status wrong-answer">✘ False (ખોટો)</span>`;
+  } else if (status === 'study'){
+    cardCls = 'card-correct';
+    badgeHtml = `<span class="solution-status correct-answer">✔ સાચો જવાબ: ${corrLbl}</span>`;
+  }
+
+  const optsHtml = q.o.map((oText, j) => {
+    let cls = 'solution-option';
+    if (isAnsRight(j)) cls += ' correct';
+    else if (uAns === j) cls += ' user-incorrect';
+    return `<div class="${cls}" data-option="${letters[j]}">${esc(oText)}</div>`;
+  }).join('');
+
+  const wrongCallout = status === 'wrong'
+    ? `<div class="wrong-callout">તમારો પસંદ કરેલ વિકલ્પ: ${letters[uAns]} · સાચો વિકલ્પ: ${corrLbl}</div><br>`
+    : '';
+  const expTitle = status === 'wrong'
+    ? '💡 ખોટા જવાબની સમજૂતી (Why Wrong / Explanation)'
+    : '💡 સમજૂતી (Solution Explanation)';
+  const expClass = status === 'wrong' ? 'solution-explanation wrong-exp' : 'solution-explanation';
+  const timeBadge = (status !== 'study' && typeof tMs === 'number')
+    ? `<span class="time-badge">⏱ ${fmtDuration(tMs)}</span>`
+    : '';
+
+  return `
+    <article class="print-card ${cardCls}">
+      <div class="sol-top">
+        <div>
+          <b>પ્રશ્ન ${numLabel}</b>
+          <span class="muted" style="font-size:11.5px;margin-left:6px">[પ્રકરણ ${q.ch} · મૂળ #${q.origN}]</span>
+          ${q.exam ? `<span class="exam-pill">${esc(q.exam)}</span>` : ''}
+        </div>
+        <div class="sol-badges">
+          ${timeBadge}
+          ${badgeHtml}
+        </div>
+      </div>
+      <div class="solution-question">${esc(q.q)}${q.img ? `<div class="q-img-wrap"><img class="q-img" src="${q.img}" alt="પ્રશ્ન આકૃતિ"></div>` : ''}</div>
+      <div>${optsHtml}</div>
+      <div class="${expClass}">
+        ${wrongCallout}
+        <h6>${expTitle}</h6>
+        <div class="solution-explanation-content">${esc(q.exp || 'સમજૂતી ઉપલબ્ધ નથી.')}</div>
+        ${q.simg ? `<div class="q-img-wrap"><img class="q-img" src="${q.simg}" alt="સમજૂતી આકૃતિ"></div>` : ''}
+      </div>
+    </article>
+  `;
+}
+
+function triggerPrintArea(title, metaText, cardsHtml, defaultFilename){
+  const area = $('printArea');
+  if (!area) return;
+  area.innerHTML = `
+    <div class="print-sheet-hdr">
+      <h2>${esc(title)}</h2>
+      <div class="print-sheet-meta">${esc(metaText)}</div>
+    </div>
+    ${cardsHtml}
+  `;
+  lastExportState = { title, metaText, cardsHtml, filename: defaultFilename || 'Mock_Test_Revision.pdf' };
+}
+
+function runPrintDialog(){
+  if (!lastExportState && reviewResults && reviewResults.length){
+    const html = reviewResults.map(it => buildPrintCardHtml(it, it.idx + 1)).join('');
+    triggerPrintArea('સંપૂર્ણ રિવિઝન PDF', 'Save as PDF દ્વારા સેવ કરો', html, makeDefaultPdfName('Revision'));
+  }
+  const oldTitle = document.title;
+  if (lastExportState && lastExportState.filename){
+    document.title = lastExportState.filename.replace(/\.pdf$/i, '');
+  }
+  if (typeof window !== 'undefined' && typeof window.print === 'function'){
+    window.print();
+  }
+  setTimeout(() => { document.title = oldTitle; }, 1000);
+}
+
+function exportRevisionPDF(mode){
+  if (!reviewResults || !reviewResults.length) return;
+  const items = mode === 'wrong'
+    ? reviewResults.filter(r => r.status === 'wrong')
+    : reviewResults;
+  if (mode === 'wrong' && !items.length){
+    if (typeof alert === 'function'){
+      alert('આ ટેસ્ટમાં એક પણ ખોટો પ્રશ્ન નથી! બધા પ્રશ્નો જોવા માટે "બધા પ્રશ્નો PDF" પસંદ કરો.');
+    }
+    return;
+  }
+  const modeTitle = mode === 'wrong'
+    ? 'ખોટા પ્રશ્નો — રિવિઝન PDF (Wrong Questions Revision)'
+    : 'તમામ પ્રશ્નો અને સમજૂતી — સંપૂર્ણ રિવિઝન PDF (All Questions)';
+  const subjName = activeUnitObj ? activeUnitObj.title : 'Mock Test';
+  const metaLine = `${subjName} · કુલ પ્રશ્નો: ${items.length} · તારીખ: ${new Date().toLocaleDateString()}`;
+  const html = items.map(it => buildPrintCardHtml(it, it.idx + 1)).join('');
+  const fname = makeDefaultPdfName(mode === 'wrong' ? 'Wrong_Revision' : 'All_Revision');
+  triggerPrintArea(modeTitle, metaLine, html, fname);
+  const btn = mode === 'wrong' ? $('exportWrongPdfBtn') : $('exportAllPdfBtn');
+  return generateAndDownloadPdf(items, modeTitle, metaLine, fname, btn);
+}
+
+function exportSetupPDF(){
+  const chVal = $('chapterSelect').value;
+  let pool = getUnitQuestions(selectedUnitId, chVal);
+  let rangeLabel = `Full (${pool.length} પ્રશ્નો)`;
+  let batchTag = 'Full';
+  if (selectedBatch !== 'ALL' && pool.length > 50){
+    const s = selectedBatch * 50;
+    const e = Math.min(s + 50, pool.length);
+    pool = pool.slice(s, e);
+    rangeLabel = `Set ${selectedBatch + 1} (${s + 1}–${e})`;
+    batchTag = `Set${selectedBatch + 1}`;
+  }
+  if ($('optRandom') && $('optRandom').checked){
+    pool = shuffleArray([...pool]);
+    rangeLabel += ' · Randomized';
+  }
+  if (!pool.length) return;
+  const letters = ['A', 'B', 'C', 'D'];
+  const subjName = activeUnitObj ? activeUnitObj.title : 'Mock Test';
+  const metaLine = `${subjName} · ${rangeLabel} · જવાબ અને સમજૂતી સહિત રિવિઝન PDF · તારીખ: ${new Date().toLocaleDateString()}`;
+  const items = pool.map((q, i) => ({ idx: i, q, uAns: undefined, tMs: null, status: 'study', letters }));
+  const html = items.map((it, i) => buildPrintCardHtml(it, i + 1)).join('');
+  const fname = makeDefaultPdfName(`${batchTag}_Revision`);
+  triggerPrintArea(`${subjName} — Revision PDF`, metaLine, html, fname);
+  return generateAndDownloadPdf(items, `${subjName} — Revision PDF`, metaLine, fname, $('exportSetupPdfBtn'));
+}
+
+if ($('exportWrongPdfBtn')) $('exportWrongPdfBtn').onclick = () => exportRevisionPDF('wrong');
+if ($('exportAllPdfBtn')) $('exportAllPdfBtn').onclick = () => exportRevisionPDF('all');
+if ($('exportSetupPdfBtn')) $('exportSetupPdfBtn').onclick = () => exportSetupPDF();
+if ($('printFallbackBtn')) $('printFallbackBtn').onclick = () => runPrintDialog();
+
+function setResultFilter(f){
+  activeFilter = f;
+  renderFilterBar();
+  renderReviewList();
+}
+
+function renderFilterBar(){
+  const cAll = reviewResults.length;
+  const cWrong = reviewResults.filter(r => r.status === 'wrong').length;
+  const cTrue = reviewResults.filter(r => r.status === 'correct').length;
+  const cSkip = reviewResults.filter(r => r.status === 'unattempted').length;
+  $('filterBar').innerHTML = `
+    <button class="fbtn ${activeFilter==='all'?'active':''}" onclick="setResultFilter('all')">બધા (All) · ${cAll}</button>
+    <button class="fbtn f-wrong ${activeFilter==='wrong'?'active':''}" onclick="setResultFilter('wrong')">ખોટા (False) · ${cWrong}</button>
+    <button class="fbtn f-true ${activeFilter==='correct'?'active':''}" onclick="setResultFilter('correct')">સાચા (True) · ${cTrue}</button>
+    <button class="fbtn f-skip ${activeFilter==='unattempted'?'active':''}" onclick="setResultFilter('unattempted')">જવાબ વગર (Not Attempted) · ${cSkip}</button>
+  `;
+}
+
+function renderReviewList(){
+  const items = activeFilter === 'all'
+    ? reviewResults
+    : reviewResults.filter(r => r.status === activeFilter);
+
+  if (!items.length){
+    $('review').innerHTML = `<div class="panel" style="text-align:center;color:#64748b">આ ફિલ્ટરમાં કોઈ પ્રશ્ન નથી.</div>`;
+    return;
+  }
+
+  $('review').innerHTML = items.map(item => {
+    const { idx, q, uAns, tMs, status, letters } = item;
+    let cardCls = 'card-skip';
+    let badgeHtml = `<span class="solution-status not-attempted">− Not Attempted</span>`;
+    if (status === 'correct'){
+      cardCls = 'card-correct';
+      badgeHtml = `<span class="solution-status correct-answer">✔ True (સાચો જવાબ)</span>`;
+    } else if (status === 'wrong'){
+      cardCls = 'card-wrong';
+      badgeHtml = `<span class="solution-status wrong-answer">✘ False (ખોટો જવાબ)</span>`;
+    }
+
+    const optsHtml = q.o.map((oText, j) => {
+      let cls = 'solution-option';
+      if (j === q.a) cls += ' correct';
+      else if (uAns === j && j !== q.a) cls += ' user-incorrect';
+      return `<div class="${cls}" data-option="${letters[j]}">${esc(oText)}</div>`;
+    }).join('');
+
+    const wrongCallout = status === 'wrong'
+      ? `<div class="wrong-callout">તમારો પસંદ કરેલ વિકલ્પ: ${letters[uAns]} · સાચો વિકલ્પ: ${letters[q.a]}</div><br>`
+      : '';
+
+    const expTitle = status === 'wrong'
+      ? '💡 ખોટા જવાબની સમજૂતી (Why Wrong / Explanation)'
+      : '💡 સમજૂતી (Solution Explanation)';
+
+    const expClass = status === 'wrong' ? 'solution-explanation wrong-exp' : 'solution-explanation';
+
+    return `
+      <article class="solution-card ${cardCls}">
+        <div class="sol-top">
+          <div>
+            <b>પ્રશ્ન ${idx + 1}</b>
+            <span class="muted" style="font-size:12px;margin-left:6px">[પ્રકરણ ${q.ch} · મૂળ #${q.origN}]</span>
+            ${q.exam ? `<span class="exam-pill">${esc(q.exam)}</span>` : ''}
+          </div>
+          <div class="sol-badges">
+            <span class="time-badge">⏱ ${fmtDuration(tMs)}</span>
+            ${badgeHtml}
+          </div>
+        </div>
+        <div class="solution-question">${esc(q.q)}</div>
+        <div>${optsHtml}</div>
+        <div class="${expClass}">
+          ${wrongCallout}
+          <h6>${expTitle}</h6>
+          <div class="solution-explanation-content">${esc(q.exp || 'સમજૂતી ઉપલબ્ધ નથી.')}</div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+initHome();
+</script>
+</body>
+</html>

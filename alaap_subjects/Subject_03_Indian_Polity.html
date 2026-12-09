@@ -1,0 +1,1522 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALAAP CCE 2026 – ભારતીય બંધારણ (Indian Polity) Mock Test</title>
+<style>
+:root{
+  --navy:#142b4a;
+  --primary:#1d5fa7;
+  --primary-soft:#eaf2fc;
+  --border:#dce3ec;
+  --bg:#f3f6fa;
+  --text:#172334;
+  --muted:#64748b;
+  --green:#16a34a;
+  --green-bg:#ecfdf3;
+  --red:#dc2626;
+  --red-bg:#fff1f2;
+  --amber:#d97706;
+  --amber-bg:#fffbeb;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,'Noto Sans Gujarati','Nirmala UI',sans-serif;color:var(--text);background:var(--bg);line-height:1.5;-webkit-tap-highlight-color:transparent}
+button,label,select,input{touch-action:manipulation}
+body.in-exam .top{display:none}
+body.in-exam .foot{display:none}
+body.in-exam{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.top{background:var(--navy);color:#fff;padding:15px 18px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.top h1{font-size:20px;margin:0 0 4px;line-height:1.3}
+.top p{font-size:13px;margin:0;opacity:.88}
+.wrap{max-width:1000px;margin:0 auto;padding:12px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 1px 4px rgba(15,23,42,.04)}
+.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+
+/* Home subject grid (GSSSB reference style) */
+.subjgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.subjcard{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:14px;text-align:left;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:6px;min-height:84px}
+.subjcard:hover,.subjcard:active{background:var(--primary-soft);border-color:var(--primary)}
+.subjcard .utag{font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.3px}
+.subjcard .utitle{font-size:15px;font-weight:700;color:#142b4a;line-height:1.4}
+.subjcard .umeta{font-size:12px;color:var(--muted);margin-top:auto}
+
+/* Setup screen */
+.setup-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px}
+.setup-group{margin:14px 0}
+.setup-label{display:block;font-weight:700;font-size:14px;color:#142b4a;margin-bottom:8px}
+.select-box{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;font-family:inherit;background:#fff;color:var(--text)}
+.batch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:6px}
+.chip-btn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:11px 10px;font-size:13px;font-weight:700;color:#1d3554;cursor:pointer;text-align:center;transition:.15s;min-height:44px}
+.chip-btn:hover{background:var(--primary-soft)}
+.chip-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.toggle-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.chk-card{display:flex;align-items:center;gap:10px;border:1px solid #cbd5e1;border-radius:9px;padding:11px 13px;cursor:pointer;background:#fafcff;font-size:14px;font-weight:700;min-height:46px}
+.chk-card input{width:18px;height:18px;accent-color:var(--primary)}
+
+/* Sticky compact Exam Topbar */
+.exam-sticky{position:sticky;top:0;z-index:40;background:#142b4a;color:#fff;margin:-12px -12px 10px;padding:10px 14px;box-shadow:0 2px 10px rgba(15,23,42,.18)}
+.exam-top-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.exam-top-left{min-width:0;flex:1}
+.exam-top-title{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exam-top-sub{font-size:11px;opacity:.85;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.exam-top-right{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.timer{font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);padding:5px 9px;border-radius:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qtimer{font-size:12px;font-weight:800;color:#bbf7d0;background:rgba(22,163,74,.25);border:1px solid rgba(134,239,172,.35);padding:5px 8px;border-radius:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top-icon-btn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:7px 11px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px;white-space:nowrap}
+.top-submit-btn{border:0;background:#dc2626;color:#fff;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:800;cursor:pointer;min-height:36px;white-space:nowrap}
+
+/* Horizontal quick question strip + chapter pills */
+.qstrip-bar{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}
+.qstrip{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;flex:1;padding:2px 0}
+.qstrip::-webkit-scrollbar{display:none}
+.qp{flex:0 0 auto;min-width:34px;height:32px;padding:0 8px;border-radius:7px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#e2e8f0;font-size:12px;font-weight:700;cursor:pointer}
+.qp.ans{background:#16a34a;border-color:#22c55e;color:#fff}
+.qp.mark{background:#d97706;border-color:#f59e0b;color:#fff}
+.qp.cur{background:#fff;color:#142b4a;border-color:#fff;box-shadow:0 0 0 2px #60a5fa}
+
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sections{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
+.sec{white-space:nowrap;border:1px solid #cbd5e1;border-radius:20px;background:#fff;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;color:#1d3554}
+.sec.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* Question card + seamless transition */
+.q-stage{position:relative;overflow:hidden}
+@keyframes qSlideNext{from{opacity:.35;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes qSlidePrev{from{opacity:.35;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+.anim-next{animation:qSlideNext .16s cubic-bezier(.2,.8,.2,1)}
+.anim-prev{animation:qSlidePrev .16s cubic-bezier(.2,.8,.2,1)}
+
+.tag{font-size:12px;color:#475569;font-weight:700}
+.exam-pill{display:inline-block;background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;margin-left:6px}
+.qtitle{font-size:17px;font-weight:700;line-height:1.6;white-space:pre-wrap;margin:10px 0 14px;color:#0f172a}
+.opt{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1.5px solid #dbe3ed;border-radius:10px;margin:9px 0;line-height:1.5;cursor:pointer;transition:background .1s,border-color .1s,transform .08s;min-height:50px;background:#fff}
+.opt:hover{background:#f8fbff;border-color:#93c5fd}
+.opt:active{transform:scale(.992)}
+.opt.selected{border-color:var(--primary);background:#edf5ff;box-shadow:inset 4px 0 0 var(--primary)}
+.opt input{margin-top:4px;width:17px;height:17px;accent-color:var(--primary);flex-shrink:0}
+.swipe-hint{font-size:11px;color:#94a3b8;text-align:center;margin-top:8px}
+
+/* Sticky Bottom Action Bar for thumb-first phone control */
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;z-index:45;background:#fff;border-top:1px solid #cbd5e1;box-shadow:0 -3px 14px rgba(15,23,42,.08);padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+.bottom-inner{max-width:1000px;margin:0 auto;display:flex;gap:7px;align-items:center}
+.bbtn{border:0;border-radius:9px;padding:12px 12px;font-weight:800;font-size:14px;cursor:pointer;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;transition:transform .08s}
+.bbtn:active{transform:scale(.97)}
+.bbtn:disabled{opacity:.42;cursor:not-allowed}
+.bbtn-prev{background:#e7edf5;color:#1d3554;flex:1}
+.bbtn-clear{background:#f1f5f9;color:#475569;padding:12px 11px}
+.bbtn-mark{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:12px 11px}
+.bbtn-mark.is-marked{background:#d97706;color:#fff;border-color:#d97706}
+.bbtn-next{background:var(--primary);color:#fff;flex:1.7}
+
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;border-radius:8px;padding:11px 16px;font-weight:700;font-size:14px;background:var(--primary);color:#fff;cursor:pointer;min-height:44px}
+.btn:hover{filter:brightness(.95)}
+.btn.secondary{background:#e7edf5;color:#1d3554}
+.btn.warn{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.btn.danger{background:#b42318;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Slide-up Question Palette Drawer */
+.drawer-backdrop{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.52);backdrop-filter:blur(2px);display:flex;align-items:flex-end;justify-content:center}
+.drawer-sheet{background:#fff;width:100%;max-width:720px;max-height:82vh;border-radius:16px 16px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -8px 30px rgba(0,0,0,.22)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:8px}
+.drawer-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#475569;font-weight:700}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:middle;margin-right:4px;border:1px solid #cbd5e1}
+.drawer-filters{display:flex;gap:6px;flex-wrap:wrap}
+.palette-scroll{overflow-y:auto;padding:2px 2px 8px}
+.palette-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:7px}
+.pbtn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;height:40px;font-size:13px;font-weight:700;cursor:pointer;color:#334155}
+.pbtn.ans{background:#dcfce7;border-color:#16a34a;color:#14532d}
+.pbtn.mark{background:#fef3c7;border-color:#d97706;color:#78350f}
+.pbtn.cur{outline:2.5px solid var(--primary);outline-offset:1px;background:#eff6ff}
+@media(min-width:720px){
+  .drawer-backdrop{align-items:center;padding:16px}
+  .drawer-sheet{border-radius:14px;max-height:78vh}
+}
+
+/* Result & STEREOCHEMISTRY-style explanation cards */
+.score-hero{background:#eff6ff;border:1px solid #bfdbfe;padding:16px;border-radius:12px;margin-bottom:14px}
+.stat-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.stat-box{background:#fff;border:1px solid #dbeafe;border-radius:9px;padding:10px 8px;text-align:center}
+.stat-val{font-size:20px;font-weight:800;color:#142b4a;font-variant-numeric:tabular-nums}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:2px;font-weight:700}
+
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.fbtn{border:1px solid #cbd5e1;background:#fff;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;color:#334155}
+.fbtn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.fbtn.f-wrong.active{background:#dc2626;border-color:#dc2626}
+.fbtn.f-true.active{background:#16a34a;border-color:#16a34a}
+.fbtn.f-skip.active{background:#d97706;border-color:#d97706}
+
+/* Solution Card (STEREOCHEMISTRY.html style) */
+.solution-card{background:#fff;border:1px solid #dce3ec;border-radius:12px;padding:16px;margin:14px 0;box-shadow:0 3px 10px rgba(15,23,42,.04)}
+.solution-card.card-wrong{border-left:4px solid #dc2626}
+.solution-card.card-correct{border-left:4px solid #16a34a}
+.solution-card.card-skip{border-left:4px solid #d97706}
+.sol-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sol-badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.time-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#eef2ff;color:#1e3a8a;font-variant-numeric:tabular-nums}
+.solution-status{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:700}
+.solution-status.correct-answer{background:#e8f5e9;color:#2e7d32}
+.solution-status.wrong-answer{background:#ffebee;color:#c62828}
+.solution-status.not-attempted{background:#fff3e0;color:#e65100}
+.solution-question{background:#f8faff;border:1px solid #e2e8f0;border-radius:9px;padding:12px;margin-bottom:10px;font-size:15px;font-weight:700;color:#1e293b;line-height:1.55}
+
+.solution-option{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:9px 10px 9px 44px;margin-bottom:6px;position:relative;font-size:14px;color:#334155}
+.solution-option::before{content:attr(data-option);position:absolute;left:0;top:0;width:34px;height:100%;background:#f8faff;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--primary);border-right:1px solid #e2e8f0;border-radius:7px 0 0 7px}
+.solution-option.correct{background:#e8f5e9;border-color:#16a34a;border-width:2px;font-weight:700;color:#14532d}
+.solution-option.correct::before{background:#16a34a;color:#fff;border-right-color:#16a34a}
+.solution-option.user-incorrect{background:#ffebee;border-color:#dc2626;border-width:2px;color:#7f1d1d}
+.solution-option.user-incorrect::before{background:#dc2626;color:#fff;border-right-color:#dc2626}
+
+.solution-explanation{margin-top:12px;padding:13px 14px;background:#f8faff;border-radius:9px;border-left:4px solid var(--primary)}
+.solution-explanation.wrong-exp{background:#fff8f8;border-left-color:#dc2626}
+.solution-explanation h6{margin:0 0 6px;font-size:14px;font-weight:800;color:var(--primary);display:flex;align-items:center;gap:6px}
+.solution-explanation.wrong-exp h6{color:#b91c1c}
+.solution-explanation-content{color:#1e293b;font-size:14px;line-height:1.6;white-space:pre-line}
+.q-img-wrap{margin:10px 0 12px;text-align:center}
+.q-img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:10px;border:1px solid #cbd5e1;background:#fff;box-shadow:0 1px 4px rgba(15,23,42,.06)}
+.wrong-callout{font-size:12px;font-weight:700;color:#991b1b;background:#fee2e2;padding:5px 9px;border-radius:6px;margin-bottom:8px;display:inline-block}
+
+.foot{font-size:12px;color:var(--muted);padding:10px 4px 24px;text-align:center}
+
+@media(max-width:640px){
+  .subjgrid{grid-template-columns:1fr}
+  .stat-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wrap{padding:8px}
+  .panel{padding:12px}
+  .qtitle{font-size:16px}
+  .btn{flex:1;min-width:110px}
+  .exam-sticky{margin:-8px -8px 8px;padding:8px 10px}
+  .exam-top-title{font-size:13px}
+  .qtimer,.timer{font-size:11px;padding:4px 7px}
+  .top-icon-btn,.top-submit-btn{font-size:12px;padding:6px 9px}
+  .opt{padding:12px;font-size:15px}
+  .bbtn{padding:11px 8px;font-size:13px}
+}
+/* Export / Print PDF Bar */
+.pdf-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px;padding:10px 12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px}
+.pdf-bar-lbl{font-size:12px;font-weight:800;color:#334155;margin-right:4px}
+.pdf-btn{border:1px solid #1d5fa7;background:#fff;color:#1d5fa7;border-radius:8px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:38px}
+.pdf-btn:hover{background:#eff6ff}
+.pdf-btn.pdf-wrong{border-color:#dc2626;color:#b91c1c;background:#fff5f5}
+.pdf-btn.pdf-wrong:hover{background:#fee2e2}
+.pdf-btn.pdf-all{background:#142b4a;border-color:#142b4a;color:#fff}
+.pdf-btn.pdf-all:hover{background:#1e3a5f}
+
+/* Print / Save-as-PDF Revision Sheet */
+#printArea{display:none}
+.print-sheet-hdr{border-bottom:2px solid #142b4a;padding-bottom:8px;margin-bottom:12px}
+.print-sheet-hdr h2{margin:0 0 4px;font-size:17px;color:#142b4a}
+.print-sheet-meta{font-size:12px;color:#334155;line-height:1.5}
+.print-card{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:0 0 10px;background:#fff;break-inside:avoid;page-break-inside:avoid}
+.print-card.card-wrong{border-left:4px solid #dc2626}
+.print-card.card-correct{border-left:4px solid #16a34a}
+.print-card.card-skip{border-left:4px solid #d97706}
+@media print{
+  @page{margin:10mm 11mm}
+  body,html{background:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;padding:0!important;margin:0!important}
+  header.top,#home,#setup,#exam,#result,.foot,.bottom-bar,.drawer-backdrop{display:none!important}
+  .wrap{max-width:none!important;padding:0!important;margin:0!important}
+  #printArea{display:block!important}
+  .print-card .solution-question{background:#f8faff!important;padding:8px 10px;margin-bottom:7px;font-size:13.5px}
+  .print-card .solution-option{padding:6px 8px 6px 38px;margin-bottom:4px;font-size:12.5px}
+  .print-card .solution-option.correct::after{content:' ✔ સાચો';font-weight:800;color:#15803d}
+  .print-card .solution-option.user-incorrect::after{content:' ✘ તમારો જવાબ';font-weight:800;color:#b91c1c}
+  .print-card .solution-explanation{margin-top:8px;padding:8px 10px;font-size:12.5px}
+  .print-card .solution-explanation-content{font-size:12.5px;white-space:pre-line}
+  .print-card .q-img{max-height:310px;width:auto;max-width:100%;display:block;margin:4px auto}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>ALAAP CCE 2026 · ભારતીય બંધારણ (Indian Polity)</h1>
+  <p>13 પ્રકરણ · 115 PYQs · વિગતવાર ગુજરાતી સમજૂતી, આકૃતિઓ અને PDF Revision સહિત</p>
+</header>
+
+<main class="wrap">
+  <!-- HOME: Subject Selection -->
+  <section id="home" class="panel">
+    <b>પરીક્ષા શરૂ કરવા વિષય (Subject / એકમ) પસંદ કરો</b>
+    <p class="muted">કોઈ સમય મર્યાદા નથી · દરેક પ્રશ્નનો સમય અલગથી નોંધાશે · Full Test અથવા 50-50 MCQ ના સેટ અને Randomize વિકલ્પ ઉપલબ્ધ છે.</p>
+    <div id="subjGrid" class="subjgrid"></div>
+  </section>
+
+  <!-- SETUP: Range (Full vs 50 MCQ), Chapter & Randomize -->
+  <section id="setup" class="panel hidden">
+    <div class="setup-head">
+      <div>
+        <div class="tag" id="setupUnitTag"></div>
+        <h2 id="setupTitle" style="margin:4px 0;font-size:19px;color:#142b4a"></h2>
+        <div class="muted" id="setupMeta"></div>
+      </div>
+      <button class="btn secondary" id="backFromSetup">← બધા વિષયો</button>
+    </div>
+
+    <div class="setup-group">
+      <label class="setup-label" for="chapterSelect">પ્રકરણ પસંદ કરો (Chapter Filter):</label>
+      <select id="chapterSelect" class="select-box"></select>
+    </div>
+
+    <div class="setup-group">
+      <span class="setup-label">પ્રશ્નોની સંખ્યા / મોડ પસંદ કરો (Full Test અથવા 50 MCQ ના ક્રમિક સેટ):</span>
+      <div id="batchGrid" class="batch-grid"></div>
+    </div>
+
+    <div class="setup-group">
+      <span class="setup-label">વધારાના વિકલ્પો (Test Options):</span>
+      <div class="toggle-row">
+        <label class="chk-card"><input type="checkbox" id="optRandom"> પ્રશ્નોનો ક્રમ રેન્ડમ કરો (Randomize MCQs)</label>
+        <label class="chk-card"><input type="checkbox" id="optNeg" checked> નેગેટિવ માર્કિંગ (+1 / −0.25)</label>
+        <label class="chk-card"><input type="checkbox" id="optAutoNext"> વિકલ્પ પસંદ કરતા જ આગળનો પ્રશ્ન (Auto Next)</label>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="startTestBtn" style="font-size:15px;padding:12px 24px">પરીક્ષા શરૂ કરો (Start Test) →</button>
+      <button type="button" class="pdf-btn" id="exportSetupPdfBtn">📥 પસંદ કરેલ પ્રશ્નો PDF ડાઉનલોડ</button>
+    </div>
+  </section>
+
+  <!-- EXAM -->
+  <section id="exam" class="hidden">
+    <div class="exam-sticky">
+      <div class="exam-top-row">
+        <div class="exam-top-left">
+          <div class="exam-top-title" id="examTitle">Test</div>
+          <div class="exam-top-sub">
+            <span id="examMeta"></span>
+            <span id="progress"></span>
+          </div>
+        </div>
+        <div class="exam-top-right">
+          <div class="qtimer" id="qTimerDisplay">00:00</div>
+          <div class="timer" id="totalTimerDisplay">00:00:00</div>
+          <button class="top-icon-btn" id="openPaletteBtn" title="બધા પ્રશ્નો">☰ Grid</button>
+          <button class="top-submit-btn" id="submit">Submit</button>
+        </div>
+      </div>
+      <div class="qstrip-bar">
+        <div id="qStrip" class="qstrip"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:8px">
+      <div id="sections" class="sections"></div>
+      <div class="bar">
+        <span class="tag" id="sectionLabel"></span>
+        <span class="tag" id="qLabel" style="color:var(--primary);font-size:13px"></span>
+      </div>
+      <div id="questionStage" class="q-stage">
+        <div id="question"></div>
+      </div>
+      <div class="swipe-hint">ટિપ: ફોનમાં ડાબે/જમણે Swipe કરીને અથવા નીચેના બટનથી સરળતાથી પ્રશ્ન બદલી શકો છો</div>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="bottom-inner">
+        <button class="bbtn bbtn-prev" id="prev">‹ પાછળ</button>
+        <button class="bbtn bbtn-clear" id="clearAns" title="જવાબ સાફ કરો">Clear</button>
+        <button class="bbtn bbtn-mark" id="markReview" title="બાદમાં જોવા માટે માર્ક કરો">★</button>
+        <button class="bbtn bbtn-next" id="saveNext">Save &amp; Next ›</button>
+      </div>
+    </div>
+
+    <!-- Slide-up Palette Drawer -->
+    <div id="paletteOverlay" class="drawer-backdrop hidden">
+      <div class="drawer-sheet" role="dialog" aria-label="Question Palette">
+        <div class="drawer-head">
+          <b style="font-size:15px;color:#142b4a" id="paletteTitle">પ્રશ્ન નેવિગેટર</b>
+          <button class="btn secondary" id="closePaletteBtn" style="min-height:36px;padding:6px 12px;font-size:13px">✕ બંધ કરો</button>
+        </div>
+        <div class="drawer-legend" id="paletteLegend"></div>
+        <div class="drawer-filters" id="paletteFilters"></div>
+        <div class="sections" id="drawerChapters" style="padding:2px 0"></div>
+        <div class="palette-scroll">
+          <div id="paletteGrid" class="palette-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT & REVIEW -->
+  <section id="result" class="panel hidden">
+    <div id="scoreBox" class="score-hero"></div>
+    <div class="actions">
+      <button class="btn secondary" id="backHome">બધા વિષયો પર પાછા જાઓ</button>
+      <button class="btn" id="retakeSetup">ફરીથી આ વિષય સેટ કરો</button>
+    </div>
+    <div id="pdfBar" class="pdf-bar">
+      <span class="pdf-bar-lbl">📥 Direct PDF Download:</span>
+      <button type="button" class="pdf-btn pdf-wrong" id="exportWrongPdfBtn">📥 ખોટા પ્રશ્નો PDF ડાઉનલોડ (Wrong Revision)</button>
+      <button type="button" class="pdf-btn pdf-all" id="exportAllPdfBtn">📥 બધા પ્રશ્નો PDF ડાઉનલોડ (All + Solutions)</button>
+      <button type="button" class="pdf-btn" id="printFallbackBtn" title="બ્રાઉઝર Print ડાયલોગ દ્વારા Save as PDF">🖨 Print / Save PDF</button>
+    </div>
+    <div id="filterBar" class="filter-bar"></div>
+    <div id="review"></div>
+  </section>
+
+  <!-- DEDICATED PRINT / PDF SHEET -->
+  <section id="printArea" aria-hidden="true"></section>
+
+  <div class="foot">ALAAP Academy CCE 2026 Master Mock Test (Maths + Reasoning + Indian Polity) · વિગતવાર ગુજરાતી સમજૂતી અને આકૃતિઓ (Detailed Solutions & Diagrams) સહિત · કોઈ સમય મર્યાદા નથી.</div>
+</main>
+
+<script>
+const DB = {"units":[{"id":3,"title":"ભારતીય બંધારણ (Indian Polity)","chapters":[52,53,54,55,56,57,58,59,60,61,62,63,64]}],"chapters":{"52":{"title":"લોકશાહીનાં પાયાનાં મૂલ્યો","questions":[{"n":1,"q":"કોઈ દેશ સાચી રીતે લોકશાહી ધરાવે છે તે સાબિત કરવા માટે માત્ર ચૂંટણીઓ યોજવી જ શા માટે પૂરતી નથી?","o":["ન્યાયી રીતે ચૂંટણીઓનું આયોજન કરવા માટે ખૂબ જ વધારે નાણાંની જરૂર પડે છે.","વિશાળ વસ્તી ધરાવતા દેશોમાં ચૂંટણીઓ યોજી શકાતી નથી.","ચૂંટણીઓ માત્ર વિકસિત દેશોમાં જ યોજવામાં આવે છે.","બિન-લોકશાહી દેશો પણ ચૂંટણીઓ યોજે છે, કેટલીકવાર તેમાં એવી ગેરરીતિ કરે છે જેથી તેમના શાસનને ક્યારેય વાસ્તવિક ખતરો ન રહે."],"a":3,"exp":"(D) બિન-લોકશાહી દેશો પણ ચૂંટણીઓ યોજે છે, કેટલીકવાર તેમાં એવી ગેરરીતિ કરે છે જેથી તેમના શાસનને ક્યારેય વાસ્તવિક ખતરો ન રહે.\nમાત્ર ચૂંટણી યોજાય એટલે લોકશાહી સાબિત થતી નથી. બિન-લોકશાહી દેશો પણ ચૂંટણીઓ યોજે છે , પણ તેમાં ગેરરીતિ કરીને શાસકની સત્તા જોખમમાં ન આવે તેવું ગોઠવે છે. ચૂંટણી મુક્ત, ન્યાયી અને સાચો વિકલ્પ આપતી હોય ત્યારે જ લોકશાહી અર્થપૂર્ણ બને.","exam":"18-09-2026 · 9:00 AM"}]},"53":{"title":"હકો અને નાગરિકતા","questions":[{"n":1,"q":"ભારતીય બંધારણમાં કયા પ્રકારના નાગરિકત્વની જોગવાઈ કરવામાં આવી છે?","o":["દરેક રાજ્ય માટે અલગ નાગરિકત્વ પ્રણાલી","રાજ્યો અને સંઘ માટે બેવડી નાગરિકત્વ પ્રણાલી","જુદા-જુદા પ્રદેશો માટે બહુવિધ નાગરિકત્વ પ્રણાલી","સમગ્ર દેશ માટે એકલ નાગરિકત્વ પ્રણાલી"],"a":3,"exp":"(D) સમગ્ર દેશ માટે એકલ નાગરિકત્વ પ્રણાલી\nભારતનું બંધારણ સમગ્ર દેશ માટે એકલ નાગરિકત્વ આપે છે; રાજ્યોનું અલગ નાગરિકત્વ નથી. અમેરિકામાં સંઘ અને રાજ્ય એમ બેવડું નાગરિકત્વ છે. એકલ નાગરિકત્વનો ખ્યાલ બ્રિટન પરથી લેવાયો છે.","exam":"16-09-2026 · 1:00 PM"},{"n":2,"q":"બેવડું નાગરિકત્વ આપતા કેટલાક સંઘીય દેશો કરતાં અલગ, ભારત કઈ વ્યવસ્થા અનુસરે છે?","o":["એકલ નાગરિકત્વ","રાજ્યવાર નાગરિકત્વ","નાગરિકત્વની કોઈ વ્યવસ્થા જ નથી.","બેવડું નાગરિકત્વ"],"a":0,"exp":"(A) એકલ નાગરિકત્વ\nઅમેરિકા જેવા કેટલાક સંઘીય દેશોમાં બેવડું નાગરિકત્વ છે, પરંતુ ભારત સંઘીય હોવા છતાં એકલ નાગરિકત્વ અપનાવે છે. દરેક ભારતીય માત્ર ભારતનો નાગરિક છે, કોઈ રાજ્યનો નહીં.","exam":"20-09-2026 · 9:00 AM"},{"n":3,"q":"વિભાજનની હિંસાની પૃષ્ઠભૂમિમાં બંધારણનું ઘડતર કરતી વખતે, બંધારણના ઘડવૈયાઓ નાગરિકતાની કઈ વિભાવના (ખ્યાલ) પ્રત્યે પ્રતિબદ્ધ હતા?","o":["એક એવી વ્યવસ્થા કે જેણે માત્ર બહુમતી ધાર્મિક સમુદાયને નાગરિકતાના અધિકારો આપ્યા હતા","એક એવી વ્યવસ્થા જેમાં ધાર્મિક ઓળખ નાગરિકતાના અધિકારો નક્કી કરે.","એક એવી વ્યવસ્થા જેમાં લઘુમતીઓ સુરક્ષિત હોય અને નાગરિકતાના અધિકારો પર ધાર્મિક ઓળખની કોઈ અસર ન હોય.","એક એવી વ્યવસ્થા જે માત્ર તેમના પૂરતી જ સીમિત હતી જેમણે સ્વતંત્રતા માટે સક્રિયપણે લડત આપી હતી."],"a":2,"exp":"(C) એક એવી વ્યવસ્થા જેમાં લઘુમતીઓ સુરક્ષિત હોય અને નાગરિકતાના અધિકારો પર ધાર્મિક ઓળખની કોઈ અસર ન હોય.\nભાગલા વખતની ધાર્મિક હિંસા છતાં બંધારણના ઘડવૈયાઓએ ધર્મનિરપેક્ષ નાગરિકતા અપનાવી: નાગરિકતાના અધિકારો પર ધાર્મિક ઓળખની કોઈ અસર નહીં અને લઘુમતીઓને સુરક્ષા. ધર્મ આધારિત નાગરિકતાનો ખ્યાલ તેમણે નકાર્યો.","exam":"16-09-2026 · 1:00 PM"},{"n":4,"q":"જર્મની જેવા દેશો, જ્યાં રાષ્ટ્રીય ઓળખ ઐતિહાસિક રીતે વંશીયતા (ethnicity) સાથે જોડાયેલી હતી, તેનાથી વિપરીત ભારતનું બંધારણ નાગરિકતા પ્રત્યે કયો અભિગમ અપનાવે છે?","o":["તે વંશીય ઓળખને નાગરિકત્વ માટેનો માપદંડ બનાવતું નથી.","તે નાગરિકતાને એક એકલ પ્રભાવશાળી વંશીય જૂથ (single dominant ethnic group) સુધી મર્યાદિત કરે છે.","તે વંશીય ઓળખ (ethnic identity)ને નાગરિકતા માટેનો માપદંડ બનાવે છે.","તે નાગરિકતાના માપદંડ (citizenship criteria)ને સંપૂર્ણપણે અવ્યાખ્યાયિત રાખે છે."],"a":0,"exp":"(A) તે વંશીય ઓળખને નાગરિકત્વ માટેનો માપદંડ બનાવતું નથી.\nજર્મની જેવા દેશોમાં રાષ્ટ્રીય ઓળખ વંશીયતા સાથે જોડાયેલી રહી છે. ભારતનું બંધારણ વંશીય ઓળખને નાગરિકતાનો માપદંડ બનાવતું નથી ; નાગરિકતા જન્મ, વંશ (પિતૃ/માતૃ નાગરિકતા), નોંધણી અને દેશીયકરણ જેવી કાનૂની બાબતો પર આધારિત છે.","exam":"18-09-2026 · 1:00 PM"},{"n":5,"q":"ભારતીય બંધારણના નીચેનામાંથી કયા અનુચ્છેદ દ્વારા સંસદને નાગરિકતા પ્રાપ્ત કરવા અને તેને સમાપ્ત કરવા અંગે કાયદો બનાવવાની સત્તા આપવામાં આવી છે?","o":["અનુચ્છેદ 21","અનુચ્છેદ 14","અનુચ્છેદ 19","અનુચ્છેદ 11"],"a":3,"exp":"(D) અનુચ્છેદ 11\nઅનુચ્છેદ 11 મુજબ નાગરિકતા પ્રાપ્ત કરવા, સમાપ્ત કરવા અને તેને લગતી બધી બાબતો અંગે કાયદો ઘડવાની સત્તા સંસદ ને છે. આ સત્તાથી સંસદે નાગરિકતા અધિનિયમ, 1955 ઘડ્યો. અનુચ્છેદ 14 સમાનતા, 19 સ્વતંત્રતા અને 21 જીવનના અધિકાર સાથે સંબંધિત છે.","exam":"21-09-2026 · 5:00 PM"},{"n":6,"q":"ભારતીય બંધારણનો અનુચ્છેદ 7 ______ સાથે સંબંધિત છે.","o":["1 માર્ચ 1947 પછી પાકિસ્તાનમાંથી સ્થળાંતર કરીને ભારતમાં આવેલી વ્યક્તિઓ","1 માર્ચ 1947 પછી ભારતમાંથી પાકિસ્તાનમાં સ્થળાંતર કરનાર વ્યક્તિઓ","સ્વેચ્છાએ વિદેશી નાગરિકત્વ પ્રાપ્ત કરનાર વ્યક્તિઓ","વિદેશમાં વસતી ભારતીય મૂળની વ્યક્તિઓ"],"a":1,"exp":"(B) 1 માર્ચ 1947 પછી ભારતમાંથી પાકિસ્તાનમાં સ્થળાંતર કરનાર વ્યક્તિઓ\nબંધારણનો ભાગ II (અનુચ્છેદ 5–11) નાગરિકતા વિશે છે. અનુચ્છેદ 7 એવી વ્યક્તિઓ અંગે છે જે 1 માર્ચ 1947 પછી ભારતમાંથી પાકિસ્તાન સ્થળાંતર કરી ગઈ; તેઓ સામાન્ય રીતે ભારતીય નાગરિક ગણાતી નથી. પાકિસ્તાનથી ભારત આવેલી વ્યક્તિઓની વાત અનુચ્છેદ 6માં છે.","exam":"22-09-2026 · 9:00 AM"},{"n":7,"q":"2005 માં, ભારત સરકારે ઓવરસીઝ સિટીઝનશિપ ઓફ ઈન્ડિયા (OCI) સ્કીમનો વ્યાપ વધારવા માટે કયા એક્ટમાં સુધારો કર્યો હતો?","o":["ઇન્ડિયન કોન્સ્ટીટ્યુશન એક્ટ, 1950","પાસપોર્ટ એક્ટ, 1967","ફોરેનર્સ એક્ટ, 1946","સિટીઝનશીપ એક્ટ, 1955"],"a":3,"exp":"(D) સિટીઝનશીપ એક્ટ, 1955\nઓવરસીઝ સિટીઝનશિપ ઑફ ઇન્ડિયા (OCI) યોજના નાગરિકતા અધિનિયમ, 1955 માં સુધારા કરીને લાવવામાં આવી. 2005ના સુધારાથી તેનો વ્યાપ વધારાયો. OCI બેવડું નાગરિકત્વ નથી; તેમાં મતાધિકાર જેવા રાજકીય હકો મળતા નથી.","exam":"18-09-2026 · 5:00 PM"}]},"54":{"title":"મૂળભૂત હકો","questions":[{"n":1,"q":"ભારતીય બંધારણના અનુચ્છેદ 13 નો મુખ્ય ઉદ્દેશ્ય શું છે?","o":["તે સર્વોચ્ચ અદાલતના વહીવટી માળખાની રૂપરેખા આપે છે","તે મૂળભૂત અધિકારો સાથે અસંગત હોય તેવા કાયદાઓને અમાન્ય જાહેર કરે છે","તે રાષ્ટ્રપતિની ચૂંટણી પ્રક્રિયાને વ્યાખ્યાયિત કરે છે","તે સંસદના માળખાની સમજૂતી આપે છે"],"a":1,"exp":"(B) તે મૂળભૂત અધિકારો સાથે અસંગત હોય તેવા કાયદાઓને અમાન્ય જાહેર કરે છે\nઅનુચ્છેદ 13 કહે છે કે જે કાયદો મૂળભૂત હકો સાથે અસંગત હોય અથવા તેને છીનવતો હોય, તે અસંગતતાની હદ સુધી રદબાતલ ગણાય. અદાલતોને ન્યાયિક પુનરાવલોકનની સત્તા આ અનુચ્છેદમાંથી મળે છે.","exam":"24-09-2026 · 5:00 PM"},{"n":2,"q":"ભારતના બંધારણના અનુચ્છેદ 14 (સમાનતાનો અધિકાર) હેઠળ નીચેનામાંથી કઈ બાબતની ખાતરી આપવામાં આવે છે?","o":["તમામ વ્યક્તિઓને સરકાર દ્વારા સમાન રોજગારી પૂરી પાડવામાં આવે છે.","સમાન પરિસ્થિતિઓમાં તમામ વ્યક્તિઓ સાથે કાયદા સમક્ષ સમાન વ્યવહાર કરવામાં આવે છે.","તમામ નાગરિકોને રાજ્ય તરફથી સમાન આવક અને આર્થિક લાભો મળે છે.","તમામ સમુદાયોને સમાન સાંસ્કૃતિક અને શૈક્ષણિક સુવિધાઓ આપવામાં આવે છે."],"a":1,"exp":"(B) સમાન પરિસ્થિતિઓમાં તમામ વ્યક્તિઓ સાથે કાયદા સમક્ષ સમાન વ્યવહાર કરવામાં આવે છે.\nઅનુચ્છેદ 14 કાયદા સમક્ષ સમાનતા અને કાયદાનું સમાન રક્ષણ આપે છે. ‘સમાન રક્ષણ’ એટલે સમાન પરિસ્થિતિમાં હોય તેવી વ્યક્તિઓ સાથે સમાન વ્યવહાર . તે બધાને સમાન આવક કે નોકરીની ખાતરી આપતો નથી.","exam":"17-09-2026 · 1:00 PM"},{"n":3,"q":"નીચેનામાંથી કઈ બાબત ભારતના બંધારણ હેઠળ સ્વતંત્રતાના અધિકારની એક વિશેષતા છે?","o":["નાગરિકો ફક્ત શાંતિ અને સ્થિરતાના સમયમાં જ સ્વતંત્રતાનો ઉપયોગ કરી શકે છે.","સરકારની મંજૂરી પછી જ નાગરિકો સ્વતંત્રતાનો ઉપયોગ કરી શકે છે.","નાગરિકો કાયદા દ્વારા લાદવામાં આવેલા કોઈપણ નિયંત્રણો વિના સ્વતંત્રતાઓનો ઉપયોગ કરી શકે છે.","કાયદા દ્વારા લાદવામાં આવેલા વાજબી પ્રતિબંધોને આધીન નાગરિકો સ્વતંત્રતાઓનો ઉપયોગ કરી શકે છે."],"a":3,"exp":"(D) કાયદા દ્વારા લાદવામાં આવેલા વાજબી પ્રતિબંધોને આધીન નાગરિકો સ્વતંત્રતાઓનો ઉપયોગ કરી શકે છે.\nઅનુચ્છેદ 19ની સ્વતંત્રતાઓ નિરપેક્ષ નથી. રાજ્ય ભારતની સાર્વભૌમતા, સુરક્ષા, જાહેર વ્યવસ્થા, નૈતિકતા જેવા કારણોસર કાયદાથી વાજબી પ્રતિબંધો (reasonable restrictions) મૂકી શકે છે. એટલે નાગરિકો આ પ્રતિબંધોને આધીન રહીને સ્વતંત્રતા ભોગવે છે.","exam":"25-09-2026 · 9:00 AM"},{"n":4,"q":"મૂળભૂત અધિકારોના અમલીકરણ માટે ભારતના બંધારણમાં કયો મૂળભૂત અધિકાર સર્વોચ્ચ અદાલતનો સંપર્ક કરવાના અધિકારની બાંયધરી આપે છે?","o":["નાગરિકો માટે કાયદા સમક્ષ સમાનતાનો અધિકાર","નાગરિકોને બંધારણીય ઉપાયો મેળવવાનો અધિકાર","માનવ શ્રમના શોષણ વિરુદ્ધનો અધિકાર","વાણી અને અભિવ્યક્તિની સ્વતંત્રતાનો અધિકાર"],"a":1,"exp":"(B) નાગરિકોને બંધારણીય ઉપાયો મેળવવાનો અધિકાર\nઅનુચ્છેદ 32 – બંધારણીય ઉપાયોનો હક મૂળભૂત હકોના અમલ માટે સીધા સર્વોચ્ચ અદાલત માં જવાનો હક આપે છે. ડૉ. આંબેડકરે તેને બંધારણનું ‘હૃદય અને આત્મા’ કહ્યો હતો.","exam":"19-09-2026 · 5:00 PM"}]},"55":{"title":"મૂળભૂત ફરજો","questions":[{"n":1,"q":"ભારતના બંધારણના અનુચ્છેદ 51A હેઠળ નીચેનામાંથી કઈ નાગરિકની એક મૂળભૂત ફરજ છે?","o":["સરકારી કરવેરા ચૂકવવા અને નિયમિતપણે રિટર્ન સબમિટ કરવું","બંધારણનું પાલન કરવું અને રાષ્ટ્રીય પ્રતીકોનો આદર કરવો","સંસદના તમામ કાયદાઓ અને સરકારી નિર્દેશોનું પાલન કરવું","ચૂંટણીઓમાં ભાગ લેવો અને નિયમિતપણે મતદાન કરવું"],"a":1,"exp":"(B) બંધારણનું પાલન કરવું અને રાષ્ટ્રીય પ્રતીકોનો આદર કરવો\nઅનુચ્છેદ 51A(a) મુજબ દરેક નાગરિકની પ્રથમ મૂળભૂત ફરજ છે: બંધારણનું પાલન કરવું અને તેના આદર્શો, સંસ્થાઓ, રાષ્ટ્રધ્વજ તથા રાષ્ટ્રગાનનો આદર કરવો. કર ભરવો કે મતદાન કરવું મૂળભૂત ફરજોમાં લખેલું નથી.","exam":"21-09-2026 · 5:00 PM"},{"n":2,"q":"નીચેનામાંથી કઈ ભારતમાં નાગરિકોની એક મૂળભૂત ફરજ છે?","o":["વાણી અને અભિવ્યક્તિની સ્વતંત્રતાનો અધિકાર","ધર્મ અને પૂજાની સ્વતંત્રતાનો અધિકાર","લઘુમતીઓના સાંસ્કૃતિક અને શૈક્ષણિક અધિકારો","રાષ્ટ્રધ્વજ અને રાષ્ટ્રીય ગાનનું સન્માન કરવું."],"a":3,"exp":"(D) રાષ્ટ્રધ્વજ અને રાષ્ટ્રીય ગાનનું સન્માન કરવું.\nરાષ્ટ્રધ્વજ અને રાષ્ટ્રગાનનું સન્માન કરવું એ અનુચ્છેદ 51A(a) હેઠળની મૂળભૂત ફરજ છે. વાણી સ્વાતંત્ર્ય, ધર્મ સ્વાતંત્ર્ય અને લઘુમતીઓના સાંસ્કૃતિક-શૈક્ષણિક અધિકારો મૂળભૂત હકો છે, ફરજો નહીં.","exam":"22-09-2026 · 1:00 PM"},{"n":3,"q":"નીચેનામાંથી કઈ મૂળભૂત ફરજ 86મા બંધારણીય સુધારા અધિનિયમ, 2002 દ્વારા ઉમેરવામાં આવી હતી?","o":["બાળકો માટે શિક્ષણની તકો પૂરી પાડવી","નાગરિકોમાં સંવાદિતા (harmony) અને એકતાને પ્રોત્સાહન આપવું","વૈજ્ઞાનિક અભિગમ (scientific temper) અને માનવતાવાદને વિકસાવવો","જાહેર સંપત્તિને વિનાશથી બચાવવી"],"a":0,"exp":"(A) બાળકો માટે શિક્ષણની તકો પૂરી પાડવી\n86મા સુધારા (2002)એ અનુચ્છેદ 51A(k) ઉમેરી: માતા-પિતા કે વાલીએ 6થી 14 વર્ષના બાળકને શિક્ષણની તક આપવી . આ સાથે મૂળભૂત ફરજો 11 થઈ. આ જ સુધારાથી અનુચ્છેદ 21A (શિક્ષણનો હક) પણ ઉમેરાયો. વિકલ્પ B, C અને D ની ફરજો 42મા સુધારા (1976)થી ઉમેરાયેલી મૂળ 10 ફરજોમાં છે.","exam":"18-09-2026 · 5:00 PM"}]},"56":{"title":"રાજ્યનીતિના માર્ગદર્શક સિદ્ધાંતો","questions":[{"n":1,"q":"ભારતીય બંધારણના ભાગ IV માં અનુચ્છેદોનો કયો સમૂહ (range) રાજ્યનીતિના માર્ગદર્શક સિદ્ધાંતોને આવરી લે છે?","o":["અનુચ્છેદ 80 થી અનુચ્છેદ 111","અનુચ્છેદ 36 થી અનુચ્છેદ 51","અનુચ્છેદ 12 થી અનુચ્છેદ 35","અનુચ્છેદ 52 થી અનુચ્છેદ 78"],"a":1,"exp":"(B) અનુચ્છેદ 36 થી અનુચ્છેદ 51\nરાજ્યનીતિના માર્ગદર્શક સિદ્ધાંતો બંધારણના ભાગ IV માં અનુચ્છેદ 36થી 51 માં છે. અનુચ્છેદ 12–35 ભાગ III (મૂળભૂત હકો) અને 52–78 સંઘની કારોબારી સાથે સંબંધિત છે.","exam":"19-09-2026 · 5:00 PM"},{"n":2,"q":"ભારતીય બંધારણનો અનુચ્છેદ 38, લોક-કલ્યાણના પ્રોત્સાહન માટે રાજ્યને એક સામાજિક વ્યવસ્થા સુનિશ્ચિત કરવા માર્ગદર્શિત કરે છે. બંધારણના કયા ભાગમાં આ જોગવાઈને સમાવિષ્ટ કરવામાં આવી છે?","o":["ભાગ V","ભાગ VI","ભાગ III","ભાગ IV"],"a":3,"exp":"(D) ભાગ IV\nઅનુચ્છેદ 38 (લોકકલ્યાણ માટે સામાજિક વ્યવસ્થા) માર્ગદર્શક સિદ્ધાંત છે, તેથી તે ભાગ IV માં છે. ભાગ III મૂળભૂત હકો, ભાગ V સંઘ અને ભાગ VI રાજ્યો સંબંધિત છે.","exam":"27-09-2026 · 5:00 PM"},{"n":3,"q":"નીચેનામાંથી કયા દેશના બંધારણમાંથી ભારતીય બંધારણના ઘડવૈયાઓએ રાજ્યનીતિના માર્ગદર્શક સિદ્ધાંતોનો સમાવેશ કરવા માટે પ્રેરણા મેળવી હતી?","o":["કૅનેડાનું બંધારણ","આયર્લેન્ડનું બંધારણ","ઑસ્ટ્રેલિયાનું બંધારણ","યુનાઈટેડ સ્ટેટ્સનું બંધારણ"],"a":1,"exp":"(B) આયર્લેન્ડનું બંધારણ\nમાર્ગદર્શક સિદ્ધાંતોનો ખ્યાલ આયર્લેન્ડના બંધારણ પરથી લેવાયો છે, અને આયર્લેન્ડે તે સ્પેનના બંધારણ પરથી અપનાવ્યો હતો. મૂળભૂત હકો અમેરિકાના બંધારણ પરથી પ્રેરિત છે.","exam":"19-09-2026 · 1:00 PM"},{"n":4,"q":"નીચેનામાંથી કયું બંધારણમાં માર્ગદર્શક સિદ્ધાંતોના ઉદ્ભવને શ્રેષ્ઠ રીતે સમજાવે છે?","o":["તેઓ ફ્રેન્ચ બંધારણના સ્વતંત્રતાના સિદ્ધાંતો અને પ્રજાસત્તાક આદર્શો પર આધારિત હતા.","તેમને મૂળભૂત સ્વતંત્રતાઓ પરની અમેરિકન બંધારણની જોગવાઈઓમાંથી અપનાવવામાં આવ્યા હતા.","તેમને શાસન પ્રથાઓને લગતી બ્રિટિશ સંસદીય પ્રણાલીઓમાંથી લેવામાં આવ્યા હતા.","તેઓ સામાજિક નીતિના આદેશોને લગતી આઇરિશ બંધારણની જોગવાઈઓથી પ્રેરિત હતા."],"a":3,"exp":"(D) તેઓ સામાજિક નીતિના આદેશોને લગતી આઇરિશ બંધારણની જોગવાઈઓથી પ્રેરિત હતા.\nમાર્ગદર્શક સિદ્ધાંતો આયર્લેન્ડના બંધારણની સામાજિક નીતિના નિર્દેશો (Directive Principles of Social Policy) પરથી પ્રેરિત છે. અમેરિકા પાસેથી મૂળભૂત હકો અને ન્યાયિક પુનરાવલોકન, જ્યારે બ્રિટન પાસેથી સંસદીય પ્રણાલી લેવાઈ છે.","exam":"17-09-2026 · 1:00 PM"},{"n":5,"q":"નીચેનામાંથી કયો વિકલ્પ 'રાજ્યનીતિના માર્ગદર્શક સિદ્ધાંતો' ના સ્વરૂપને સૌથી સારી રીતે સમજાવે છે?","o":["તે બિન-ન્યાયિક સિદ્ધાંતો છે જે શાસન માટે નીતિ ઘડતરમાં રાજ્યને માર્ગદર્શન આપે છે.","તે યોગ્ય વહીવટી કામગીરી સુનિશ્ચિત કરવા માટે અદાલતો દ્વારા જારી કરવામાં આવેલા ન્યાયિક આદેશો છે.","તે કામચલાઉ જોગવાઈઓ છે જે ભારતમાં માત્ર કટોકટીની પરિસ્થિતિઓ દરમિયાન જ લાગુ થાય છે.","તે બંધારણીય ઉપચારો દ્વારા નાગરિકોને મળેલા અમલીકરણ યોગ્ય હકો છે."],"a":0,"exp":"(A) તે બિન-ન્યાયિક સિદ્ધાંતો છે જે શાસન માટે નીતિ ઘડતરમાં રાજ્યને માર્ગદર્શન આપે છે.\nમાર્ગદર્શક સિદ્ધાંતો બિન-ન્યાયિક (non-justiciable) છે: તેનો અમલ કરાવવા અદાલતમાં જઈ શકાતું નથી. છતાં અનુચ્છેદ 37 મુજબ તે શાસનમાં મૂળભૂત છે અને કાયદા ઘડતી વખતે રાજ્યએ તેનું પાલન કરવાનું છે.","exam":"22-09-2026 · 1:00 PM"},{"n":6,"q":"નીચેનામાંથી કયું વિધાન ભારતના બંધારણમાં રાજ્યનીતિના માર્ગદર્શક સિદ્ધાંતો (Directive Principles of State Policy)ની ભૂમિકાનું વર્ણન કરે છે?","o":["તેઓ બંધારણમાં મૂળભૂત અધિકારોની જેમ જ અમલવારી યોગ્ય જોગવાઈઓ તરીકે કાર્ય કરે છે.","તેઓ માત્ર સ્થાનિક સરકારોમાં જ કાર્ય કરે છે, રાષ્ટ્રીય સ્તરે તેમની કોઈ પ્રાસંગિકતા નથી.","તેઓ કલ્યાણકારી ઉદ્દેશ્યો પ્રાપ્ત કરવા માટે કાયદા અને નીતિઓ ઘડવામાં રાજ્યને માર્ગદર્શન આપે છે.","તેઓ અધિકારો સંબંધિત કેસોના નિર્ણયમાં અદાલતોને બંધનકર્તા સત્તા પ્રદાન કરે છે."],"a":2,"exp":"(C) તેઓ કલ્યાણકારી ઉદ્દેશ્યો પ્રાપ્ત કરવા માટે કાયદા અને નીતિઓ ઘડવામાં રાજ્યને માર્ગદર્શન આપે છે.\nમાર્ગદર્શક સિદ્ધાંતો કલ્યાણકારી ઉદ્દેશો પ્રાપ્ત કરવા કાયદા અને નીતિઓ ઘડવામાં રાજ્યને માર્ગદર્શન આપે છે. તે મૂળભૂત હકોની જેમ અદાલત દ્વારા અમલ કરાવી શકાતા નથી અને કેન્દ્ર તથા રાજ્ય બંને સ્તરે લાગુ પડે છે.","exam":"16-09-2026 · 5:00 PM"},{"n":7,"q":"નીચેનામાંથી કયું વિધાન શાસનમાં માર્ગદર્શક સિદ્ધાંતો (Directive Principles)ના ઉદ્દેશ્યને શ્રેષ્ઠ રીતે સમજાવે છે?","o":["તેમનો હેતુ લોકશાહીમાં ચૂંટણી પ્રક્રિયાઓ અને રાજકીય પ્રતિનિધિત્વનું નિયમન કરવાનો છે.","તેમનો હેતુ રાજ્ય દ્વારા અધિકારોના ઉલ્લંઘન સામે નાગરિકોને કાનૂની ઉપાયો પૂરા પાડવાનો છે.","તેમનો હેતુ શાસનમાં કારોબારીના નિયંત્રણમાંથી ન્યાયતંત્રની સ્વતંત્રતા સુનિશ્ચિત કરવાનો છે.","તેમનો હેતુ ભારતમાં કલ્યાણકારી નીતિઓ દ્વારા સામાજિક અને આર્થિક લોકશાહીની સ્થાપના કરવાનો છે."],"a":3,"exp":"(D) તેમનો હેતુ ભારતમાં કલ્યાણકારી નીતિઓ દ્વારા સામાજિક અને આર્થિક લોકશાહીની સ્થાપના કરવાનો છે.\nમાર્ગદર્શક સિદ્ધાંતોનો હેતુ કલ્યાણકારી નીતિઓ દ્વારા સામાજિક અને આર્થિક લોકશાહી સ્થાપવાનો છે. રાજકીય લોકશાહી મૂળભૂત હકો અને ચૂંટણી દ્વારા સ્થપાય છે, જ્યારે DPSP ‘કલ્યાણ રાજ્ય’નું લક્ષ્ય રાખે છે.","exam":"21-09-2026 · 1:00 PM"},{"n":8,"q":"નીચેનામાંથી કયું વિધાન, ભારતમાં મૂળભૂત હકો (Fundamental Rights)ને રાજ્યનીતિના માર્ગદર્શક સિદ્ધાંતોથી યોગ્ય રીતે અલગ પાડે છે?","o":["મૂળભૂત હકો પ્રકૃતિમાં સલાહકાર સ્વરૂપના છે જ્યારે કે માર્ગદર્શક સિદ્ધાંતો કાયદેસર રીતે અમલ કરી શકાય તેવા છે.","મૂળભૂત હકો માત્ર કટોકટી દરમિયાન જ લાગુ થાય છે જ્યારે કે માર્ગદર્શક સિદ્ધાંતો હંમેશા કાર્યરત રહે છે.","મૂળભૂત હકો અદલતો દ્વારા અમલ કરી શકાય તેવા (enforceable) છે, જ્યારે કે માર્ગદર્શક સિદ્ધાંતો નીતિ ઘડતરમાં માર્ગદર્શન આપે છે.","મૂળભૂત હકો અને માર્ગદર્શક સિદ્ધાંતો પ્રકૃતિ અને કાનૂની ઉપયોગિતા (legal applicability)માં એક સમાન છે."],"a":2,"exp":"(C) મૂળભૂત હકો અદલતો દ્વારા અમલ કરી શકાય તેવા (enforceable) છે, જ્યારે કે માર્ગદર્શક સિદ્ધાંતો નીતિ ઘડતરમાં માર્ગદર્શન આપે છે.\nમૂળભૂત હકો ન્યાયિક (justiciable) છે, એટલે તેના ભંગ સામે અદાલતમાં જઈ શકાય. માર્ગદર્શક સિદ્ધાંતો બિન-ન્યાયિક છે; તે નીતિ ઘડતરમાં રાજ્યને દિશા આપે છે. વિકલ્પ A આ ભેદને ઊંધો બતાવે છે.","exam":"20-09-2026 · 1:00 PM"},{"n":9,"q":"નીચેનામાંથી કયું વિધાન મૂળભૂત અધિકારો અને રાજ્યનીતિના માર્ગદર્શક સિદ્ધાંતો વચ્ચેનો ભેદ સાચી રીતે દર્શાવે છે?","o":["મૂળભૂત અધિકારો સકારાત્મક બાધ્યતાઓ (positive obligations) છે, જ્યારે માર્ગદર્શક સિદ્ધાંતો નકારાત્મક બાધ્યતાઓ (negative obligations) છે.","મૂળભૂત અધિકારોને લાગુ કરી શકાય છે, જ્યારે માર્ગદર્શક સિદ્ધાંતોને કોઈપણ અદાલત દ્વારા લાગુ કરી શકાતા નથી.","માર્ગદર્શક સિદ્ધાંતો માત્ર નાગરિકો પર જવાબદારીઓ લાદે છે જ્યારે મૂળભૂત અધિકારો માત્ર સરકાર પર જવાબદારીઓ લાદે છે.","મૂળભૂત અધિકારો અને માર્ગદર્શક સિદ્ધાંતો બંનેને અદાલતો દ્વારા લાગુ કરી શકાય છે."],"a":1,"exp":"(B) મૂળભૂત અધિકારોને લાગુ કરી શકાય છે, જ્યારે માર્ગદર્શક સિદ્ધાંતોને કોઈપણ અદાલત દ્વારા લાગુ કરી શકાતા નથી.\nમૂળભૂત હકો અદાલત દ્વારા લાગુ કરાવી શકાય છે, જ્યારે માર્ગદર્શક સિદ્ધાંતો કોઈ અદાલત લાગુ કરાવી શકતી નથી (અનુચ્છેદ 37). ધ્યાન રાખો: મોટાભાગના મૂળભૂત હકો રાજ્ય પર નકારાત્મક બંધન મૂકે છે અને DPSP હકારાત્મક જવાબદારી આપે છે, એટલે વિકલ્પ A ઊંધો છે.","exam":"23-09-2026 · 5:00 PM"},{"n":10,"q":"નીચેનામાંથી કયો, ભારતના બંધારણમાં રાજ્યનીતિના માર્ગદર્શક સિદ્ધાંતોનાં હેતુઓ પૈકી એક છે?","o":["નાગરિકોના મૂળભૂત અધિકારોનો વ્યાપ (scope) વધારવા માટે સંસદ બંધારણમાં સુધારો કરે છે.","અદાલત બંધારણીય જોગવાઈઓ હેઠળ વાણી સ્વાતંત્ર્યનું ઉલ્લંઘન કરતા કાયદાને રદબાતલ જાહેર (strikes down) કરે છે.","સામાન્ય ચૂંટણીઓ દરમિયાન સમગ્ર રાજ્યોમાં મુક્ત અને નિષ્પક્ષ ચૂંટણીઓ યોજાય તે માટે ચૂંટણી પંચ ચૂંટણીનું સંચાલન કરે છે.","નાગરિકોને સમાન રીતે ન્યાય મળે તે સુનિશ્ચિત કરવા માટે રાજ્ય મફત કાનૂની સહાય સેવાઓ રજૂ કરે છે."],"a":3,"exp":"(D) નાગરિકોને સમાન રીતે ન્યાય મળે તે સુનિશ્ચિિત કરવા માટે રાજ્ય મફત કાનૂની સહાય સેવાઓ રજૂ કરે છે.\nઅનુચ્છેદ 39A (42મા સુધારાથી ઉમેરાયો) રાજ્યને સમાન ન્યાય અને મફત કાનૂની સહાય આપવાનો નિર્દેશ આપે છે. બાકીના વિકલ્પો મૂળભૂત હકોના રક્ષણ, ન્યાયિક પુનરાવલોકન અને ચૂંટણી પંચનાં કાર્યો છે, DPSPના હેતુ નહીં.","exam":"25-09-2026 · 9:00 AM"},{"n":11,"q":"ભારતીય બંધારણના અનુચ્છેદ 40 હેઠળ રાજ્યનીતિના માર્ગદર્શક સિદ્ધાંત તરીકે નીચેનામાંથી કઈ બાબતની જોગવાઈ કરવામાં આવી છે?","o":["મફત કાનૂની સહાય પૂરી પાડવી","કારોબારીથી ન્યાયતંત્રનું અલગીકરણ","સમાન નાગરિક સંહિતાનો અમલ","ગ્રામ પંચાયતોની રચના (Organisation)"],"a":3,"exp":"(D) ગ્રામ પંચાયતોની રચના (Organisation)\nઅનુચ્છેદ 40 રાજ્યને ગ્રામ પંચાયતોની રચના કરી તેમને સ્વરાજના એકમ તરીકે સત્તા આપવાનો નિર્દેશ આપે છે. મફત કાનૂની સહાય 39A, સમાન નાગરિક સંહિતા 44 અને ન્યાયતંત્રનું કારોબારીથી અલગીકરણ 50માં છે.","exam":"20-09-2026 · 5:00 PM"},{"n":12,"q":"ભારતીય બંધારણમાં રાજ્યનીતિના માર્ગદર્શક સિદ્ધાંતો હેઠળ, નીચેનામાંથી કયો અનુચ્છેદ રાજ્યને ગ્રામ પંચાયતોની રચના કરવાનો આદેશ આપે છે?","o":["અનુચ્છેદ 43","અનુચ્છેદ 40","અનુચ્છેદ 41","અનુચ્છેદ 39"],"a":1,"exp":"(B) અનુચ્છેદ 40\nગ્રામ પંચાયતોની રચનાનો નિર્દેશ અનુચ્છેદ 40 માં છે. આ ગાંધીવાદી સિદ્ધાંત છે, જેને 73મા સુધારા (1992)એ બંધારણીય સ્વરૂપ આપ્યું.","exam":"23-09-2026 · 1:00 PM"},{"n":13,"q":"ભારતીય બંધારણનો નીચેનામાંથી કયો અનુચ્છેદ 'રાજ્યનીતિના માર્ગદર્શક સિદ્ધાંતો' હેઠળ, રાજ્યને ભારતના સમગ્ર પ્રદેશમાં સમાન નાગરિક સંહિતા (Uniform Civil Code) લાગુ કરવાનો પ્રયાસ કરવાનો આદેશ આપે છે?","o":["અનુચ્છેદ 43","અનુચ્છેદ 44","અનુચ્છેદ 46","અનુચ્છેદ 45"],"a":1,"exp":"(B) અનુચ્છેદ 44\nઅનુચ્છેદ 44 રાજ્યને સમગ્ર ભારતમાં સમાન નાગરિક સંહિતા માટે પ્રયાસ કરવાનો નિર્દેશ આપે છે. અનુચ્છેદ 45 બાળકોની સંભાળ અને પ્રારંભિક શિક્ષણ, અને 46 નબળા વર્ગોના શૈક્ષણિક-આર્થિક હિત સાથે સંબંધિત છે.","exam":"22-09-2026 · 5:00 PM"},{"n":14,"q":"ભારતીય બંધારણનો નીચેનામાંથી કયો અનુચ્છેદ રાજ્યને રાષ્ટ્રીય મહત્વના સ્મારકો, સ્થળો અને વસ્તુઓનું રક્ષણ કરવાનો નિર્દેશ આપે છે?","o":["અનુચ્છેદ 42","અનુચ્છેદ 45","અનુચ્છેદ 49","અનુચ્છેદ 38"],"a":2,"exp":"(C) અનુચ્છેદ 49\nઅનુચ્છેદ 49 રાજ્યને રાષ્ટ્રીય મહત્ત્વનાં સ્મારકો, સ્થળો અને વસ્તુઓનું રક્ષણ કરવાનો નિર્દેશ આપે છે. અનુચ્છેદ 48A પર્યાવરણ અને વન્યજીવના રક્ષણ અંગે છે.","exam":"29-09-2026 · 1:00 PM"}]},"57":{"title":"કેન્દ્ર કક્ષાએ ધારાસભા અને કારોબારી","questions":[{"n":1,"q":"ભારતમાં કેન્દ્ર (સંઘ) કક્ષાએ કાયદા ઘડવા માટે મુખ્યત્વે કઈ બંધારણીય સંસ્થા જવાબદાર છે?","o":["સંસદ","કારોબારી","કેબિનેટ","ન્યાયતંત્ર"],"a":0,"exp":"(A) સંસદ\nસંઘ કક્ષાએ કાયદા ઘડવાનું મુખ્ય કામ સંસદ નું છે. કારોબારી (મંત્રીમંડળ સહિત) કાયદાનો અમલ કરે છે અને ન્યાયતંત્ર તેનું અર્થઘટન કરે છે.","exam":"17-09-2026 · 9:00 AM"},{"n":2,"q":"નીચેનામાંથી કયું ભારતની સંસદની બંધારણીય રચનાનું યોગ્ય વર્ણન કરે છે?","o":["રાષ્ટ્રપતિ, મંત્રી પરિષદ અને લોકસભા","રાષ્ટ્રપતિ, પ્રધાનમંત્રી અને સંસદના બંને ગૃહો","રાજ્યસભા, લોકસભા અને સુપ્રીમ કોર્ટ","રાષ્ટ્રપતિ, રાજ્યસભા અને લોકસભા"],"a":3,"exp":"(D) રાષ્ટ્રપતિ, રાજ્યસભા અને લોકસભા\nઅનુચ્છેદ 79 મુજબ સંસદ = રાષ્ટ્રપતિ + રાજ્યસભા + લોકસભા . રાષ્ટ્રપતિ ગૃહના સભ્ય નથી, છતાં સંસદનો અભિન્ન ભાગ છે, કારણ કે તેમની સંમતિ વિના કોઈ ખરડો કાયદો બનતો નથી.","exam":"28-09-2026 · 1:00 PM"},{"n":3,"q":"સંસદના કયા ગૃહને 'હાઉસ ઓફ ધ પીપલ' (House of the People) તરીકે ઓળખવામાં આવે છે?","o":["રાજ્યસભા","વિધાનસભા","વિધાન પરિષદ","લોકસભા"],"a":3,"exp":"(D) લોકસભા\nલોકસભા ને ‘હાઉસ ઑફ ધ પીપલ’ (લોકોનું ગૃહ) કહે છે, કારણ કે તેના સભ્યો સીધા લોકો દ્વારા ચૂંટાય છે. રાજ્યસભા ‘Council of States’ (રાજ્યોની પરિષદ) છે.","exam":"22-09-2026 · 1:00 PM"},{"n":4,"q":"ભારતે કયા વર્ષથી સંસદીય સ્થાયી સમિતિઓની પ્રણાલી વિકસાવી છે?","o":["2000","1983","1992","1950"],"a":1,"exp":"(B) 1983\nNCERT મુજબ ભારતમાં 1983થી સંસદની સ્થાયી સમિતિઓની પ્રણાલી વિકસી છે. વિભાગ સંબંધિત સ્થાયી સમિતિઓ (DRSCs) 1993માં વ્યવસ્થિત રીતે શરૂ થઈ. આ સમિતિઓ ખરડાઓ, અંદાજપત્રની માંગણીઓ અને મંત્રાલયોની કામગીરીની તપાસ કરે છે.","exam":"19-09-2026 · 5:00 PM"},{"n":5,"q":"ભારતમાં સંસદીય સમિતિઓની પ્રાથમિક ભૂમિકાનું શ્રેષ્ઠ વર્ણન નીચેનામાંથી કયું વિધાન કરે છે?","o":["સમિતિઓ ખરડાઓની તપાસ કરે છે અને સરકારી કામગીરીની સમીક્ષા કરે છે.","સમિતિઓ નીતિઓનો અમલ કરે છે અને નિર્ણયોનું વહીવટી સંચાલન કરે છે.","સમિતિઓ કાયદાઓનું અર્થઘટન કરે છે અને કાનૂની વિવાદોનો નિકાલ કરે છે.","સમિતિઓ ચૂંટણીઓ યોજે છે અને મતદાર યાદીઓનું સંચાલન કરે છે."],"a":0,"exp":"(A) સમિતિઓ ખરડાઓની તપાસ કરે છે અને સરકારી કામગીરીની સમીક્ષા કરે છે.\nસંસદીય સમિતિઓ ખરડાઓની વિગતવાર તપાસ કરે છે અને સરકારી કામગીરીની સમીક્ષા કરે છે. નીતિનો અમલ કારોબારી, કાયદાનું અર્થઘટન ન્યાયતંત્ર અને ચૂંટણી ચૂંટણી પંચ કરે છે.","exam":"22-09-2026 · 5:00 PM"},{"n":6,"q":"વૈધાનિક પ્રક્રિયા (legislative process) માં સંસદીય સમિતિઓ (Parliamentary Committees) ની ભૂમિકાને નીચેનામાંથી કયું વિધાન યોગ્ય રીતે સમજાવે છે?","o":["સમિતિઓ કાયદાઓનો અમલ કરે છે અને નીતિઓનું સીધું સંચાલન કરે છે.","સમિતિઓ બિલની વિસ્તૃત તપાસ કરે છે અને તેનું વિગતવાર પરીક્ષણ પૂરું પાડે છે.","સમિતિઓ સંસદમાં ચર્ચા કર્યા વિના બજેટ મંજૂર કરે છે.","સમિતિઓ બિલ પસાર કરે છે અને સ્વતંત્ર રીતે કાયદા બનાવે છે."],"a":1,"exp":"(B) સમિતિઓ બિલની વિસ્તૃત તપાસ કરે છે અને તેનું વિગતવાર પરીક્ષણ પૂરું પાડે છે.\nગૃહમાં બધા ખરડાઓની ઊંડી ચર્ચા શક્ય નથી, તેથી સમિતિઓ ખરડાનું વિગતવાર પરીક્ષણ કરી ગૃહને અહેવાલ આપે છે. ખરડો પસાર કરવાની કે બજેટ મંજૂર કરવાની સત્તા માત્ર ગૃહની છે, સમિતિની નહીં.","exam":"26-09-2026 · 9:00 AM"},{"n":7,"q":"ભારતમાં કેન્દ્રીય કારોબારીના બંધારણીય વડા કોણ છે?","o":["કેબિનેટ સચિવ","ભારતના મુખ્ય ન્યાયાધીશ","ભારતના રાષ્ટ્રપતિ","ભારતના વડાપ્રધાન"],"a":2,"exp":"(C) ભારતના રાષ્ટ્રપતિ\nરાષ્ટ્રપતિ સંઘની કારોબારીના બંધારણીય (નામમાત્ર) વડા છે; અનુચ્છેદ 53 મુજબ સંઘની કારોબારી સત્તા તેમનામાં રહેલી છે. વાસ્તવિક સત્તા વડાપ્રધાનના નેતૃત્વવાળી મંત્રીપરિષદ પાસે છે.","exam":"20-09-2026 · 1:00 PM"},{"n":8,"q":"ભારતીય સંસદીય પ્રણાલીમાં, નીચેનામાંથી કોની પાસે કેન્દ્ર સ્તરે વાસ્તવિક (de facto) કારોબારી સત્તા હોય છે?","o":["ભારતના પ્રધાનમંત્રી","ભારતના રાષ્ટ્રપતિ","ભારતની સંસદ","ભારતની સર્વોચ્ચ અદાલત"],"a":0,"exp":"(A) ભારતના પ્રધાનમંત્રી\nસંસદીય પ્રણાલીમાં રાષ્ટ્રપતિ નામમાત્રના (de jure) વડા છે, જ્યારે વાસ્તવિક (de facto) કારોબારી સત્તા વડાપ્રધાન અને તેમની મંત્રીપરિષદ પાસે હોય છે.","exam":"16-09-2026 · 1:00 PM"},{"n":9,"q":"ભારતની સંસદીય પ્રણાલી હેઠળ, રાષ્ટ્રપતિ સામાન્ય રીતે કારોબારી કાર્યો (executive functions) શેના દ્વારા કરે છે?","o":["સમગ્ર દેશમાં પ્રત્યક્ષ રીતે ચૂંટણીઓ યોજીને","ન્યાયતંત્ર અને અદાલતી વ્યવસ્થા (court system)ને સંપૂર્ણપણે નિયંત્રિત કરીને","સંસદ વિના સ્વતંત્ર રીતે કાયદાઓ ઘડીને","મંત્રીમંડળ (Council of Ministers)ની સહાય અને સલાહ પર કાર્ય કરીને"],"a":3,"exp":"(D) મંત્રીમંડળ (Council of Ministers)ની સહાય અને સલાહ પર કાર્ય કરીને\nઅનુચ્છેદ 74 મુજબ રાષ્ટ્રપતિ પોતાનાં કાર્યો વડાપ્રધાનના નેતૃત્વવાળી મંત્રીપરિષદની સહાય અને સલાહ મુજબ કરે છે. 42મા સુધારાથી આ સલાહ રાષ્ટ્રપતિ માટે બંધનકર્તા બની.","exam":"19-09-2026 · 1:00 PM"},{"n":10,"q":"નીચેમાંથી કયા બંધારણીય સુધારા અધિનિયમે રાષ્ટ્રપતિને મંત્રીમંડળની સલાહને પુનર્વિચારણા માટે પરત મોકલવાની સત્તા આપી છે?","o":["91મો બંધારણીય સુધારો અધિનિયમ","44મો બંધારણીય સુધારો અધિનિયમ","86મો બંધારણીય સુધારો અધિનિયમ","42મો બંધારણીય સુધારો અધિનિયમ"],"a":1,"exp":"(B) 44મો બંધારણીય સુધારો અધિનિયમ\n44મા સુધારા (1978) થી રાષ્ટ્રપતિ મંત્રીપરિષદની સલાહને એક વાર પુનર્વિચારણા માટે પરત મોકલી શકે છે; ફરી આવેલી સલાહ મુજબ તેમણે કાર્ય કરવું પડે છે. 42મા સુધારા (1976)એ સલાહને બંધનકર્તા બનાવી હતી.","exam":"22-09-2026 · 9:00 AM"},{"n":11,"q":"ભારતના રાષ્ટ્રપતિ ભારતીય બંધારણના કયા અનુચ્છેદ હેઠળ સર્વોચ્ચ અદાલતનો અભિપ્રાય માંગી શકે છે?","o":["અનુચ્છેદ 312","અનુચ્છેદ 320","અનુચ્છેદ 32","અનુચ્છેદ 143"],"a":3,"exp":"(D) અનુચ્છેદ 143\nઅનુચ્છેદ 143 હેઠળ રાષ્ટ્રપતિ કાયદા કે હકીકતના મહત્ત્વના પ્રશ્ન પર સર્વોચ્ચ અદાલતનો અભિપ્રાય માગી શકે છે (સલાહકારી અધિકારક્ષેત્ર). આ અભિપ્રાય રાષ્ટ્રપતિ માટે બંધનકર્તા નથી.","exam":"23-09-2026 · 1:00 PM"},{"n":12,"q":"ભારતીય બંધારણના કયા અનુચ્છેદ (Article) હેઠળ રાષ્ટ્રપતિ વડાપ્રધાનની નિમણૂક કરે છે?","o":["અનુચ્છેદ 78","અનુચ્છેદ 74","અનુચ્છેદ 53","અનુચ્છેદ 75"],"a":3,"exp":"(D) અનુચ્છેદ 75\nઅનુચ્છેદ 75 મુજબ રાષ્ટ્રપતિ વડાપ્રધાનની નિમણૂક કરે છે અને વડાપ્રધાનની સલાહથી અન્ય મંત્રીઓની નિમણૂક કરે છે. અનુચ્છેદ 74 મંત્રીપરિષદ અને 78 વડાપ્રધાનની ફરજો અંગે છે.","exam":"28-09-2026 · 5:00 PM"},{"n":13,"q":"નીચેનામાંથી કઈ પરિસ્થિતિમાં ભારતના રાષ્ટ્રપતિ વડા પ્રધાનની નિમણૂક કરવામાં વિવેકાધિકાર (discretion)નો ઉપયોગ કરે છે?","o":["લોકસભામાં કોઈ પક્ષ પાસે સ્પષ્ટ બહુમતી ન હોય ત્યારે","સંસદ સંપૂર્ણ બહુમતીથી વિધેયકો પસાર કરે ત્યારે","મંત્રીમંડળ નિર્ણયો પર સંમત હોય ત્યારે","વડા પ્રધાન નીતિગત નિર્ણયોની સલાહ આપે ત્યારે"],"a":0,"exp":"(A) લોકસભામાં કોઈ પક્ષ પાસે સ્પષ્ટ બહુમતી ન હોય ત્યારે\nસામાન્ય રીતે રાષ્ટ્રપતિ લોકસભામાં બહુમતી ધરાવતા પક્ષના નેતાને વડાપ્રધાન નીમે છે. પરંતુ કોઈ પક્ષને સ્પષ્ટ બહુમતી ન હોય ત્યારે કોને આમંત્રણ આપવું તે અંગે રાષ્ટ્રપતિ વિવેકાધિકાર વાપરે છે.","exam":"18-09-2026 · 1:00 PM"},{"n":14,"q":"ભારતમાં કેન્દ્રીય સ્તરે મંત્રીપરિષદ (Council of Ministers)ના વડા કોણ છે?","o":["રાષ્ટ્રપતિ","લોકસભાના સ્પીકર (Speaker)","પ્રધાનમંત્રી","ઉપરાષ્ટ્રપતિ (Vice-President)"],"a":2,"exp":"(C) પ્રધાનમંત્રી\nકેન્દ્રીય મંત્રીપરિષદના વડા વડાપ્રધાન છે (અનુચ્છેદ 74(1)). તેઓ મંત્રીઓની પસંદગી કરે છે, ખાતાં વહેંચે છે અને તેમના રાજીનામાથી આખી મંત્રીપરિષદ વિખેરાઈ જાય છે.","exam":"18-09-2026 · 5:00 PM"},{"n":15,"q":"જો કોઈ વ્યક્તિ પહેલેથી જ સંસદ સભ્ય ન હોય તો, કેન્દ્ર સરકારમાં મંત્રી તરીકે ચાલુ રહેવા માટે તેણે કઈ બંધારણીય આવશ્યકતા પૂરી કરવી આવશ્યક છે?","o":["ભારતના નાગરિકો દ્વારા સીધા ચૂંટાવું જોઈએ.","છ મહિનાની અંદર સંસદ સભ્ય બનવું આવશ્યક છે.","ભારતની સુપ્રીમ કોર્ટ દ્વારા માન્ય હોવું આવશ્યક છે.","પૂર્ણ કાર્યકાળ માટે સંસદ સભ્ય રહેવું આવશ્યક છે."],"a":1,"exp":"(B) છ મહિનાની અંદર સંસદ સભ્ય બનવું આવશ્યક છે.\nસંસદ સભ્ય ન હોય તેવી વ્યક્તિ મંત્રી બની શકે, પરંતુ તેણે છ મહિનામાં સંસદના કોઈ પણ ગૃહનું સભ્યપદ મેળવવું પડે (અનુચ્છેદ 75(5)); નહીં તો મંત્રીપદ છોડવું પડે.","exam":"16-09-2026 · 5:00 PM"},{"n":16,"q":"નીચેનામાંથી કયું વિધાન ભારતમાં મંત્રીમંડળ (કેબિનેટ) અને મંત્રી પરિષદ વચ્ચેના સંબંધને સાચી રીતે વર્ણવે છે?","o":["મંત્રીમંડળ એ કારોબારી સત્તાઓ વિનાની એક સલાહકાર સંસ્થા છે.","મંત્રી પરિષદ એ મંત્રીમંડળના માળખાની અંદરની એક નાની સંસ્થા છે.","મંત્રીમંડળ અને મંત્રી પરિષદ માળખાકીય રીતે સમાન સંસ્થાઓ છે.","મંત્રીમંડળ એ મંત્રી પરિષદની અંદરની એક નાની સંસ્થા છે."],"a":3,"exp":"(D) મંત્રીમંડળ એ મંત્રી પરિષદની અંદરની એક નાની સંસ્થા છે.\nમંત્રીપરિષદમાં ત્રણ શ્રેણીના મંત્રીઓ હોય છે: કેબિનેટ મંત્રી, રાજ્યમંત્રી અને નાયબ મંત્રી. મંત્રીમંડળ (કેબિનેટ) એ મંત્રીપરિષદની અંદરનું નાનું જૂથ છે, જેમાં માત્ર કેબિનેટ મંત્રીઓ હોય છે.","exam":"17-09-2026 · 1:00 PM"},{"n":17,"q":"ભારતમાં કેન્દ્રીય કેબિનેટ (Union Cabinet) અને મંત્રીપરિષદ (Council of Ministers) વચ્ચેના તફાવતને નીચેનામાંથી કયું વિધાન સૌથી વધુ સચોટ રીતે વર્ણવે છે?","o":["કેબિનેટમાં માત્ર વડાપ્રધાનનો સમાવેશ થાય છે, જ્યારે મંત્રીપરિષદમાં અન્ય તમામનો સમાવેશ થાય છે","કેબિનેટ એ મંત્રીપરિષદ કરતાં મોટી સંસ્થા છે અને તેમાં વધુ મંત્રીઓનો સમાવેશ થાય છે","કેબિનેટમાં માત્ર રાજ્ય કક્ષાના મંત્રીઓ હોય છે અને અન્ય કેન્દ્રીય મંત્રીઓનો સમાવેશ થતો નથી","કેબિનેટ એ વ્યાપક મંત્રીપરિષદની અંદરનું એક નાનું અને મુખ્ય નિર્ણયો લેતું જૂથ છે"],"a":3,"exp":"(D) કેબિનેટ એ વ્યાપક મંત્રીપરિષદની અંદરનું એક નાનું અને મુખ્ય નિર્ણયો લેતું જૂથ છે\nકેબિનેટ (15–20 વરિષ્ઠ મંત્રીઓ) મંત્રીપરિષદની અંદરનું નાનું પણ મુખ્ય નિર્ણયો લેતું જૂથ છે. મંત્રીપરિષદ મોટી સંસ્થા છે, જેમાં કેબિનેટ મંત્રીઓ, રાજ્યમંત્રીઓ અને નાયબ મંત્રીઓ બધાનો સમાવેશ થાય છે.","exam":"24-09-2026 · 5:00 PM"},{"n":18,"q":"નીચેનામાંથી કયું વિધાન ભારતમાં કેન્દ્રીય મંત્રીમંડળ (Union Cabinet) અને મંત્રી પરિષદ (Council of Ministers) વચ્ચેનો તફાવત સાચી રીતે દર્શાવે છે?","o":["મંત્રી પરિષદ નાની હોય છે, જ્યારે મંત્રીમંડળમાં મંત્રીઓના મોટા સમૂહનો સમાવેશ થાય છે.","મંત્રીમંડળ તમામ મંત્રીઓનું બનેલું હોય છે, જ્યારે પરિષદમાં માત્ર વરિષ્ઠ સભ્યોનો સમાવેશ થાય છે.","મંત્રીમંડળ અને મંત્રી પરિષદ સમાન કાર્યો અને ભૂમિકાઓ ધરાવતી સમાન સંસ્થાઓ છે.","મંત્રીમંડળ એક નાનું જૂથ છે, જ્યારે પરિષદમાં તમામ શ્રેણીઓના મંત્રીઓનો સમાવેશ થાય છે."],"a":3,"exp":"(D) મંત્રીમંડળ એક નાનું જૂથ છે, જ્યારે પરિષદમાં તમામ શ્રેણીઓના મંત્રીઓનો સમાવેશ થાય છે.\nમંત્રીમંડળ (કેબિનેટ) નાનું જૂથ છે, જ્યારે મંત્રીપરિષદમાં તમામ શ્રેણીના મંત્રીઓ (કેબિનેટ, રાજ્ય અને નાયબ) હોય છે. એટલે વિકલ્પ A અને B ઊંધા છે.","exam":"25-09-2026 · 9:00 AM"},{"n":19,"q":"ભારતના બંધારણના અનુચ્છેદ 75(3)ના માળખા (framework) હેઠળ, કેન્દ્રીય મંત્રીપરિષદ સામૂહિક રીતે નીચેનામાંથી કોને જવાબદાર છે?","o":["રાજ્યસભા","ભારતના રાષ્ટ્રપતિ","લોકસભા","ભારતના વડાપ્રધાન"],"a":2,"exp":"(C) લોકસભા\nઅનુચ્છેદ 75(3) મુજબ મંત્રીપરિષદ સામૂહિક રીતે લોકસભાને જવાબદાર છે. લોકસભામાં અવિશ્વાસ પ્રસ્તાવ પસાર થાય તો આખી મંત્રીપરિષદે રાજીનામું આપવું પડે. રાજ્યસભાને આવી જવાબદારી નથી.","exam":"23-09-2026 · 5:00 PM"},{"n":20,"q":"નીચેનામાંથી કયો સિદ્ધાંત મંત્રીપરિષદના તમામ સભ્યો માટે કેબિનેટ દ્વારા લેવાયેલા નિર્ણયોને સમર્થન આપવાનું અનિવાર્ય બનાવે છે?","o":["ન્યાયતંત્રની સ્વતંત્રતા","કાયદાનું શાસન","સંઘીય સર્વોચ્ચતા","સામૂહિક જવાબદારી"],"a":3,"exp":"(D) સામૂહિક જવાબદારી\nસામૂહિક જવાબદારી ના સિદ્ધાંત મુજબ કેબિનેટનો નિર્ણય બધા મંત્રીઓનો નિર્ણય ગણાય; અસંમત મંત્રીએ પણ જાહેરમાં તેનું સમર્થન કરવું પડે, અથવા રાજીનામું આપવું પડે.","exam":"29-09-2026 · 5:00 PM"},{"n":21,"q":"ભારતના એટર્ની જનરલની નિમણૂક ભારતીય બંધારણના નીચેમાંથી કયા અનુચ્છેદ હેઠળ કરવામાં આવે છે?","o":["અનુચ્છેદ 70","અનુચ્છેદ 76","અનુચ્છેદ 64","અનુચ્છેદ 87"],"a":1,"exp":"(B) અનુચ્છેદ 76\nઅનુચ્છેદ 76 હેઠળ રાષ્ટ્રપતિ ભારતના એટર્ની જનરલ ની નિમણૂક કરે છે. તે દેશના સર્વોચ્ચ કાયદા અધિકારી છે; તેમની લાયકાત સર્વોચ્ચ અદાલતના ન્યાયાધીશ જેટલી હોવી જોઈએ. રાજ્યમાં આ પદ એડવોકેટ જનરલ (અનુચ્છેદ 165)નું છે.","exam":"29-09-2026 · 9:00 AM"}]},"58":{"title":"રાજ્ય કક્ષાએ ધારાસભા અને કારોબારી","questions":[{"n":1,"q":"ભારતના કોઈ પણ રાજ્યના રાજ્યપાલ તરીકે નિમણૂક પામવા માટે વ્યક્તિની ઓછામાં ઓછી કેટલી ઉં મર હોવી જરૂરી છે?","o":["40 વર્ષ","25 વર્ષ","30 વર્ષ","35 વર્ષ"],"a":3,"exp":"(D) 35 વર્ષ\nઅનુચ્છેદ 157 મુજબ રાજ્યપાલ બનવા માટે વ્યક્તિ ભારતની નાગરિક હોવી જોઈએ અને તેની ઉં મર ઓછામાં ઓછી 35 વર્ષ હોવી જોઈએ. રાષ્ટ્રપતિ માટે પણ લઘુતમ ઉં મર 35 વર્ષ છે.","exam":"20-09-2026 · 5:00 PM"},{"n":2,"q":"મુખ્યમંત્રીના માર્ગદર્શન હેઠળ, મંત્રીપરિષદ (Council of Ministers) કોને મદદ કરે છે અને સલાહ આપે છે?","o":["રાષ્ટ્રપતિ","ઉચ્ચ ન્યાયાલયના મુખ્ય ન્યાયાધીશ (The Chief Justice of the High Court)","વિધાનસભાના સ્પીકર (The Speaker of the Legislative Assembly)","રાજ્યપાલ"],"a":3,"exp":"(D) રાજ્યપાલ\nઅનુચ્છેદ 163 મુજબ મુખ્યમંત્રીના નેતૃત્વ હેઠળની મંત્રીપરિષદ રાજ્યપાલ ને તેમનાં કાર્યોમાં સહાય અને સલાહ આપે છે (વિવેકાધીન કાર્યો સિવાય).","exam":"21-09-2026 · 1:00 PM"},{"n":3,"q":"ભારતના એક રાજ્યમાં, મંત્રીમંડળ ક્યાં સુધી હોદ્દા પર રહી શકે છે?","o":["જ્યાં સુધી રાજ્યપાલ પોતાના હોદ્દા પરથી રાજીનામું ન આપે ત્યાં સુધી","ભારતના સર્વોચ્ચ અદાલતની મંજૂરીને આધીન, પાંચ વર્ષની નિશ્ચિત અવધિ માટે","રાજ્યપાલની મરજી સુધી અને વિધાનસભાના વિશ્વાસને આધીન","જ્યાં સુધી રાષ્ટ્રપતિ રાજ્યની વિધાનસભાનું વિસર્જન ન કરે ત્યાં સુધી"],"a":2,"exp":"(C) રાજ્યપાલની મરજી સુધી અને વિધાનસભાના વિશ્વાસને આધીન\nઅનુચ્છેદ 164 મુજબ મંત્રીઓ રાજ્યપાલની મરજી સુધી હોદ્દો ધરાવે છે, અને મંત્રીપરિષદ વિધાનસભાને સામૂહિક રીતે જવાબદાર છે. વ્યવહારમાં વિધાનસભાનો વિશ્વાસ ગુમાવે તો મંત્રીમંડળે જવું પડે.","exam":"29-09-2026 · 1:00 PM"},{"n":4,"q":"ભારતના બંધારણના અનુચ્છેદ 164(4) મુજબ, રાજ્યની ધારાસભાના સભ્ય ન હોય તેવા મંત્રી, ધારાસભાના સભ્ય બન્યા વિના વધુમાં વધુ કેટલા સમયગાળા માટે પોતાના પદ પર ચાલુ રહી શકે છે?","o":["મહત્તમ સતત છ મહિનાનો સમયગાળો","મહત્તમ સતત છ અઠવાડિયાનો સમયગાળો","મહત્તમ સતત એક વર્ષનો સમયગાળો","મહત્તમ સતત ત્રણ મહિનાનો સમયગાળો"],"a":0,"exp":"(A) મહત્તમ સતત છ મહિનાનો સમયગાળો\nઅનુચ્છેદ 164(4) મુજબ ધારાસભાનો સભ્ય ન હોય તેવા મંત્રીએ સતત છ મહિનામાં સભ્યપદ મેળવવું પડે; નહીં તો તે મંત્રી રહી શકે નહીં. કેન્દ્રમાં આ જ જોગવાઈ અનુચ્છેદ 75(5)માં છે.","exam":"21-09-2026 · 9:00 AM"},{"n":5,"q":"ભારતીય બંધારણના અનુચ્છેદ 167 હેઠળ, રાજ્યપાલ નીચેનામાંથી કઈ બાબત અંગે મુખ્યમંત્રી પાસેથી માહિતી માંગી શકે છે?","o":["વહીવટી બાબતો અને ધારાકીય દરખાસ્તો","વ્યકિતગત બાબતો અને નાણાકીય દરખાસ્તો","વ્યકિતગત બાબતો અને ન્યાયિક કાર્યવાહી","નાણાકીય બાબતો અને ન્યાયિક કાર્યવાહી"],"a":0,"exp":"(A) વહીવટી બાબતો અને ધારાકીય દરખાસ્તો\nઅનુચ્છેદ 167 મુજબ મુખ્યમંત્રીની ફરજ છે કે રાજ્યના વહીવટ અને કાયદા ઘડવાની દરખાસ્તો અંગે મંત્રીપરિષદના નિર્ણયોની જાણ રાજ્યપાલને કરે, અને રાજ્યપાલ માંગે તે માહિતી આપે. કેન્દ્રમાં આ જ જોગવાઈ અનુચ્છેદ 78માં છે.","exam":"23-09-2026 · 9:00 AM"},{"n":6,"q":"ભારતમાં રાજ્ય સૂચિમાં સમાવિષ્ટ વિષયો પર કાયદો બનાવવાની જવાબદારી કઈ બંધારણીય સંસ્થાની છે?","o":["કેન્દ્રીય સંસદ (Union Parliament)","રાજ્ય ન્યાયતંત્ર (State Judiciary)","રાજ્ય કારોબારી (State Executive)","રાજ્ય વિધાનમંડળ (State Legislature)"],"a":3,"exp":"(D) રાજ્ય વિધાનમંડળ (State Legislature)\nરાજ્ય યાદી ના વિષયો પર કાયદો ઘડવાની સત્તા સામાન્ય રીતે રાજ્ય વિધાનમંડળ ની છે (અનુચ્છેદ 246(3), સાતમી અનુસૂચિ). સંઘ યાદી પર સંસદ, અને સમવર્તી યાદી પર બંને કાયદો ઘડી શકે છે.","exam":"26-09-2026 · 1:00 PM"},{"n":7,"q":"ભારતના બંધારણના નીચેનામાંથી કયા અનુચ્છેદો મુખ્યત્વે રાજ્યોનાં વિધાનમંડળ (Legislature)ને લગતી જોગવાઈઓ સાથે સંબંધિત છે?","o":["અનુચ્છેદ 124 થી 147","અનુચ્છેદ 168 થી 193","અનુચ્છેદ 80 થી 88","અનુચ્છેદ 213 થી 225"],"a":1,"exp":"(B) અનુચ્છેદ 168 થી 193\nબંધારણના ભાગ VIમાં રાજ્ય વિધાનમંડળની જોગવાઈઓ અનુચ્છેદ 168થી શરૂ થાય છે. આપેલા વિકલ્પોમાં 168–193 જ વિધાનમંડળ (રચના, અધિકારીઓ, કામકાજ, સભ્યોની ગેરલાયકાત) દર્શાવે છે. અનુચ્છેદ 124– 147 સર્વોચ્ચ અદાલત અને 80–88 સંસદ સંબંધિત છે.","exam":"25-09-2026 · 5:00 PM"},{"n":8,"q":"ભારતના બંધારણના અનુચ્છેદ 174(2)(a) હેઠળ, રાજ્ય વિધાનસભાના સત્રને સત્રાવસાન (સ્થગિત) કરવા માટે નીચેનામાંથી કોણ અધિકૃત છે?","o":["સંબંધિત રાજ્યના મુખ્યમંત્રી","સંબંધિત રાજ્યના રાજ્યપાલ","ગૃહમાં વિપક્ષના નેતા","વિધાનસભાના અધ્યક્ષ"],"a":1,"exp":"(B) સંબંધિત રાજ્યના રાજ્યપાલ\nઅનુચ્છેદ 174(2) મુજબ રાજ્યપાલ (a) ગૃહ કે ગૃહોનું સત્રાવસાન કરી શકે અને (b) વિધાનસભાનું વિસર્જન કરી શકે; આ સત્તા તે મંત્રીપરિષદની સલાહથી વાપરે છે. અધ્યક્ષ (Speaker) બેઠક મુલતવી (adjournment) રાખી શકે, પરંતુ સત્રાવસાન (prorogation) કરી શકે નહીં.","exam":"19-09-2026 · 9:00 AM"},{"n":9,"q":"નીચેનામાંથી કયું વિધાન ભારતમાં રાજ્ય વિધાન પરિષદની રચનાનું સાચું વર્ણન કરે છે?","o":["તે માત્ર રાજ્યપાલ દ્વારા નોમિનેટ કરેલા સભ્યોથી બનેલી હોય છે.","તે સંપૂર્ણપણે વિધાનસભાના સભ્યોથી જ રચાયેલી હોય છે.","તેમાં માત્ર લોકો દ્વારા પ્રત્યક્ષ રીતે ચૂંટાયેલા સભ્યો જ હોય છે.","તેમાં જુદી જુદી સંસ્થાઓ દ્વારા ચૂંટાયેલા અને રાજ્યપાલ દ્વારા નોમિનેટ કરેલા સભ્યો હોય છે."],"a":3,"exp":"(D) તેમાં જુદી જુદી સંસ્થાઓ દ્વારા ચૂંટાયેલા અને રાજ્યપાલ દ્વારા નોમિનેટ કરેલા સભ્યો હોય છે.\nવિધાન પરિષદના સભ્યો જુદી જુદી રીતે આવે છે: 1/3 વિધાનસભાના સભ્યો દ્વારા, 1/3 સ્થાનિક સંસ્થાઓ દ્વારા, 1/12 સ્નાતકો દ્વારા, 1/12 શિક્ષકો દ્વારા ચૂંટાય છે, અને 1/6 રાજ્યપાલ દ્વારા નિયુક્ત થાય છે (અનુચ્છેદ 171).","exam":"25-09-2026 · 1:00 PM"},{"n":10,"q":"હાલમાં ભારતમાં કેટલા રાજ્યોમાં દ્વિગૃહી વિધાનમંડળ (Bicameral Legislature), એટલે કે વિધાનસભા અને વિધાન પરિષદ બંને છે?","o":["છ રાજ્યો","ચાર રાજ્યો","નવ રાજ્યો","બાર રાજ્યો"],"a":0,"exp":"(A) છ રાજ્યો\nહાલમાં છ રાજ્યો માં વિધાન પરિષદ છે: આંધ્ર પ્રદેશ, તેલંગાણા, ઉત્તર પ્રદેશ, બિહાર, મહારાષ્ટ્ર અને કર્ણાટક. વિધાન પરિષદની રચના કે નાબૂદી અનુચ્છેદ 169 હેઠળ સંસદ કરે છે.","exam":"28-09-2026 · 9:00 AM"}]},"59":{"title":"ન્યાયતંત્ર","questions":[{"n":1,"q":"કયા એક્ટ હેઠળ એક મુખ્ય ન્યાયાધીશ અને મહત્તમ છ ન્યાયાધીશો ધરાવતી ફેડરલ કોર્ટની સ્થાપના કરવાની જોગવાઈ કરવામાં આવી હતી?","o":["ઇન્ડિયન ઇન્ડિપેન્ડન્સ એક્ટ, 1947","ગવર્નમેન્ટ ઓફ ઈન્ડિયા એક્ટ, 1919","ગવર્નમેન્ટ ઓફ ઈન્ડિયા એક્ટ, 1909","ગવર્નમેન્ટ ઓફ ઈન્ડિયા એક્ટ, 1935"],"a":3,"exp":"(D) ગવર્નમેન્ટ ઓફ ઈન્ડિયા એક્ટ, 1935\nભારત સરકાર અધિનિયમ, 1935 હેઠળ ફેડરલ કોર્ટની જોગવાઈ થઈ, જેમાં એક મુખ્ય ન્યાયાધીશ અને વધુમાં વધુ છ ન્યાયાધીશો હતા. તે 1937માં દિલ્હીમાં શરૂ થઈ અને 1950માં સર્વોચ્ચ અદાલતે તેનું સ્થાન લીધું.","exam":"20-09-2026 · 5:00 PM"},{"n":2,"q":"ભારતના બંધારણ હેઠળ ભારતમાં અપીલની સર્વોચ્ચ અદાલત કઈ છે?","o":["ફેમિલી કોર્ટ","સુપ્રીમ કોર્ટ","જિલ્લા અદાલત","હાઇકોર્ટ"],"a":1,"exp":"(B) સુપ્રીમ કોર્ટ\nસર્વોચ્ચ અદાલત (Supreme Court) ભારતની અપીલની સર્વોચ્ચ અદાલત છે; તેના ચુકાદા દેશની બધી અદાલતોને બંધનકર્તા છે (અનુચ્છેદ 141). વડી અદાલત રાજ્ય કક્ષાની સર્વોચ્ચ અદાલત છે.","exam":"21-09-2026 · 5:00 PM"},{"n":3,"q":"ભારતના બંધારણના અનુચ્છેદ 132 હેઠળ, બંધારણના અર્થઘટન સંબંધિત કાયદાના મહત્ત્વના પ્રશ્નનો સમાવેશ થતો હોય તેવી હાઈકોર્ટના ચુકાદાઓ વિરુદ્ધની અપીલ નીચેનામાંથી કઈ અદાલત સાંભળે છે?","o":["કન્ઝ્યુમર કોર્ટ","સુપ્રીમ કોર્ટ","સેશન્સ કોર્ટ","ડિિસ્ટ્રક્ટ કોર્ટ"],"a":1,"exp":"(B) સુપ્રીમ કોર્ટ\nઅનુચ્છેદ 132 હેઠળ જો વડી અદાલત પ્રમાણિત કરે કે કેસમાં બંધારણના અર્થઘટનનો મહત્ત્વનો પ્રશ્ન છે, તો તેના ચુકાદા સામે સર્વોચ્ચ અદાલત માં અપીલ થઈ શકે. અનુચ્છેદ 133 દીવાની અને 134 ફોજદારી અપીલ અંગે છે.","exam":"26-09-2026 · 5:00 PM"},{"n":4,"q":"ભારતીય બંધારણનો કયો અનુચ્છેદ ઉચ્ચ અદલતોને રિટ (writs) જાહેર કરવાની સત્તા આપે છે?","o":["અનુચ્છેદ 226","અનુચ્છેદ 32","અનુચ્છેદ 127","અનુચ્છેદ 136"],"a":0,"exp":"(A) અનુચ્છેદ 226\nઅનુચ્છેદ 226 વડી અદાલતોને રિટ જારી કરવાની સત્તા આપે છે; સર્વોચ્ચ અદાલત માટે આ સત્તા અનુચ્છેદ 32માં છે. વડી અદાલત મૂળભૂત હકો ઉપરાંત ‘અન્ય કોઈ હેતુ’ માટે પણ રિટ આપી શકે છે, એટલે તેનું રિટ-ક્ષેત્ર વધુ વિશાળ છે.","exam":"27-09-2026 · 9:00 AM"},{"n":5,"q":"હાઈકોર્ટનું કયું અધિકારક્ષેત્ર તેને મૂળભૂત અધિકારો અને અન્ય કાયદાકીય અધિકારોનું રક્ષણ કરવાની સત્તા આપે છે?","o":["રિટ (Writ) અધિકારક્ષેત્ર","સલાહકાર (Advisory) અધિકારક્ષેત્ર","મૂળ (Original) અધિકારક્ષેત્ર","અપીલ (Appellate) અધિકારક્ષેત્ર"],"a":0,"exp":"(A) રિટ (Writ) અધિકારક્ષેત્ર\nવડી અદાલતનું રિટ અધિકારક્ષેત્ર (અનુચ્છેદ 226) મૂળભૂત હકો અને અન્ય કાનૂની હકોના રક્ષણ માટે છે. તે બંદી પ્રત્યક્ષીકરણ, પરમાદેશ, પ્રતિષેધ, ઉત્પ્રેષણ અને અધિકાર પૃચ્છા જેવી રિટ આપી શકે છે.","exam":"20-09-2026 · 9:00 AM"},{"n":6,"q":"ભારતીય બંધારણ હેઠળ વ્યક્તિની અટકાયતની કાયદેસરતા તપાસવા માટે અદાલત દ્વારા કયો આદેશ (writ) જારી કરવામાં આવે છે?","o":["બંદી-પ્રત્યક્ષીકરણ (Habeas Corpus)","પરમાદેશ (Mandamus)","ઉત્પ્રેષણ (Certiorari)","નિષેધ (Prohibition)"],"a":0,"exp":"(A) બંદી-પ્રત્યક્ષીકરણ (Habeas Corpus)\nબંદી પ્રત્યક્ષીકરણ (Habeas Corpus) એટલે ‘શરીર હાજર કરો’. અદાલત અટકાયત કરનારને અટકાયતી વ્યક્તિને હાજર કરવા કહે છે અને અટકાયત ગેરકાયદે હોય તો તેને છોડાવે છે. પરમાદેશ ફરજ બજાવવાનો આદેશ છે, જ્યારે ઉત્પ્રેષણ અને પ્રતિષેધ નીચલી અદાલતો માટે છે.","exam":"29-09-2026 · 1:00 PM"},{"n":7,"q":"ભારતમાં તાબાની અદાલતો (subordinate courts) કોની સીધી દેખરેખ હેઠળ કામ કરે છે?","o":["સંસદ","સર્વોચ્ય ન્યાયાલય","ઉચ્ચ ન્યાયાલય","રાષ્ટ્રપતિ"],"a":2,"exp":"(C) ઉચ્ચ ન્યાયાલય\nજિલ્લા અને તેની નીચેની અદાલતો વડી અદાલતની સીધી દેખરેખ અને નિયંત્રણ હેઠળ કામ કરે છે (અનુચ્છેદ 227 અને 235). ન્યાયાધીશોની બદલી, બઢતી અને શિસ્ત જેવી બાબતો પણ વડી અદાલત સંભાળે છે.","exam":"17-09-2026 · 5:00 PM"},{"n":8,"q":"ભારતમાં તાબાની (subordinate) અદાલતોનું કાર્ય નીચેનામાંથી કયું સાચું વર્ણન કરે છે?","o":["તે દીવાની અને ફોજદારી સ્વરૂપના કેસોની સુનાવણી કરે છે.","તે સર્વોચ્ચ અદાલતના નિર્ણયો સામેની અપીલો સાંભળે છે.","તે મૂળભૂત હકો પુનઃસ્થાપિત કરવા માટે રિટ જારી કરે છે.","તે બંધારણીય બાબતો પર સલાહકારક અધિકારક્ષેત્ર ધરાવે છે."],"a":0,"exp":"(A) તે દીવાની અને ફોજદારી સ્વરૂપના કેસોની સુનાવણી કરે છે.\nતાબાની (નીચલી) અદાલતો દીવાની અને ફોજદારી બંને પ્રકારના કેસોની સુનાવણી કરે છે. રિટ જારી કરવાની સત્તા સર્વોચ્ચ અને વડી અદાલત પાસે છે, અને સલાહકારી અધિકારક્ષેત્ર માત્ર સર્વોચ્ચ અદાલતનું છે.","exam":"16-09-2026 · 9:00 AM"},{"n":9,"q":"તાબાની અદાલતો કેવા પ્રકારના કેસો હાથ ધરે છે?","o":["દીવાની અને ફોજદારી પ્રકારના કેસો","માત્ર વડી અદાલતના નિર્ણયો સામેની અપીલો","માત્ર મૂળભૂત હકોના ઉલ્લંઘન સંબંધિત કેસો","માત્ર કેન્દ્ર અને રાજ્ય સરકારો વચ્ચેના વિવાદો"],"a":0,"exp":"(A) દીવાની અને ફોજદારી પ્રકારના કેસો\nતાબાની અદાલતો દીવાની (મિલકત, કરાર, કૌટુંબિક વિવાદો) અને ફોજદારી (ગુનાઓ) એમ બંને પ્રકારના કેસો ચલાવે છે. કેન્દ્ર-રાજ્ય વચ્ચેના વિવાદો સર્વોચ્ચ અદાલતના મૂળ અધિકારક્ષેત્રમાં આવે છે.","exam":"18-09-2026 · 9:00 AM"},{"n":10,"q":"ભારતમાં નીચલી અદાલતો (subordinate courts)નું પ્રાથમિક કાર્ય કયું છે?","o":["તેઓ સરકારી નીતિઓનું માળખું તૈયાર કરે છે અને યોજનાઓનો અમલ કરે છે.","તેઓ ચૂંટણીઓ યોજે છે અને મતદાર યાદીઓનું સંચાલન કરે છે.","તેઓ દિવાની અને ફોજદારી પ્રકારના કેસોની વિચારણા કરે છે.","તેઓ જાહેર નીતિઓ ઘડે છે અને સરકારી નિર્ણયોનો અમલ કરે છે."],"a":2,"exp":"(C) તેઓ દિવાની અને ફોજદારી પ્રકારના કેસોની વિચારણા કરે છે.\nનીચલી અદાલતોનું મુખ્ય કામ જિલ્લા અને તાલુકા સ્તરે દીવાની અને ફોજદારી કેસો નો ન્યાય કરવાનું છે. નીતિ ઘડવી અને અમલ કરવો કારોબારીનું કામ છે; ચૂંટણી ચૂંટણી પંચ યોજે છે.","exam":"27-09-2026 · 1:00 PM"},{"n":11,"q":"જીલ્લા ન્યાયાધીશ એ ______ ને લગતા કેસો ચલાવતી વખતે સેશન્સ ન્યાયાધીશ તરીકે કાર્ય કરે છે.","o":["બંધારણીય કેસો","મહેસૂલી કેસો","ફોજદારી કેસો","ચૂંટણી વિવાદો"],"a":2,"exp":"(C) ફોજદારી કેસો\nજિલ્લા ન્યાયાધીશ દીવાની કેસો સાંભળે ત્યારે ‘જિલ્લા ન્યાયાધીશ’ અને ફોજદારી કેસો ચલાવે ત્યારે ‘સેશન્સ ન્યાયાધીશ’ કહેવાય છે. સેશન્સ કોર્ટ ગંભીર ગુનાઓની સુનાવણી કરે છે.","exam":"27-09-2026 · 5:00 PM"}]},"60":{"title":"સ્થાનિક સ્વરાજની સંસ્થાઓ","questions":[{"n":1,"q":"1987 પછી રચાયેલી કઈ સમિતિએ ભારતમાં સ્થાનિક સ્વરાજ્યની સંસ્થાઓને બંધારણીય માન્યતા આપવાની ભલામણ કરી હતી?","o":["સરકારિયા કમિશન","બળવંતરાય મહેતા સમિતિ","અશોક મહેતા સમિતિ","પી. કે. થુંગન સમિતિ"],"a":3,"exp":"(D) પી. કે. થુંગન સમિતિ\n1988માં રચાયેલી પી. કે. થુંગન સમિતિ એ પંચાયતી રાજ સંસ્થાઓને બંધારણીય માન્યતા આપવાની ભલામણ કરી. બળવંતરાય મહેતા સમિતિ (1957)એ ત્રિસ્તરીય પંચાયતી રાજ અને અશોક મહેતા સમિતિ (1977)એ દ્વિસ્તરીય વ્યવસ્થા સૂચવી હતી. સરકારિયા પંચ કેન્દ્ર-રાજ્ય સંબંધો અંગે હતું.","exam":"23-09-2026 · 1:00 PM"},{"n":2,"q":"નીચેનામાંથી કયા બંધારણીય સુધારા દ્વારા ભારતમાં પંચાયતી રાજ સંસ્થાઓને બંધારણીય દરજ્જો આપવામાં આવ્યો?","o":["96મો સુધારો અધિનિયમ","74મો સુધારો અધિનિયમ","73મો સુધારો અધિનિયમ","62મો સુધારો અધિનિયમ"],"a":2,"exp":"(C) 73મો સુધારો અધિનિયમ\n73મા બંધારણીય સુધારા (1992) થી પંચાયતી રાજ સંસ્થાઓને બંધારણીય દરજ્જો મળ્યો. તે 24 એપ્રિલ 1993થી અમલમાં આવ્યો; તેથી 24 એપ્રિલ ‘રાષ્ટ્રીય પંચાયતી રાજ દિવસ’ છે. 74મો સુધારો શહેરી સંસ્થાઓ માટે છે.","exam":"28-09-2026 · 5:00 PM"},{"n":3,"q":"કયા બંધારણીય સુધારા દ્વારા પંચાયતી રાજ સંસ્થાઓને બંધારણીય દરજ્જો આપવામાં આવ્યો, જેથી ભારતીય બંધારણના અનુચ્છેદ 40ના ઉદ્દેશ્યને અમલમાં મૂકી શકાયો?","o":["74મો સુધારો","86મો સુધારો","42મો સુધારો","73મો સુધારો"],"a":3,"exp":"(D) 73મો સુધારો\nઅનુચ્છેદ 40 (DPSP) ગ્રામ પંચાયતોની રચનાનો નિર્દેશ આપે છે. આ ઉદ્દેશ 73મા સુધારા (1992) થી પૂરો થયો, જેણે ભાગ IX (અનુચ્છેદ 243–243O) ઉમેરી પંચાયતોને બંધારણીય દરજ્જો આપ્યો.","exam":"20-09-2026 · 9:00 AM"},{"n":4,"q":"ભારતના બંધારણમાં કયા બંધારણીય સુધારા દ્વારા અગિયારમી અનુસૂચિ ઉમેરવામાં આવી, જેમાં પંચાયતોના કાર્યો અંતર્ગત 29 વિષયોનો સમાવેશ કરવામાં આવ્યો છે?","o":["62મો સુધારો","42મો સુધારો","73મો સુધારો","44મો સુધારો"],"a":2,"exp":"(C) 73મો સુધારો\n73મા સુધારા એ 11મી અનુસૂચિ ઉમેરી, જેમાં પંચાયતોના 29 વિષયો છે. 74મા સુધારાએ 12મી અનુસૂચિ (નગરપાલિકાઓના 18 વિષયો) ઉમેરી.","exam":"27-09-2026 · 1:00 PM"},{"n":5,"q":"ત્રિસ્તરીય પંચાયતી રાજ વ્યવસ્થામાં જિલ્લા સ્તરે સર્વોચ્ચ સંસ્થા (apex body) તરીકે કઈ સંસ્થા કાર્ય કરે છે?","o":["જિલ્લા પરિષદ","પંચાયત સમિતિ","ગ્રામ પંચાયત","નગર પંચાયત"],"a":0,"exp":"(A) જિલ્લા પરિષદ\nત્રિસ્તરીય પંચાયતી રાજમાં ગામ સ્તરે ગ્રામ પંચાયત, તાલુકા સ્તરે પંચાયત સમિતિ (ગુજરાતમાં તાલુકા પંચાયત) અને જિલ્લા સ્તરે જિલ્લા પરિષદ (જિલ્લા પંચાયત) હોય છે, જે સર્વોચ્ચ સંસ્થા છે. નગર પંચાયત શહેરી સંસ્થા છે.","exam":"16-09-2026 · 9:00 AM"},{"n":6,"q":"ભારતીય બંધારણના ભાગ IX હેઠળ નીચેનામાંથી કઈ સંસ્થાને બંધારણીય રીતે એવી તમામ વ્યક્તિઓની બનેલી સંસ્થા તરીકે વ્યાખ્યાયિત કરવામાં આવી છે કે જેઓ ગ્રામ- સ્તરે પંચાયતના વિસ્તારની અંદર આવતા ગામની મતદાર યાદીઓમાં નોંધાયેલા છે?","o":["ગ્રામ પંચાયત","પંચાયત સમિતિ","ન્યાય પંચાયત","ગ્રામ સભા"],"a":3,"exp":"(D) ગ્રામ સભા\nઅનુચ્છેદ 243(b) મુજબ ગ્રામ સભા એટલે ગામ સ્તરે પંચાયત વિસ્તારના ગામની મતદાર યાદીમાં નોંધાયેલી તમામ વ્યક્તિઓ ની સંસ્થા. ગ્રામ પંચાયત ચૂંટાયેલા પ્રતિનિધિઓની સંસ્થા છે.","exam":"19-09-2026 · 9:00 AM"},{"n":7,"q":"નીચેનામાંથી ભારતમાં કોઈ એક ગામમાં તમામ નોંધાયેલા મતદારોનો સમાવેશ કરતી સંસ્થા કઈ છે?","o":["ગ્રામ સભા","ગ્રામ પંચાયત","પંચાયત સમિતિ","જિલ્લા પરિષદ"],"a":0,"exp":"(A) ગ્રામ સભા\nગામની મતદાર યાદીમાં નોંધાયેલા તમામ મતદારો ની સંસ્થા ગ્રામ સભા છે. તે ગ્રામ પંચાયતના કામની સમીક્ષા કરે છે અને લોકભાગીદારીનું મુખ્ય માધ્યમ છે.","exam":"29-09-2026 · 5:00 PM"},{"n":8,"q":"ભારતીય બંધારણના અનુચ્છેદ 243D ની જોગવાઈઓ હેઠળ, પંચાયતી રાજ સંસ્થાઓમાં મહિલાઓ માટે ન્યૂનતમ ફરજિયાત અનામતનું પ્રમાણ કેટલું છે?","o":["કુલ બેઠકોના એક-ચતુર્થાંશ કરતાં ઓછી નહીં","કુલ બેઠકોના એક-તૃતીયાંશ કરતાં ઓછી નહીં","કુલ બેઠકોના અડધા કરતાં ઓછી નહીં","કુલ બેઠકોના બે-પંચમાંશ કરતાં ઓછી નહીં"],"a":1,"exp":"(B) કુલ બેઢકોના એક-તૃતીયાંશ કરતાં ઓછી નહીં\nઅનુચ્છેદ 243D મુજબ પંચાયતોમાં કુલ બેઠકોની ઓછામાં ઓછી એક- તૃતીયાંશ બેઠકો મહિલાઓ માટે અનામત છે (SC/ST મહિલાઓની અનામત બેઠકો સહિત). ગુજરાત સહિત ઘણાં રાજ્યોએ કાયદાથી આ પ્રમાણ 50% કર્યું છે.","exam":"26-09-2026 · 1:00 PM"},{"n":9,"q":"ભારતીય બંધારણ હેઠળ પંચાયતનો સામાન્ય કાર્યકાળ કેટલો હોય છે?","o":["પાંચ વર્ષ","ચાર વર્ષ","સાત વર્ષ","છ વર્ષ"],"a":0,"exp":"(A) પાંચ વર્ષ\nઅનુચ્છેદ 243E મુજબ પંચાયતનો કાર્યકાળ તેની પ્રથમ બેઠકની તારીખથી પાંચ વર્ષ છે.","exam":"28-09-2026 · 5:00 PM"},{"n":10,"q":"ભારતના બંધારણના અનુચ્છેદ 243E મુજબ, જો કોઈ પંચાયતી રાજ સંસ્થાને તેની મુદતના 6 મહિના કરતાં વધુ સમય બાકી હોય તેવા સમયે અકાળે વિસર્જિત (dissolved prematurely) કરવામાં આવે, તો તેનું પુનર્ગઠન કરવા માટે વધુમાં વધુ કેટલા સમયગાળાની અંદર ચૂંટણી યોજવી ફરજિયાત છે?","o":["નવ મહિનાની અંદર","બાર મહિનાની અંદર","છ મહિનાની અંદર","ત્રણ મહિનાની અંદર"],"a":2,"exp":"(C) છ મહિનાની અંદર\nઅનુચ્છેદ 243E મુજબ પંચાયતનું અકાળે વિસર્જન થાય તો વિસર્જનની તારીખથી છ મહિનામાં ચૂંટણી કરવી ફરજિયાત છે. (જો બાકી મુદત છ મહિનાથી ઓછી હોય તો ચૂંટણી જરૂરી નથી.)","exam":"28-09-2026 · 9:00 AM"},{"n":11,"q":"રાજ્યમાં પંચાયતી રાજ સંસ્થાઓની ચૂંટણીઓ યોજવા માટે કઈ સત્તા (authority) જવાબદાર હોય છે?","o":["ભારતનું ચૂંટણી પંચ","ભારતની સંસદ","રાજ્ય નાણાં પંચ","રાજ્ય ચૂંટણી પંચ"],"a":3,"exp":"(D) રાજ્ય ચૂંટણી પંચ\nપંચાયતોની ચૂંટણી રાજ્ય ચૂંટણી પંચ (અનુચ્છેદ 243K) યોજે છે. ભારતનું ચૂંટણી પંચ લોકસભા, રાજ્યસભા, વિધાનસભા, રાષ્ટ્રપતિ અને ઉપરાષ્ટ્રપતિની ચૂંટણીઓ યોજે છે.","exam":"28-09-2026 · 9:00 AM"},{"n":12,"q":"ભારતમાં નીચેનામાંથી કયું સત્તામંડળ (authorities) પંચાયતોની ચૂંટણી યોજે છે?","o":["ભારતની સંસદ","રાજ્ય ચૂંટણી પંચ","રાજ્યના રાજ્યપાલ","ભારતીય ચૂંટણી પંચ"],"a":1,"exp":"(B) રાજ્ય ચૂંટણી પંચ\nઅનુચ્છેદ 243K મુજબ પંચાયતોની ચૂંટણી રાજ્ય ચૂંટણી પંચ યોજે છે. રાજ્ય ચૂંટણી કમિશનરની નિમણૂક રાજ્યપાલ કરે છે.","exam":"29-09-2026 · 9:00 AM"},{"n":13,"q":"નીચેનામાંથી કયું ભારતીય બંધારણના 74મા બંધારણીય સુધારાના મુખ્ય ઉદ્દેશને પ્રતિબિંબિત કરે છે?","o":["શહેરી સ્થાનિક સ્વરાજને મજબૂત કરવું","ગ્રામસભાની સ્થાપના કરવી","ગ્રામ પંચાયતોનું પુનર્ગઠન કરવું","સમગ્ર ભારતમાં ગ્રામીણ શાસનને પ્રોત્સાહન આપવું"],"a":0,"exp":"(A) શહેરી સ્થાનિક સ્વરાજને મજબૂત કરવું\n74મા સુધારા (1992) નો મુખ્ય ઉદ્દેશ શહેરી સ્થાનિક સ્વરાજ (નગરપાલિકાઓ)ને બંધારણીય દરજ્જો આપી મજબૂત કરવાનો હતો; તેણે ભાગ IXA (અનુચ્છેદ 243P–243ZG) ઉમેર્યો. ગ્રામસભા અને ગ્રામ પંચાયત 73મા સુધારાના વિષયો છે.","exam":"27-09-2026 · 9:00 AM"},{"n":14,"q":"ભારતીય બંધારણના ભાગ IXA માં અનુચ્છેદ 243Q મુજબ સ્થાપિત સંસ્થાઓમાં નીચેનામાંથી કોનો સમાવેશ થતો નથી?","o":["નગરપાલિકા","નગર પંચાયત","ગ્રામ પંચાયત","મહાનગરપાલિકા"],"a":2,"exp":"(C) ગ્રામ પંચાયત\nઅનુચ્છેદ 243Q મુજબ ત્રણ પ્રકારની નગરપાલિકાઓ રચાય: નગર પંચાયત (ગ્રામથી શહેરમાં પરિવર્તિત થતો વિસ્તાર), નગરપાલિકા (Municipal Council) (નાનો શહેરી વિસ્તાર) અને મહાનગરપાલિકા (મોટો શહેરી વિસ્તાર). ગ્રામ પંચાયત ભાગ IXની સંસ્થા છે.","exam":"20-09-2026 · 1:00 PM"},{"n":15,"q":"મોટા શહેરી વિસ્તારો માટે નીચેનામાંથી કઈ સર્વોચ્ચ સંસ્થા છે?","o":["નગરપાલિકા પરિષદ (Municipal Council)","નગર પંચાયત","મહાનગરપાલિકા (Municipal Corporation)","ગ્રામ પંચાયત"],"a":2,"exp":"(C) મહાનગરપાલિકા (Municipal Corporation)\nમોટા શહેરી વિસ્તાર માટે મહાનગરપાલિકા (Municipal Corporation) રચાય છે; ગુજરાતમાં અમદાવાદ, સુરત, વડોદરા જેવાં શહેરોમાં મહાનગરપાલિકા છે. નાના શહેરી વિસ્તાર માટે નગરપાલિકા અને સંક્રમણકાળના વિસ્તાર માટે નગર પંચાયત હોય છે.","exam":"16-09-2026 · 9:00 AM"},{"n":16,"q":"નીચેનામાંથી કઈ નગરપાલિકા ભારતમાં વિશાળ શહેરી વિસ્તાર માટે રચાયેલી છે?","o":["નગર પંચાયત","ગ્રામ પંચાયત","મ્યુનિસિપલ કોર્પોરેશન","મ્યુનિસિપલ કાઉન્સિલ"],"a":2,"exp":"(C) મ્યુનિસિપલ કોર્પોરેશન\nઅનુચ્છેદ 243Q મુજબ વિશાળ શહેરી વિસ્તાર માટે મ્યુનિસિપલ કોર્પોરેશન (મહાનગરપાલિકા) રચાય છે. મ્યુનિસિપલ કાઉન્સિલ નાના શહેરી વિસ્તાર માટે હોય છે.","exam":"25-09-2026 · 5:00 PM"},{"n":17,"q":"ભારતમાં મ્યુનિસિપલ કોર્પોરેશન (Municipal Corporation)ની ચૂંટણી લડવા માટે ઓછામાં ઓછી કેટલી ઉં મર જરૂરી છે?","o":["18 વર્ષ","25 વર્ષ","30 વર્ષ","21 વર્ષ"],"a":3,"exp":"(D) 21 વર્ષ\nઅનુચ્છેદ 243V મુજબ નગરપાલિકા (મહાનગરપાલિકા સહિત)ની ચૂંટણી લડવા ઓછામાં ઓછી 21 વર્ષ ની ઉં મર જરૂરી છે. મતદાન માટે 18 વર્ષ પૂરતાં છે.","exam":"26-09-2026 · 1:00 PM"},{"n":18,"q":"નગરપાલિકાઓમાં અનુસૂચિત જાતિઓ અને અનુસૂચિત જનજાતિઓ માટે બેઠકોનું અનામત ______ રહેશે.","o":["તમામ નગરપાલિકા બેઠકોના ઓછામાં ઓછા એક-તૃતીયાંશ ભાગ જેટલું","ભારતીય સંસદ દ્વારા નક્કી કર્યા મુજબ","તમામ નગરપાલિકા વિસ્તારોમાં સમાન","નગરપાલિકા વિસ્તારમાં તેમની વસ્તીના આધારે"],"a":3,"exp":"(D) નગરપાલિકા વિસ્તારમાં તેમની વસ્તીના આધારે\nઅનુચ્છેદ 243T મુજબ નગરપાલિકાઓમાં SC અને ST માટેની અનામત બેઠકો નગરપાલિકા વિસ્તારમાં તેમની વસ્તીના પ્રમાણમાં હોય છે. મહિલાઓ માટે ઓછામાં ઓછી એક-તૃતીયાંશ બેઠકો અનામત છે.","exam":"29-09-2026 · 5:00 PM"},{"n":19,"q":"ભારતીય બંધારણનો નીચેનામાંથી કયો અનુચ્છેદ નગરપાલિકાઓની મુદત સાથે સંબંધિત છે?","o":["અનુચ્છેદ 243V","અનુચ્છેદ 243U","અનુચ્છેદ 243W","અનુચ્છેદ 243X"],"a":1,"exp":"(B) અનુચ્છેદ 243U\nઅનુચ્છેદ 243U નગરપાલિકાઓની મુદત (પાંચ વર્ષ) અંગે છે. અનુચ્છેદ 243V સભ્યપદ માટેની ગેરલાયકાત, 243W સત્તા-જવાબદારીઓ અને 243X કર લાદવાની સત્તા અંગે છે.","exam":"25-09-2026 · 1:00 PM"},{"n":20,"q":"જો કોઈ નગરપાલિકાનો કાર્યકાળ પૂર્ણ થાય તે પહેલાં તેનું વિસર્જન કરવામાં આવે, તો નવી નગરપાલિકાની રચના માટેની ચૂંટણીઓ ______ ની અંદર પૂર્ણ કરવી આવશ્યક છે.","o":["છ મહિના","એક વર્ષ","ત્રણ મહિના","એક મહિના"],"a":0,"exp":"(A) છ મહિના\nઅનુચ્છેદ 243U(3) મુજબ નગરપાલિકાનું મુદત પહેલાં વિસર્જન થાય તો છ મહિનામાં નવી ચૂંટણી પૂરી કરવી પડે. પંચાયતો માટે પણ આ જ નિયમ (243E) છે.","exam":"26-09-2026 · 5:00 PM"},{"n":21,"q":"વર્ષ 1992ના 74મા બંધારણીય સુધારા અધિનિયમ દ્વારા ભારતીય બંધારણની 12મી અનુસૂચિમાં શહેરી સ્થાનિક સંસ્થાઓ (Urban Local Bodies)ના કાર્યાત્મક ક્ષેત્ર હેઠળ કેટલી બાબતોનો સમાવેશ કરવામાં આવ્યો છે?","o":["18 કાર્યાત્મક બાબતો","29 કાર્યાત્મક બાબતો","21 કાર્યાત્મક બાબતો","24 કાર્યાત્મક બાબતો"],"a":0,"exp":"(A) 18 કાર્યાત્મક બાબતો\n74મા સુધારાએ ઉમેરેલી 12મી અનુસૂચિ માં નગરપાલિકાઓના 18 વિષયો છે, જેમ કે શહેરી આયોજન, પાણી પુરવઠો, જાહેર આરોગ્ય અને ઝૂંપડપટ્ટી સુધારણા. 11મી અનુસૂચિમાં પંચાયતોના 29 વિષયો છે.","exam":"21-09-2026 · 9:00 AM"},{"n":22,"q":"રાજ્યમાં નગરપાલિકાઓની નાણાકીય સ્થિતિની સમીક્ષા કઈ સંસ્થા કરે છે?","o":["રાજ્ય ચૂંટણી પંચ","રાજ્ય નાણાં પંચ","ભારતનું નાણા પંચ","ભારતનું આયોજન પંચ"],"a":1,"exp":"(B) રાજ્ય નાણાં પંચ\nઅનુચ્છેદ 243Y મુજબ રાજ્ય નાણાં પંચ નગરપાલિકાઓની નાણાકીય સ્થિતિની સમીક્ષા કરે છે; પંચાયતો માટે આ જ કામ અનુચ્છેદ 243I હેઠળ થાય છે. રાજ્ય નાણાં પંચની રચના રાજ્યપાલ દર પાંચ વર્ષે કરે છે.","exam":"27-09-2026 · 1:00 PM"},{"n":23,"q":"ભારતના બંધારણ દ્વારા નીચેનામાંથી કઈ સંસ્થાને નગરપાલિકાઓની નાણાકીય સ્થિતિની સમીક્ષા કરવાની અને તેમની નાણાકીય સ્થિતિ સુધારવા માટે જરૂરી પગલાં અંગેની ભલામણો રાજ્યપાલને કરવાની સત્તા આપવામાં આવી છે?","o":["રાજ્ય નાણાં પંચ","ભારતીય નાણાં પંચ","જિલ્લા આયોજન સમિતિ","ભારતના નિયંત્રક અને મહાલેખા પરીક્ષક"],"a":0,"exp":"(A) રાજ્ય નાણાં પંચ\nરાજ્ય નાણાં પંચ (અનુચ્છેદ 243Y) નગરપાલિકાઓની નાણાકીય સ્થિતિની સમીક્ષા કરી, કરની વહેંચણી અને અનુદાન અંગે રાજ્યપાલને ભલામણ કરે છે. ભારતનું નાણાં પંચ કેન્દ્ર-રાજ્ય વચ્ચે કરની વહેંચણી માટે છે.","exam":"28-09-2026 · 1:00 PM"}]},"61":{"title":"બંધારણીય અને વૈધાનિક સંસ્થાઓ","questions":[{"n":1,"q":"નીચેમાંથી કઈ સત્તાધિકારી સરકારી હિસાબોનું ઓડિટ કરે છે અને જાહેર વહીવટમાં જવાબદારીને પ્રોત્સાહન આપે છે?","o":["ભારતનું ચૂંટણી પંચ","NITI આયોગ","ભારતનું નાણાં પંચ","ભારતના નિયંત્રક અને મહાલેખા પરીક્ષક"],"a":3,"exp":"(D) ભારતના નિયંત્રક અને મહાલેખા પરીક્ષક\nભારતના નિયંત્રક અને મહાલેખા પરીક્ષક (CAG) (અનુચ્છેદ 148) કેન્દ્ર અને રાજ્ય સરકારોના હિસાબોનું ઓડિટ કરે છે, અને તેના અહેવાલો સંસદ કે વિધાનસભા સમક્ષ મુકાય છે. આથી જાહેર નાણાંના ઉપયોગમાં જવાબદારી વધે છે.","exam":"27-09-2026 · 9:00 AM"},{"n":2,"q":"કંટ્રોલર એન્ડ ઓડિટર જનરલ (CAG) ના અહેવાલોની તપાસ કરવા માટે મે 2026 માં નાણાકીય વર્ષ 2026-27 માટે ગુજરાત વિધાનસભા દ્વારા નીચેનામાંથી કઈ સમિતિની પુનઃરચના કરવામાં આવી હતી?","o":["રાજ્ય હિસાબી સમિતિ (State Accounts Committee)","અરજીઓ સંબંધિત સમિતિ (Committee on Petitions)","વિશેષાધિકાર સમિતિ (Committee on Privileges)","જાહેર હિસાબી સમિતિ (Public Accounts Committee)"],"a":3,"exp":"(D) જાહેર હિસાબી સમિતિ (Public Accounts Committee)\nCAGના અહેવાલોની તપાસ જાહેર હિસાબ સમિતિ (Public Accounts Committee – PAC) કરે છે. ગુજરાત વિધાનસભાએ નાણાકીય વર્ષ 2026-27 માટે આ સમિતિની પુનઃરચના કરી. સંસદમાં પણ PAC CAGના અહેવાલો તપાસે છે અને પરંપરા મુજબ તેના અધ્યક્ષ વિપક્ષના સભ્ય હોય છે.","exam":"20-09-2026 · 1:00 PM"}]},"62":{"title":"ભારતમાં પક્ષપ્રથાનું સ્વરૂપ","questions":[{"n":1,"q":"નીચેનામાંથી કયો વિકલ્પ ભારતમાં શાસન વ્યવસ્થાના સંદર્ભમાં પક્ષપ્રથા (party system)ને શ્રેષ્ઠ રીતે વ્યાખ્યાયિત કરે છે?","o":["ચૂંટણીના સંચાલનનું નિયમન કરતા નિયમોનો સમૂહ (સેટ)","એ પ્રક્રિયા જેના દ્વારા ચૂંટણીઓ પછી સરકારોનું ગઠન થાય છે.","ભારતમાં રાજકીય પક્ષોની નોંધણી (registering) માટેની પ્રક્રિયા","રાજકીય પક્ષો સત્તા માટે જે રીતે પરસ્પર આંતરક્રિયા (interact) અને સ્પર્ધા કરે છે તે રીત"],"a":3,"exp":"(D) રાજકીય પક્ષો સત્તા માટે જે રીતે પરસ્પર આંતરક્રિયા (interact) અને સ્પર્ધા કરે છે તે રીત\nપક્ષપ્રથા એટલે દેશમાં રાજકીય પક્ષો સત્તા માટે કેવી રીતે સ્પર્ધા અને પરસ્પર આંતરક્રિયા કરે છે તેની સમગ્ર ભાત; ઉદાહરણ: એકપક્ષીય, દ્વિપક્ષીય કે બહુપક્ષીય પ્રથા.","exam":"17-09-2026 · 5:00 PM"},{"n":2,"q":"લોકશાહી પ્રણાલીમાં નીચેનામાંથી કઈ રાજકીય પક્ષો (political parties)ની એક ભૂમિકા છે?","o":["ઉમેદવારોને નામાંકિત કરવું અને સત્તા માટે ચૂંટણી લડવી","કાયદાઓનું અર્થઘટન કરવું અને અદાલતોમાં વિવાદોનું સમાધાન કરવું","ચૂંટણીઓ યોજવી અને મતદાર યાદીઓનું સંચાલન કરવું","બંધારણની રૂપરેખા બનાવવી અને કાનૂની જોગવાઈઓમાં સુધારો કરવો"],"a":0,"exp":"(A) ઉમેદવારોને નામાંકિત કરવું અને સત્તા માટે ચૂંટણી લડવી\nરાજકીય પક્ષો ઉમેદવારો નક્કી કરે છે અને સત્તા માટે ચૂંટણી લડે છે ; સાથે નીતિઓ રજૂ કરે છે અને લોકમત ઘડે છે. ચૂંટણી યોજવી ચૂંટણી પંચનું અને કાયદાનું અર્થઘટન અદાલતોનું કામ છે.","exam":"22-09-2026 · 5:00 PM"},{"n":3,"q":"લોકશાહીમાં વિરોધ પક્ષોનું પ્રાથમિક કાર્ય શું હોય છે?","o":["તેઓ કાયદાનું અર્થઘટન કરે છે અને વિવાદોનું સમાધાન કરે છે.","તેઓ ચૂંટણીઓ યોજે છે અને મતદાર યાદીઓનું સંચાલન કરે છે.","તેઓ સરકારની તપાસ કરે છે અને તેને જવાબદાર ઠેરવે છે.","તેઓ નીતિઓ લાગુ કરે છે અને નિર્ણયોનો અમલ કરે છે."],"a":2,"exp":"(C) તેઓ સરકારની તપાસ કરે છે અને તેને જવાબદાર ઢેરવે છે.\nવિરોધ પક્ષોનું મુખ્ય કાર્ય સરકાર પર નજર રાખવી, તેની ટીકા કરવી અને તેને જવાબદાર ઢેરવવી છે. તેઓ સરકારની નીતિઓની ખામીઓ બહાર લાવે છે અને વૈકલ્પિક નીતિઓ રજૂ કરે છે.","exam":"17-09-2026 · 5:00 PM"},{"n":4,"q":"ભારતમાં કયા પ્રકારની રાજકીય પક્ષ પ્રણાલી (political party system) અનુસરવામાં આવે છે?","o":["બહુપક્ષીય પ્રણાલી (Multi-party system)","પક્ષવિહીન પ્રણાલી (No-party system)","એકપક્ષીય પ્રણાલી (Single-party system)","દ્વિપક્ષીય પ્રણાલી (Two-party system)"],"a":0,"exp":"(A) બહુપક્ષીય પ્રણાલી (Multi-party system)\nભારતમાં બહુપક્ષીય પ્રણાલી છે: અનેક રાષ્ટ્રીય અને પ્રાદેશિક પક્ષો ચૂંટણીમાં ભાગ લે છે અને સત્તામાં આવી શકે છે. અમેરિકા અને બ્રિટન દ્વિપક્ષીય પ્રણાલીનાં ઉદાહરણ છે, જ્યારે ચીનમાં એકપક્ષીય પ્રણાલી છે.","exam":"22-09-2026 · 9:00 AM"},{"n":5,"q":"ભારતની બહુપક્ષીય રાજકીય વ્યવસ્થા (multi-party system)એ કોની રચનાને પ્રોત્સાહન આપ્યું છે?","o":["લશ્કરી સરકારો (Military governments)","અપક્ષ સરકારો (Non-party governments)","એકપક્ષીય સરકારો (One-party governments)","ગઠબંધન સરકારો (Coalition governments)"],"a":3,"exp":"(D) ગઢબંધન સરકારો (Coalition governments)\nઘણા પક્ષો હોવાથી ઘણી વાર એક પક્ષને એકલા હાથે બહુમતી મળતી નથી. તેથી બહુપક્ષીય પ્રણાલીએ ગઢબંધન સરકારો ને પ્રોત્સાહન આપ્યું છે; 1989 પછી કેન્દ્રમાં ગઠબંધન સરકારો સામાન્ય બની.","exam":"23-09-2026 · 5:00 PM"}]},"63":{"title":"ભારતમાં ચૂંટણીઓ","questions":[{"n":1,"q":"ભારતમાં તમામ પાત્ર પુખ્ત નાગરિકો (eligible adult citizens)ને સમાન મતાધિકારની ખાતરી કયો સિદ્ધાંત આપે છે?","o":["મર્યાદિત મતાધિકાર (Limited franchise)","સાર્વત્રિક પુખ્ત મતાધિકાર (Universal adult franchise)","પરોક્ષ ચૂંટણી (Indirect election)","અલગ મતદારમંડળ (Separate electorate)"],"a":1,"exp":"(B) સાર્વત્રિક પુખ્ત મતાધિકાર (Universal adult franchise)\nસાર્વત્રિક પુખ્ત મતાધિકાર (અનુચ્છેદ 326) મુજબ 18 વર્ષ કે તેથી વધુ ઉં મરના દરેક પાત્ર નાગરિકને ધર્મ, જાતિ, લિંગ, શિક્ષણ કે સંપત્તિના ભેદ વિના સમાન મતાધિકાર મળે છે.","exam":"26-09-2026 · 9:00 AM"},{"n":2,"q":"1988 ના બંધારણીય સુધારા પછી, ભારતમાં ચૂંટણીમાં મતદાન કરવા માટે નાગરિક માટે જરૂરી ઓછામાં ઓછી ઉં મર કેટલી છે?","o":["પચ્ચીસ વર્ષ","અઢાર વર્ષ","સોળ વર્ષ","એકવીસ વર્ષ"],"a":1,"exp":"(B) અઢાર વર્ષ\n61મા બંધારણીય સુધારા (1988) થી મતદાનની લઘુતમ ઉં મર 21થી ઘટાડીને 18 વર્ષ કરવામાં આવી; તે 1989થી અમલમાં આવ્યો.","exam":"19-09-2026 · 9:00 AM"},{"n":3,"q":"ભારતમાં લોકસભા ચૂંટણીઓમાં પ્રતિનિધિઓને ચૂંટવા માટે કઈ પદ્ધતિનો ઉપયોગ થાય છે?","o":["પ્રમાણસર પ્રતિનિધિત્વ પદ્ધતિ","ફર્સ્ટ પાસ્ટ ધ પોસ્ટ સિસ્ટમ","મિક્સ્ડ મેમ્બર સિસ્ટમ","સિંગલ ટ્રાન્સફરેબલ વોટ સિસ્ટમ"],"a":1,"exp":"(B) ફર્સ્ટ પાસ્ટ ધ પોસ્ટ સિસ્ટમ\nલોકસભાની ચૂંટણીમાં ફર્સ્ટ-પાસ્ટ-ધ-પોસ્ટ (FPTP) પદ્ધતિ વપરાય છે: મતવિસ્તારમાં સૌથી વધુ મત મેળવનાર ઉમેદવાર જીતે છે. રાષ્ટ્રપતિ અને રાજ્યસભાની ચૂંટણીમાં એકલ સંક્રમણીય મત દ્વારા પ્રમાણસર પ્રતિનિધિત્વની પદ્ધતિ વપરાય છે.","exam":"21-09-2026 · 9:00 AM"},{"n":4,"q":"નીચેનામાંથી કયું લક્ષણ (feature) એ ભારતીય સામાન્ય ચૂંટણીઓમાં ઉપયોગમાં લેવાતી ફર્સ્ટ-પાસ્ટ-ધ-પોસ્ટ (FPTP) પ્રણાલીનું વર્ણન કરે છે?","o":["મતવિસ્તારમાં સૌથી વધુ માન્ય મત (valid votes) મેળવનાર ઉમેદવારને ચૂંટાયેલ જાહેર કરવામાં આવે છે.","મતવિસ્તારમાં પડેલા માન્ય મતોના અડધાથી વધુ મત મેળવનાર ઉમેદવારને વિજેતા જાહેર કરવામાં આવે છે.","મતદારો ઉમેદવારો (candidates)ને તેમની પસંદગીના ક્રમમાં ગોઠવે છે અને તે મુજબ મતને ટ્રાન્સફર કરવામાં આવે છે.","રાજકીય પક્ષોને તેમના કુલ માન્ય મતના હિસ્સા (share) અનુસાર બેઠકો ફાળવવામાં આવે છે."],"a":0,"exp":"(A) મતવિસ્તારમાં સૌથી વધુ માન્ય મત (valid votes) મેળવનાર ઉમેદવારને ચૂંટાયેલ જાહેર કરવામાં આવે છે.\nFPTPમાં મતવિસ્તારમાં બીજા કોઈ પણ ઉમેદવાર કરતાં વધુ માન્ય મત મેળવનાર જીતે છે; તેને 50%થી વધુ મત મળવા જરૂરી નથી. પસંદગીના ક્રમ મુજબ મત-હસ્તાંતરણ (C) અને મતના હિસ્સા મુજબ બેઠકો (D) પ્રમાણસર પ્રતિનિધિત્વની પદ્ધતિઓ છે.","exam":"18-09-2026 · 1:00 PM"},{"n":5,"q":"નીચેમાંથી કયું સામાજિક પરિબળ છે જે ભારતમાં મતદાનના વર્તનને પ્રભાવિત કરે છે?","o":["મતદારોની જાતિ","સ્વતંત્ર ન્યાયતંત્ર","નાણાકીય નીતિ","સાર્વત્રિક પુખ્ત મતાધિકાર"],"a":0,"exp":"(A) મતદારોની જાતિ\nભારતમાં મતદાન વર્તનને અસર કરતાં સામાજિક પરિબળોમાં જાતિ (caste) મુખ્ય છે; ધર્મ, ભાષા અને પ્રદેશ પણ અસર કરે છે. સ્વતંત્ર ન્યાયતંત્ર અને સાર્વત્રિક પુખ્ત મતાધિકાર બંધારણીય વ્યવસ્થાઓ છે, જ્યારે નાણાકીય નીતિ આર્થિક બાબત છે.","exam":"27-09-2026 · 5:00 PM"}]},"64":{"title":"ભારતીય લોકશાહી સામેના પડકારો અને પ્રતિભાવો","questions":[{"n":1,"q":"ભારતમાં લોકશાહી સામે એક મોટો પડકાર કયા સમયગાળા દરમિયાન જોવા મળ્યો હતો?","o":["1960ના દાયકાની હરિયાળી ક્રાંતિ","1990ના દાયકામાં પંચાયતી રાજ સંસ્થાઓની રચના","1975–77ની કટોકટી","1951–52ની પ્રથમ સામાન્ય ચૂંટણી"],"a":2,"exp":"(C) 1975–77ની કટોકટી\n1975–77ની કટોકટી (અનુચ્છેદ 352, આંતરિક અશાંતિના કારણે) દરમિયાન મૂળભૂત હકો મર્યાદિત કરાયા, અખબારો પર સેન્સરશિપ આવી અને વિરોધ પક્ષના નેતાઓની ધરપકડ થઈ. તેથી તેને ભારતીય લોકશાહી સામેનો મોટો પડકાર ગણવામાં આવે છે.","exam":"18-09-2026 · 9:00 AM"},{"n":2,"q":"લોકશાહીમાં મુક્ત અને નિષ્પક્ષ ચૂંટણીઓ માટે કયું પરિબળ મુખ્ય પડકાર માનવમાં આવે છે?","o":["સમવાયતંત્ર (Federalism)","ન્યાયિક પુનરાવલોકન/ સમિક્ષા (Judicial review)","બિનસાંપ્રદાયિકતા (Secularism)","ધન શક્તિ/ નાણાં બળ (Money power)"],"a":3,"exp":"(D) ધન શક્તિ/ નાણાં બળ (Money power)\nચૂંટણીમાં નાણાંબળ નો વધતો ઉપયોગ (મત ખરીદવા, બેફામ પ્રચાર-ખર્ચ) સમાન સ્પર્ધાને બગાડે છે અને મુક્ત-નિષ્પક્ષ ચૂંટણી માટે મોટો પડકાર છે. સમવાયતંત્ર, ન્યાયિક પુનરાવલોકન અને બિનસાંપ્રદાયિકતા લોકશાહીને મજબૂત કરતી વ્યવસ્થાઓ છે.","exam":"17-09-2026 · 9:00 AM"},{"n":3,"q":"નીચેનામાંથી કઈ બાબત ભારતીય લોકશાહી સામેના મુખ્ય પડકારોમાંનું એક છે?","o":["આર્થિક સમૃદ્ધિ","સરકારનું એકાત્મક સ્વરૂપ","સાંપ્રદાયિકતા","સંપૂર્ણ સાક્ષરતા"],"a":2,"exp":"(C) સાંપ્રદાયિકતા\nસાંપ્રદાયિકતા એટલે ધર્મના આધારે સમાજને વિભાજિત કરવો; તે ભારતીય લોકશાહી સામેના મુખ્ય પડકારોમાંનું એક છે. જ્ઞાતિવાદ, ગરીબી, નિરક્ષરતા અને ભ્રષ્ટાચાર પણ મોટા પડકારો છે.","exam":"25-09-2026 · 5:00 PM"},{"n":4,"q":"જ્ઞાતિવાદ (casteism) અને સંપ્રદાયવાદ (communalism) ના આધારે મતદારોનું એકત્રીકરણ કરવું એ ભારતીય લોકશાહી માટે શા માટે ગંભીર પડકાર માનવામાં આવે છે?","o":["તે આવશ્યક વહીવટી સુધારાઓના અમલીકરણને વેગ આપે છે.","તે ન્યાયતંત્ર અને મીડિયા વચ્ચે સંસ્થાકીય અસંતુલન ઊભું કરે છે.","તે સામાજિક એકતાને (social cohesion) નબળી પાડે છે અને લાંબા ગાળાની રાષ્ટ્રીય શાંતિ અને અખંડિતતાને ખોરવે છે.","તે સરકારને માહિતીના અધિકારનો સંપૂર્ણ ત્યાગ કરવા માટે મજબૂર કરે છે."],"a":2,"exp":"(C) તે સામાજિક એકતાને (social cohesion) નબળી પાડે છે અને લાંબા ગાળાની રાષ્ટ્રીય શાંતિ અને અખંડિતતાને ખોરવે છે.\nજ્ઞાતિ કે ધર્મના આધારે મત ભેગા કરવાથી સમાજ વિભાજિત થાય છે, સામાજિક એકતા નબળી પડે છે અને લાંબા ગાળે રાષ્ટ્રીય શાંતિ તથા અખંડિતતા જોખમાય છે. મત નીતિ કે કામગીરી પર નહીં, ઓળખ પર પડે છે.","exam":"25-09-2026 · 1:00 PM"},{"n":5,"q":"ભારતીય લોકશાહીના પડકારોના સંદર્ભમાં, રાજકારણીઓ વ્યવસ્થિત રીતે જ્ઞાતિવાદ અને સાંપ્રદાયિકતાનો લાભ કેવી રીતે ઉઠાવે છે?","o":["સ્થાનિક શાંતિ જાળવવાના લોકશાહી માધ્યમ તરીકે","ગરીબી ઘટાડવા માટેની આર્થિક વ્યૂહરચનાઓ તરીકે","ચૂંટણીમાં મત મેળવવાના સાધનો તરીકે","નવા કાયદા પસાર કરવા માટેના વહીવટી સાધનો તરીકે"],"a":2,"exp":"(C) ચૂંટણીમાં મત મેળવવાના સાધનો તરીકે\nરાજકારણીઓ જ્ઞાતિ અને સંપ્રદાયની લાગણીઓનો ઉપયોગ ચૂંટણીમાં મત મેળવવાના સાધન તરીકે કરે છે. ઉમેદવાર પસંદગીથી લઈ પ્રચાર સુધી જ્ઞાતિ-ધર્મનાં સમીકરણો ગોઠવાય છે.","exam":"26-09-2026 · 5:00 PM"},{"n":6,"q":"નીચેનામાંથી કયો પડકાર લોકશાહીમાં જાણકારીપૂર્ણ સહભાગિતાને અસર કરે છે?","o":["રાજકીય જાગૃતિ","ન્યાયિક સક્રિયતા","નિરક્ષરતા","ઉચ્ચ સાક્ષરતા"],"a":2,"exp":"(C) નિરક્ષરતા\nનિરક્ષરતા હોય તો નાગરિકો નીતિઓ, ઉમેદવારો અને પોતાના હકો વિશે પૂરતી માહિતી મેળવી શકતા નથી, તેથી જાણકારીપૂર્ણ ભાગીદારી ઘટે છે. રાજકીય જાગૃતિ અને ઊંચી સાક્ષરતા લોકશાહીને મજબૂત કરે છે.","exam":"19-09-2026 · 1:00 PM"},{"n":7,"q":"નીચેનામાંથી કયો લોકશાહીની અસરકારક કામગીરી સામેનો એક મોટો પડકાર છે?","o":["શાસનમાં પારદર્શિતા","નાગરિકોની ઓછી ભાગીદારી","સમવાયી માળખું","નાગરિકોની વધુ ભાગીદારી"],"a":1,"exp":"(B) નાગરિકોની ઓછી ભાગીદારી\nલોકશાહી નાગરિકોની સક્રિય ભાગીદારી પર ચાલે છે. ઓછી ભાગીદારી (ઓછુ ં મતદાન, જાહેર બાબતોમાં ઉદાસીનતા)થી સરકાર પરની જવાબદારી નબળી પડે છે. પારદર્શિતા, સમવાયી માળખું અને વધુ ભાગીદારી લોકશાહીના સકારાત્મક પાસાં છે.","exam":"26-09-2026 · 9:00 AM"},{"n":8,"q":"નીચેમાંથી કોને સામાન્ય રીતે ભારતીય લોકશાહી માટે પડકાર માનવામાં આવતો નથી?","o":["નિરક્ષરતા","લોકોમાં અસમાનતા","ન્યાયતંત્રની સ્વતંત્રતા","ગરીબી"],"a":2,"exp":"(C) ન્યાયતંત્રની સ્વતંત્રતા\nન્યાયતંત્રની સ્વતંત્રતા લોકશાહી માટે પડકાર નથી, પરંતુ તેનું રક્ષણ કરતી વ્યવસ્થા છે. નિરક્ષરતા, અસમાનતા અને ગરીબી લોકશાહી સામેના પડકારો છે.","exam":"29-09-2026 · 9:00 AM"},{"n":9,"q":"ભારતમાં લોકશાહી શાસન વ્યવસ્થામાં નીચેનામાંથી કઈ બાબત પારદર્શિતાને પ્રોત્સાહન આપે છે?","o":["માહિતીનો અધિકાર અધિનિયમ","પ્રિવેન્ટિવ ડિટેન્શન (Preventive Detention)","રાષ્ટ્રપતિ શાસન","સીમા-નિર્ધારણ (Delimitation)"],"a":0,"exp":"(A) માહિતીનો અધિકાર અધિનિયમ\nમાહિતીનો અધિકાર અધિનિયમ, 2005 નાગરિકોને સરકારી કચેરીઓ પાસેથી માહિતી માંગવાનો હક આપે છે; તેનાથી શાસનમાં પારદર્શિતા અને જવાબદારી વધે છે. પ્રિવેન્ટિવ ડિટેન્શન અને રાષ્ટ્રપતિ શાસન અપવાદરૂપ સત્તાઓ છે, જ્યારે સીમાંકન મતવિસ્તારો નક્કી કરવાની પ્રક્રિયા છે.","exam":"17-09-2026 · 9:00 AM"}]}}};
+
+const $ = id => document.getElementById(id);
+function isCorrectAns(q, ansIdx){
+  return Array.isArray(q.a) ? q.a.includes(ansIdx) : ansIdx === q.a;
+}
+function correctLetters(q, letters){
+  return (Array.isArray(q.a) ? q.a : [q.a]).map(i => letters[i]).join(' / ');
+}
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtClock(sec){
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+}
+function fmtQClock(ms){
+  const sec = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function fmtDuration(ms){
+  const sec = ms / 1000;
+  if (sec < 60) return `${sec.toFixed(1)}s`;
+  const m = Math.floor(sec / 60);
+  const r = Math.round(sec % 60);
+  return `${m}m ${String(r).padStart(2,'0')}s`;
+}
+
+let selectedUnitId = null;
+let selectedBatch = 'ALL'; // 'ALL' or index 0,1,2... for 50-question slice
+let activePool = [];       // questions in active test
+let activeUnitObj = null;
+let answers = {};          // idx -> option index (0..3)
+let marked = {};           // idx -> bool
+let qTimesMs = [];         // accumulated ms per question idx
+let pos = 0;
+let submitted = false;
+let testStartMs = 0;
+let qEnterMs = 0;
+let pausedAtMs = null;
+let totalPausedMs = 0;
+let timerHandle = null;
+let reviewResults = [];    // computed result items for filtering
+let activeFilter = 'all';  // 'all' | 'wrong' | 'correct' | 'unattempted'
+let paletteFilter = 'all'; // 'all' | 'unanswered' | 'marked'
+let paletteOpen = false;
+let autoNextTimer = null;
+
+function getUnitQuestions(unitId, chapterFilter){
+  const u = DB.units.find(x => x.id === unitId);
+  if (!u) return [];
+  const chIds = chapterFilter === 'ALL' ? u.chapters : [parseInt(chapterFilter, 10)];
+  const list = [];
+  for (const chId of chIds){
+    const ch = DB.chapters[String(chId)];
+    if (!ch) continue;
+    for (const q of ch.questions){
+      list.push({
+        ch: chId,
+        chTitle: ch.title,
+        origN: q.n,
+        q: q.q,
+        o: q.o,
+        a: q.a,
+        exp: q.exp,
+        exam: q.exam,
+        img: q.img || '',
+        simg: q.simg || ''
+      });
+    }
+  }
+  return list;
+}
+
+function showView(name){
+  ['home', 'setup', 'exam', 'result'].forEach(v => $(v).classList.toggle('hidden', v !== name));
+  if (document.body && document.body.classList){
+    document.body.classList.toggle('in-exam', name === 'exam');
+  }
+}
+
+function initHome(){
+  $('subjGrid').innerHTML = DB.units.map(u => {
+    const qs = getUnitQuestions(u.id, 'ALL');
+    const chRange = u.chapters.length === 1
+      ? `પ્રકરણ ${u.chapters[0]}`
+      : `પ્રકરણ ${u.chapters[0]}–${u.chapters[u.chapters.length - 1]}`;
+    return `
+      <button class="subjcard" onclick="openSetup(${u.id})">
+        <span class="utag">${esc(chRange)} · ${u.chapters.length} પ્રકરણ</span>
+        <span class="utitle">${esc(u.title)}</span>
+        <span class="umeta">કુલ ${qs.length} પ્રશ્નો (PYQs)</span>
+      </button>`;
+  }).join('');
+  if (DB.units.length === 1){
+    // Single-subject build opens straight to setup (still keeps back link optional)
+    $('backFromSetup').classList.add('hidden');
+    $('backHome').classList.add('hidden');
+    openSetup(DB.units[0].id);
+  }
+}
+
+function openSetup(unitId){
+  selectedUnitId = unitId;
+  activeUnitObj = DB.units.find(x => x.id === unitId);
+  selectedBatch = 'ALL';
+  $('setupUnitTag').textContent = activeUnitObj.chapters.length === 1
+    ? `પ્રકરણ ${activeUnitObj.chapters[0]}`
+    : `પ્રકરણ ${activeUnitObj.chapters[0]} થી ${activeUnitObj.chapters[activeUnitObj.chapters.length - 1]}`;
+  $('setupTitle').textContent = activeUnitObj.title;
+
+  const chSelect = $('chapterSelect');
+  const fullCount = getUnitQuestions(unitId, 'ALL').length;
+  let optsHtml = `<option value="ALL">બધા પ્રકરણો (${fullCount} પ્રશ્નો)</option>`;
+  for (const cid of activeUnitObj.chapters){
+    const ch = DB.chapters[String(cid)];
+    optsHtml += `<option value="${cid}">પ્રકરણ ${cid}: ${esc(ch.title)} (${ch.questions.length} પ્રશ્નો)</option>`;
+  }
+  chSelect.innerHTML = optsHtml;
+  chSelect.onchange = () => { selectedBatch = 'ALL'; refreshBatchGrid(); };
+
+  refreshBatchGrid();
+  showView('setup');
+  window.scrollTo(0, 0);
+}
+
+function refreshBatchGrid(){
+  const chVal = $('chapterSelect').value;
+  const pool = getUnitQuestions(selectedUnitId, chVal);
+  const total = pool.length;
+  $('setupMeta').textContent = `પસંદ કરેલ વિભાગમાં કુલ ${total} પ્રશ્નો છે.`;
+
+  let html = `<button type="button" class="chip-btn ${selectedBatch==='ALL'?'active':''}" onclick="selectBatch('ALL')">Full Test (${total} પ્રશ્નો)</button>`;
+  if (total > 50){
+    const numBatches = Math.ceil(total / 50);
+    for (let b = 0; b < numBatches; b++){
+      const start = b * 50 + 1;
+      const end = Math.min((b + 1) * 50, total);
+      html += `<button type="button" class="chip-btn ${selectedBatch===b?'active':''}" onclick="selectBatch(${b})">Set ${b + 1}: Q ${start}–${end}</button>`;
+    }
+  }
+  $('batchGrid').innerHTML = html;
+}
+
+function selectBatch(b){
+  selectedBatch = b;
+  refreshBatchGrid();
+}
+
+function shuffleArray(arr){
+  for (let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function flushActiveQuestionTime(){
+  if (submitted || qEnterMs === 0 || pausedAtMs !== null) return;
+  const now = Date.now();
+  qTimesMs[pos] = (qTimesMs[pos] || 0) + Math.max(0, now - qEnterMs);
+  qEnterMs = now;
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!timerHandle || submitted) return;
+  const now = Date.now();
+  if (document.hidden){
+    flushActiveQuestionTime();
+    pausedAtMs = now;
+  } else if (pausedAtMs !== null){
+    totalPausedMs += (now - pausedAtMs);
+    pausedAtMs = null;
+    qEnterMs = now;
+  }
+});
+
+$('startTestBtn').onclick = () => {
+  const chVal = $('chapterSelect').value;
+  let pool = getUnitQuestions(selectedUnitId, chVal);
+  let rangeLabel = `Full Test (${pool.length} પ્રશ્નો)`;
+  if (selectedBatch !== 'ALL' && pool.length > 50){
+    const s = selectedBatch * 50;
+    const e = Math.min(s + 50, pool.length);
+    pool = pool.slice(s, e);
+    rangeLabel = `Set ${selectedBatch + 1} (${s + 1}–${e})`;
+  }
+  if ($('optRandom').checked){
+    pool = shuffleArray([...pool]);
+    rangeLabel += ' · Randomized';
+  }
+  if (!pool.length) return;
+
+  activePool = pool;
+  answers = {};
+  marked = {};
+  qTimesMs = new Array(pool.length).fill(0);
+  pos = 0;
+  submitted = false;
+  pausedAtMs = null;
+  totalPausedMs = 0;
+  testStartMs = Date.now();
+  qEnterMs = testStartMs;
+
+  $('examTitle').textContent = activeUnitObj.title;
+  $('examMeta').textContent = `${pool.length} પ્રશ્નો · ${rangeLabel} · No Time Limit`;
+
+  clearInterval(timerHandle);
+  clearTimeout(autoNextTimer);
+  paletteOpen = false;
+  $('paletteOverlay').classList.add('hidden');
+  updateTimersUI();
+  timerHandle = setInterval(updateTimersUI, 250);
+
+  showView('exam');
+  renderExamQuestion(0, 0);
+  window.scrollTo(0, 0);
+};
+
+function updateTimersUI(){
+  if (submitted) return;
+  const now = pausedAtMs !== null ? pausedAtMs : Date.now();
+  const totalSec = (now - testStartMs - totalPausedMs) / 1000;
+  const curQMs = (qTimesMs[pos] || 0) + (pausedAtMs === null ? Math.max(0, now - qEnterMs) : 0);
+  $('totalTimerDisplay').textContent = fmtClock(totalSec);
+  $('qTimerDisplay').textContent = `⏱ ${fmtQClock(curQMs)}`;
+  $('progress').textContent = `જવાબ: ${Object.keys(answers).length}/${activePool.length}`;
+}
+
+function drawChapterPills(){
+  const curCh = activePool[pos].ch;
+  const seen = [];
+  for (let i = 0; i < activePool.length; i++){
+    if (!seen.some(x => x.ch === activePool[i].ch)){
+      seen.push({ch: activePool[i].ch, firstIdx: i});
+    }
+  }
+  const el = $('sections');
+  if (seen.length <= 1){
+    el.classList.add('hidden');
+    return;
+  }
+  el.classList.remove('hidden');
+  el.innerHTML = seen.map(s =>
+    `<button class="sec ${s.ch===curCh?'active':''}" onclick="jumpTo(${s.firstIdx})">પ્રકરણ ${s.ch}</button>`
+  ).join('');
+  const act = el.querySelector('.sec.active');
+  if (act && act.scrollIntoView) act.scrollIntoView({inline:'center', block:'nearest'});
+}
+
+function drawQStrip(){
+  const strip = $('qStrip');
+  if (!strip) return;
+  const total = activePool.length;
+  // Render a fast window of up to 41 pills centered around pos (instant even for 818 Qs on phone)
+  const half = 20;
+  let start = Math.max(0, pos - half);
+  let end = Math.min(total - 1, start + 40);
+  if (end - start < 40) start = Math.max(0, end - 40);
+
+  let html = '';
+  if (start > 0) html += `<button class="qp" onclick="openPalette()">1…</button>`;
+  for (let i = start; i <= end; i++){
+    const cls = ['qp'];
+    if (answers[i] !== undefined) cls.push('ans');
+    else if (marked[i]) cls.push('mark');
+    if (i === pos) cls.push('cur');
+    html += `<button class="${cls.join(' ')}" data-idx="${i}" onclick="jumpTo(${i})">${i + 1}</button>`;
+  }
+  if (end < total - 1) html += `<button class="qp" onclick="openPalette()">…${total}</button>`;
+  strip.innerHTML = html;
+  const curBtn = strip.querySelector('.qp.cur');
+  if (curBtn && curBtn.scrollIntoView) curBtn.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
+}
+
+function setPaletteFilter(f){
+  paletteFilter = f;
+  drawPalette();
+}
+
+function openPalette(){
+  paletteOpen = true;
+  paletteFilter = 'all';
+  $('paletteOverlay').classList.remove('hidden');
+  drawPalette();
+}
+
+function closePalette(){
+  paletteOpen = false;
+  $('paletteOverlay').classList.add('hidden');
+}
+
+function jumpFromPalette(i){
+  closePalette();
+  jumpTo(i);
+}
+
+function drawPalette(){
+  if (!paletteOpen) return;
+  const total = activePool.length;
+  const ansCount = Object.keys(answers).length;
+  const markCount = Object.keys(marked).filter(k => marked[k]).length;
+  const unansCount = total - ansCount;
+
+  $('paletteTitle').textContent = `પ્રશ્ન નેવિગેટર (${pos + 1} / ${total})`;
+  $('paletteLegend').innerHTML = `
+    <span><i class="dot" style="background:#dcfce7;border-color:#16a34a"></i>જવાબ આપેલ (${ansCount})</span>
+    <span><i class="dot" style="background:#fef3c7;border-color:#d97706"></i>માર્ક (${markCount})</span>
+    <span><i class="dot" style="background:#fff"></i>બાકી (${unansCount})</span>
+  `;
+  $('paletteFilters').innerHTML = `
+    <button class="fbtn ${paletteFilter==='all'?'active':''}" onclick="setPaletteFilter('all')">બધા (${total})</button>
+    <button class="fbtn f-skip ${paletteFilter==='unanswered'?'active':''}" onclick="setPaletteFilter('unanswered')">બાકી (${unansCount})</button>
+    <button class="fbtn f-wrong ${paletteFilter==='marked'?'active':''}" onclick="setPaletteFilter('marked')">★ માર્ક (${markCount})</button>
+  `;
+
+  // Chapter quick-jump inside drawer
+  const seen = [];
+  for (let i = 0; i < total; i++){
+    if (!seen.some(x => x.ch === activePool[i].ch)) seen.push({ch: activePool[i].ch, firstIdx: i});
+  }
+  const dc = $('drawerChapters');
+  if (seen.length > 1){
+    dc.classList.remove('hidden');
+    dc.innerHTML = seen.map(s => `<button class="sec ${s.ch===activePool[pos].ch?'active':''}" onclick="jumpFromPalette(${s.firstIdx})">પ્ર. ${s.ch}</button>`).join('');
+  } else {
+    dc.classList.add('hidden');
+  }
+
+  const btns = [];
+  for (let i = 0; i < total; i++){
+    if (paletteFilter === 'unanswered' && answers[i] !== undefined) continue;
+    if (paletteFilter === 'marked' && !marked[i]) continue;
+    const cls = ['pbtn'];
+    if (answers[i] !== undefined) cls.push('ans');
+    else if (marked[i]) cls.push('mark');
+    if (i === pos) cls.push('cur');
+    btns.push(`<button class="${cls.join(' ')}" onclick="jumpFromPalette(${i})">${i + 1}</button>`);
+  }
+  $('paletteGrid').innerHTML = btns.length ? btns.join('') : `<div class="muted" style="grid-column:1/-1;text-align:center;padding:12px">આ ફિલ્ટરમાં કોઈ પ્રશ્ન નથી.</div>`;
+}
+
+function jumpTo(newPos){
+  if (newPos < 0 || newPos >= activePool.length || newPos === pos) return;
+  clearTimeout(autoNextTimer);
+  const dir = newPos > pos ? 1 : -1;
+  flushActiveQuestionTime();
+  pos = newPos;
+  renderExamQuestion(pos, dir);
+  if (window.scrollY > 60) window.scrollTo(0, 0);
+}
+
+function renderExamQuestion(idx, dir = 0){
+  pos = idx;
+  const item = activePool[pos];
+  drawChapterPills();
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+
+  $('sectionLabel').innerHTML = `પ્રકરણ ${item.ch}: ${esc(item.chTitle)} (મૂળ #${item.origN})`
+    + (item.exam ? `<span class="exam-pill">${esc(item.exam)}</span>` : '');
+  $('qLabel').textContent = `પ્રશ્ન ${pos + 1} / ${activePool.length}`;
+
+  const stage = $('questionStage');
+  if (stage && stage.classList && dir !== 0){
+    stage.classList.remove('anim-next', 'anim-prev');
+    void stage.offsetWidth; // trigger CSS transition cleanly
+    stage.classList.add(dir > 0 ? 'anim-next' : 'anim-prev');
+  }
+
+  $('question').innerHTML = `<div class="qtitle">${esc(item.q)}</div>${item.img ? `<div class="q-img-wrap"><img class="q-img" src="${item.img}" alt="પ્રશ્ન આકૃતિ"></div>` : ''}` + item.o.map((optText, j) => `
+    <label class="opt ${answers[pos]===j ? 'selected' : ''}">
+      <input type="radio" name="answer" value="${j}" ${answers[pos]===j ? 'checked' : ''}>
+      <span><b>${String.fromCharCode(65 + j)}.</b> ${esc(optText)}</span>
+    </label>
+  `).join('');
+
+  $('question').querySelectorAll('input').forEach(inp => {
+    inp.onchange = () => selectOption(parseInt(inp.value, 10));
+  });
+
+  $('prev').disabled = pos === 0;
+  $('markReview').classList.toggle('is-marked', !!marked[pos]);
+  $('saveNext').textContent = pos === activePool.length - 1 ? 'Save & Finish' : 'Save & Next ›';
+  updateTimersUI();
+}
+
+function selectOption(optIdx){
+  if (submitted) return;
+  clearTimeout(autoNextTimer);
+  answers[pos] = optIdx;
+  delete marked[pos];
+  $('question').querySelectorAll('.opt').forEach((lbl, k) => lbl.classList.toggle('selected', k === optIdx));
+  $('question').querySelectorAll('input').forEach((inp, k) => { inp.checked = (k === optIdx); });
+  $('markReview').classList.remove('is-marked');
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+  updateTimersUI();
+  if ($('optAutoNext') && $('optAutoNext').checked && pos < activePool.length - 1){
+    autoNextTimer = setTimeout(() => { if (!submitted) jumpTo(pos + 1); }, 170);
+  }
+}
+
+$('prev').onclick = () => { if (pos > 0) jumpTo(pos - 1); };
+$('clearAns').onclick = () => {
+  clearTimeout(autoNextTimer);
+  delete answers[pos];
+  $('question').querySelectorAll('input').forEach(inp => inp.checked = false);
+  $('question').querySelectorAll('.opt').forEach(lbl => lbl.classList.remove('selected'));
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+  updateTimersUI();
+};
+$('markReview').onclick = () => {
+  marked[pos] = !marked[pos];
+  $('markReview').classList.toggle('is-marked', !!marked[pos]);
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+};
+$('saveNext').onclick = () => {
+  clearTimeout(autoNextTimer);
+  if (pos < activePool.length - 1){
+    jumpTo(pos + 1);
+  } else {
+    if (confirm('આ છેલ્લો પ્રશ્ન છે. શું તમે પરીક્ષા Submit કરવા માંગો છો?')){
+      finishTest();
+    }
+  }
+};
+$('submit').onclick = () => {
+  if (confirm('શું તમે પરીક્ષા અંતિમ રીતે Submit કરવા માંગો છો?')){
+    finishTest();
+  }
+};
+$('openPaletteBtn').onclick = () => openPalette();
+$('closePaletteBtn').onclick = () => closePalette();
+$('paletteOverlay').onclick = (e) => { if (e.target === $('paletteOverlay')) closePalette(); };
+
+// Smooth horizontal touch swipe for phone question navigation
+let touchStartX = 0, touchStartY = 0;
+if ($('questionStage') && $('questionStage').addEventListener){
+  $('questionStage').addEventListener('touchstart', e => {
+    if (!e.changedTouches || !e.changedTouches.length) return;
+    touchStartX = e.changedTouches[0].clientX;
+    touchStartY = e.changedTouches[0].clientY;
+  }, {passive: true});
+  $('questionStage').addEventListener('touchend', e => {
+    if (submitted || !timerHandle || !e.changedTouches || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.8){
+      if (dx < 0 && pos < activePool.length - 1) jumpTo(pos + 1);
+      else if (dx > 0 && pos > 0) jumpTo(pos - 1);
+    }
+  }, {passive: true});
+}
+
+// Desktop keyboard navigation
+document.addEventListener('keydown', e => {
+  if (!timerHandle || submitted || paletteOpen) return;
+  if (e.key === 'ArrowRight' && pos < activePool.length - 1) jumpTo(pos + 1);
+  else if (e.key === 'ArrowLeft' && pos > 0) jumpTo(pos - 1);
+  else if (['1','2','3','4'].includes(e.key)) selectOption(parseInt(e.key, 10) - 1);
+});
+$('backFromSetup').onclick = () => showView('home');
+$('backHome').onclick = () => {
+  clearInterval(timerHandle);
+  timerHandle = null;
+  showView('home');
+  window.scrollTo(0, 0);
+};
+$('retakeSetup').onclick = () => {
+  clearInterval(timerHandle);
+  timerHandle = null;
+  openSetup(selectedUnitId);
+};
+
+function finishTest(){
+  if (submitted) return;
+  clearTimeout(autoNextTimer);
+  closePalette();
+  flushActiveQuestionTime();
+  submitted = true;
+  clearInterval(timerHandle);
+  timerHandle = null;
+
+  const negPenalty = $('optNeg').checked ? 0.25 : 0;
+  let score = 0, correct = 0, wrong = 0, unattempted = 0;
+  let totalTimeMs = 0, correctTimeMs = 0, wrongTimeMs = 0;
+  const letters = ['A', 'B', 'C', 'D'];
+
+  reviewResults = activePool.map((q, idx) => {
+    const uAns = answers[idx];
+    const tMs = qTimesMs[idx] || 0;
+    totalTimeMs += tMs;
+    let status = 'unattempted';
+    if (uAns === undefined){
+      unattempted++;
+    } else if (isCorrectAns(q, uAns)){
+      correct++;
+      score += 1;
+      correctTimeMs += tMs;
+      status = 'correct';
+    } else {
+      wrong++;
+      score -= negPenalty;
+      wrongTimeMs += tMs;
+      status = 'wrong';
+    }
+    return { idx, q, uAns, tMs, status, letters };
+  });
+
+  const avgAllMs = activePool.length ? totalTimeMs / activePool.length : 0;
+  const avgCorrectMs = correct ? correctTimeMs / correct : 0;
+  const avgWrongMs = wrong ? wrongTimeMs / wrong : 0;
+  const pct = activePool.length ? ((correct / activePool.length) * 100).toFixed(1) : '0.0';
+
+  $('scoreBox').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div>
+        <div class="tag">${esc(activeUnitObj.title)}</div>
+        <strong style="font-size:26px;color:#142b4a">${score.toFixed(2)} / ${activePool.length}</strong>
+        <span class="muted" style="margin-left:8px;font-weight:700">(${pct}% ચોકસાઈ · Marking: +1 / ${negPenalty ? '−0.25' : '0'})</span>
+      </div>
+      <div class="time-badge" style="font-size:14px;padding:7px 14px">⏱ કુલ સમય: ${fmtDuration(totalTimeMs)}</div>
+    </div>
+    <div class="stat-cards">
+      <div class="stat-box"><div class="stat-val" style="color:#16a34a">${correct}</div><div class="stat-lbl">સાચા (True)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#dc2626">${wrong}</div><div class="stat-lbl">ખોટા (False)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#d97706">${unattempted}</div><div class="stat-lbl">જવાબ વગર</div></div>
+      <div class="stat-box"><div class="stat-val">${fmtDuration(avgAllMs)}</div><div class="stat-lbl">સરેરાશ સમય / પ્રશ્ન</div></div>
+      <div class="stat-box"><div class="stat-val" style="font-size:15px">${correct?fmtDuration(avgCorrectMs):'—'} / ${wrong?fmtDuration(avgWrongMs):'—'}</div><div class="stat-lbl">Avg સાચો / ખોટો</div></div>
+    </div>
+  `;
+
+  activeFilter = 'all';
+  if ($('exportWrongPdfBtn')) $('exportWrongPdfBtn').textContent = `📥 ખોટા પ્રશ્નો PDF ડાઉનલોડ (Wrong · ${wrong})`;
+  if ($('exportAllPdfBtn')) $('exportAllPdfBtn').textContent = `📥 બધા પ્રશ્નો PDF ડાઉનલોડ (All · ${activePool.length})`;
+  renderFilterBar();
+  renderReviewList();
+  showView('result');
+  window.scrollTo(0, 0);
+}
+
+let lastExportState = null;
+
+function makeDefaultPdfName(kindTag){
+  const rawSubj = (activeUnitObj && activeUnitObj.title) ? activeUnitObj.title : (document.title || 'Mock_Test');
+  const chSel = $('chapterSelect') ? $('chapterSelect').value : 'ALL';
+  const chPart = (chSel && chSel !== 'ALL') ? `_Ch${chSel}` : '';
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const clean = s => String(s || '').replace(/[\\/:*?"<>|·()[\],]+/g, ' ').trim().replace(/\s+/g, '_').slice(0, 48);
+  return `${clean(rawSubj)}${chPart}_${clean(kindTag)}_${y}-${m}-${d}.pdf`;
+}
+
+function pdfRoundedRect(ctx, x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+}
+
+function wrapCanvasText(ctx, text, maxW){
+  const lines = [];
+  const paras = String(text ?? '').split(/\r?\n/);
+  for (const para of paras){
+    if (!para.trim()){
+      lines.push('');
+      continue;
+    }
+    const words = para.split(/\s+/);
+    let cur = '';
+    for (const w of words){
+      const test = cur ? (cur + ' ' + w) : w;
+      if (ctx.measureText(test).width <= maxW){
+        cur = test;
+      } else {
+        if (cur){
+          lines.push(cur);
+          cur = '';
+        }
+        if (ctx.measureText(w).width <= maxW){
+          cur = w;
+        } else {
+          let part = '';
+          for (const ch of Array.from(w)){
+            if (ctx.measureText(part + ch).width <= maxW) part += ch;
+            else { if (part) lines.push(part); part = ch; }
+          }
+          cur = part;
+        }
+      }
+    }
+    if (cur) lines.push(cur);
+  }
+  return lines.length ? lines : [''];
+}
+
+function loadCanvasImage(src){
+  return new Promise(resolve => {
+    if (!src || typeof Image === 'undefined'){ resolve(null); return; }
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = () => resolve(null);
+    im.src = src;
+  });
+}
+
+function dataUrlToUint8(dataUrl){
+  const b64 = dataUrl.split(',')[1] || '';
+  const bin = atob(b64);
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+
+function buildPdfBlobFromJpegs(jpegPages){
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const pushStr = s => { const b = enc.encode(s); chunks.push(b); offset += b.length; };
+  const pushBin = b => { chunks.push(b); offset += b.length; };
+
+  pushStr('%PDF-1.4\n');
+  pushBin(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+  const offsets = [0];
+  const objTotal = 2 + jpegPages.length * 3;
+  const kidsRefs = jpegPages.map((_, i) => `${3 + i * 3} 0 R`).join(' ');
+
+  offsets[1] = offset;
+  pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  offsets[2] = offset;
+  pushStr(`2 0 obj\n<< /Type /Pages /Kids [ ${kidsRefs} ] /Count ${jpegPages.length} >>\nendobj\n`);
+
+  for (let i = 0; i < jpegPages.length; i++){
+    const pObj = 3 + i * 3, cObj = 4 + i * 3, iObj = 5 + i * 3;
+    const pg = jpegPages[i];
+    const cBytes = enc.encode('q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n');
+    offsets[pObj] = offset;
+    pushStr(`${pObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${iObj} 0 R >> >> /Contents ${cObj} 0 R >>\nendobj\n`);
+    offsets[cObj] = offset;
+    pushStr(`${cObj} 0 obj\n<< /Length ${cBytes.length} >>\nstream\n`);
+    pushBin(cBytes);
+    pushStr('\nendstream\nendobj\n');
+    offsets[iObj] = offset;
+    pushStr(`${iObj} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.bytes.length} >>\nstream\n`);
+    pushBin(pg.bytes);
+    pushStr('\nendstream\nendobj\n');
+  }
+
+  const xrefPos = offset;
+  pushStr(`xref\n0 ${objTotal + 1}\n0000000000 65535 f \n`);
+  for (let id = 1; id <= objTotal; id++){
+    pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
+  }
+  pushStr(`trailer\n<< /Size ${objTotal + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`);
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
+function triggerBlobDownload(blob, filename){
+  if (typeof navigator !== 'undefined' && typeof navigator.msSaveOrOpenBlob === 'function'){
+    navigator.msSaveOrOpenBlob(blob, filename);
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    if (a.parentNode) a.parentNode.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 60000);
+}
+
+async function generateAndDownloadPdf(items, title, metaLine, filename, btnEl){
+  const origBtnTxt = btnEl ? btnEl.textContent : '';
+  if (btnEl){ btnEl.disabled = true; btnEl.textContent = `⏳ PDF તૈયાર થઈ રહી છે (0/${items.length})...`; }
+  try {
+    if (typeof document.createElement !== 'function' || typeof Blob === 'undefined' || typeof TextEncoder === 'undefined' || typeof atob !== 'function'){
+      throw new Error('Canvas/Blob API unavailable');
+    }
+    const canvas = document.createElement('canvas');
+    if (!canvas || typeof canvas.getContext !== 'function') throw new Error('Canvas unsupported');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('2D context unsupported');
+
+    const W = 1240, H = 1754, M = 44, CW = W - 2 * M;
+    const FONT_BASE = "'Noto Sans Gujarati','Nirmala UI','Shruti',Arial,sans-serif";
+    canvas.width = W; canvas.height = H;
+
+    const jpegPages = [];
+    let pageNum = 1;
+    let curY = M;
+
+    const startPage = (isFirst) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      if (isFirst){
+        pdfRoundedRect(ctx, M, M, CW, 86, 10);
+        ctx.fillStyle = '#142b4a';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold 24px ${FONT_BASE}`;
+        ctx.fillText(title, M + 18, M + 36, CW - 36);
+        ctx.font = `16px ${FONT_BASE}`;
+        ctx.fillStyle = '#dbeafe';
+        ctx.fillText(metaLine, M + 18, M + 66, CW - 36);
+        curY = M + 102;
+      } else {
+        ctx.fillStyle = '#475569';
+        ctx.font = `bold 15px ${FONT_BASE}`;
+        ctx.fillText(title, M, M + 18, CW - 140);
+        ctx.textAlign = 'right';
+        ctx.fillText(`પાનું ${pageNum}`, W - M, M + 18);
+        ctx.textAlign = 'left';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(M, M + 28); ctx.lineTo(W - M, M + 28); ctx.stroke();
+        curY = M + 42;
+      }
+    };
+
+    const flushPage = () => {
+      jpegPages.push({ w: W, h: H, bytes: dataUrlToUint8(canvas.toDataURL('image/jpeg', 0.88)) });
+      pageNum++;
+      startPage(false);
+    };
+
+    startPage(true);
+
+    for (let idxItem = 0; idxItem < items.length; idxItem++){
+      if (btnEl && idxItem % 4 === 0){
+        btnEl.textContent = `⏳ PDF તૈયાર થઈ રહી છે (${idxItem + 1}/${items.length})...`;
+        await new Promise(r => setTimeout(r, 0));
+      }
+      const it = items[idxItem];
+      const { q, uAns, tMs, status, letters } = it;
+      const numLabel = (typeof it.idx === 'number') ? (it.idx + 1) : (idxItem + 1);
+      const isAnsRight = j => (typeof isCorrectAns === 'function')
+        ? isCorrectAns(q, j)
+        : (Array.isArray(q.a) ? q.a.includes(j) : j === q.a);
+      const corrLbl = (typeof correctLetters === 'function')
+        ? correctLetters(q, letters)
+        : (Array.isArray(q.a) ? q.a : [q.a]).map(i => letters[i]).join(' / ');
+
+      const qImgObj = await loadCanvasImage(q.img);
+      const sImgObj = await loadCanvasImage(q.simg);
+
+      // Measure sections cleanly
+      const pad = 16;
+      const innerW = CW - pad * 2 - 6;
+      const qImgDim = qImgObj ? (() => {
+        const s = Math.min(1.65, (innerW - 24) / qImgObj.naturalWidth, 390 / qImgObj.naturalHeight);
+        return { w: Math.round(qImgObj.naturalWidth * s), h: Math.round(qImgObj.naturalHeight * s) };
+      })() : null;
+      const sImgDim = sImgObj ? (() => {
+        const s = Math.min(1.65, (innerW - 28) / sImgObj.naturalWidth, 400 / sImgObj.naturalHeight);
+        return { w: Math.round(sImgObj.naturalWidth * s), h: Math.round(sImgObj.naturalHeight * s) };
+      })() : null;
+
+      ctx.font = `bold 21px ${FONT_BASE}`;
+      const stemLines = wrapCanvasText(ctx, q.q || '', innerW - 22);
+      const stemBoxH = 14 + stemLines.length * 29 + (qImgDim ? qImgDim.h + 14 : 0) + 10;
+
+      ctx.font = `19px ${FONT_BASE}`;
+      const optLayouts = q.o.map((oText, j) => {
+        const tag = isAnsRight(j) ? '  [✔ સાચો]' : (uAns === j ? '  [✘ તમારો]' : '');
+        const lines = wrapCanvasText(ctx, `${letters[j]}. ${oText}${tag}`, innerW - 24);
+        const h = Math.max(36, 12 + lines.length * 26 + 6);
+        return { lines, h, right: isAnsRight(j), userWrong: (!isAnsRight(j) && uAns === j) };
+      });
+      const optsTotalH = optLayouts.reduce((s, o) => s + o.h + 6, 0);
+
+      ctx.font = `18px ${FONT_BASE}`;
+      const expLines = wrapCanvasText(ctx, q.exp || 'સમજૂતી ઉપલબ્ધ નથી.', innerW - 28);
+      const wrongHdrH = (status === 'wrong') ? 26 : 0;
+      const expBoxH = 38 + wrongHdrH + expLines.length * 25 + (sImgDim ? sImgDim.h + 14 : 0) + 12;
+
+      const hdrRowH = 32;
+      const totalCardH = pad + hdrRowH + 8 + stemBoxH + 10 + optsTotalH + 6 + expBoxH + pad;
+
+      const pageMinY = (pageNum === 1 ? M + 102 : M + 42);
+      if (curY + totalCardH > H - M && curY > pageMinY + 10){
+        flushPage();
+      }
+
+      // Draw card frame & status stripe
+      let stripeCol = '#d97706';
+      let statusTxt = '− Not Attempted';
+      if (status === 'correct'){ stripeCol = '#16a34a'; statusTxt = '✔ True (સાચો)'; }
+      else if (status === 'wrong'){ stripeCol = '#dc2626'; statusTxt = '✘ False (ખોટો)'; }
+      else if (status === 'study'){ stripeCol = '#16a34a'; statusTxt = `✔ સાચો: ${corrLbl}`; }
+
+      const cardTop = curY;
+      pdfRoundedRect(ctx, M, cardTop, CW, totalCardH, 10);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = stripeCol;
+      ctx.fillRect(M, cardTop + 4, 6, totalCardH - 8);
+
+      let y = cardTop + pad;
+      const lx = M + 18;
+      // Top metadata row
+      ctx.fillStyle = '#142b4a';
+      ctx.font = `bold 20px ${FONT_BASE}`;
+      const headLeft = `પ્રશ્ન ${numLabel}  [પ્રકરણ ${q.ch} · #${q.origN}]` + (q.exam ? `  ·  ${q.exam}` : '');
+      ctx.fillText(headLeft, lx, y + 20, innerW - 260);
+      ctx.textAlign = 'right';
+      const tStr = (status !== 'study' && typeof tMs === 'number') ? `⏱ ${fmtDuration(tMs)}   ` : '';
+      ctx.font = `bold 17px ${FONT_BASE}`;
+      ctx.fillStyle = stripeCol;
+      ctx.fillText(`${tStr}${statusTxt}`, M + CW - pad, y + 20);
+      ctx.textAlign = 'left';
+      y += hdrRowH + 8;
+
+      // Stem box
+      pdfRoundedRect(ctx, lx, y, innerW, stemBoxH, 8);
+      ctx.fillStyle = '#f8faff';
+      ctx.fill();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `bold 21px ${FONT_BASE}`;
+      let sy = y + 29;
+      for (const ln of stemLines){ ctx.fillText(ln, lx + 12, sy); sy += 29; }
+      if (qImgObj && qImgDim){
+        const ix = lx + Math.round((innerW - qImgDim.w) / 2);
+        ctx.drawImage(qImgObj, ix, sy - 6, qImgDim.w, qImgDim.h);
+      }
+      y += stemBoxH + 10;
+
+      // Options
+      ctx.font = `19px ${FONT_BASE}`;
+      for (const ol of optLayouts){
+        pdfRoundedRect(ctx, lx, y, innerW, ol.h, 7);
+        if (ol.right){ ctx.fillStyle = '#ecfdf3'; ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2; }
+        else if (ol.userWrong){ ctx.fillStyle = '#fff1f2'; ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2; }
+        else { ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#dbe3ed'; ctx.lineWidth = 1; }
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = ol.right ? '#14532d' : (ol.userWrong ? '#7f1d1d' : '#1e293b');
+        let oy = y + 25;
+        for (const ln of ol.lines){ ctx.fillText(ln, lx + 12, oy); oy += 26; }
+        y += ol.h + 6;
+      }
+      y += 4;
+
+      // Explanation box
+      pdfRoundedRect(ctx, lx, y, innerW, expBoxH, 8);
+      ctx.fillStyle = status === 'wrong' ? '#fff8f8' : '#f8faff';
+      ctx.fill();
+      ctx.fillStyle = status === 'wrong' ? '#dc2626' : '#1d5fa7';
+      ctx.fillRect(lx, y + 3, 5, expBoxH - 6);
+      let ey = y + 24;
+      if (status === 'wrong'){
+        ctx.fillStyle = '#991b1b';
+        ctx.font = `bold 16px ${FONT_BASE}`;
+        ctx.fillText(`તમારો વિકલ્પ: ${letters[uAns]}  ·  સાચો વિકલ્પ: ${corrLbl}`, lx + 14, ey);
+        ey += 26;
+      }
+      ctx.fillStyle = status === 'wrong' ? '#b91c1c' : '#1d5fa7';
+      ctx.font = `bold 18px ${FONT_BASE}`;
+      ctx.fillText(status === 'wrong' ? '💡 ખોટા જવાબની સમજૂતી' : '💡 સમજૂતી (Solution)', lx + 14, ey);
+      ey += 26;
+      ctx.fillStyle = '#1e293b';
+      ctx.font = `18px ${FONT_BASE}`;
+      for (const ln of expLines){ ctx.fillText(ln, lx + 14, ey); ey += 25; }
+      if (sImgObj && sImgDim){
+        const sx = lx + Math.round((innerW - sImgDim.w) / 2);
+        ctx.drawImage(sImgObj, sx, ey - 4, sImgDim.w, sImgDim.h);
+      }
+
+      curY = cardTop + totalCardH + 14;
+      if (curY > H - M && idxItem < items.length - 1){
+        flushPage();
+      }
+    }
+
+    jpegPages.push({ w: W, h: H, bytes: dataUrlToUint8(canvas.toDataURL('image/jpeg', 0.88)) });
+    const pdfBlob = buildPdfBlobFromJpegs(jpegPages);
+    triggerBlobDownload(pdfBlob, filename);
+    if (btnEl){
+      btnEl.textContent = `✔ ડાઉનલોડ થઈ (${filename})`;
+      setTimeout(() => { btnEl.textContent = origBtnTxt; btnEl.disabled = false; }, 3500);
+    }
+    return pdfBlob;
+  } catch (err) {
+    if (btnEl){ btnEl.textContent = origBtnTxt; btnEl.disabled = false; }
+    // Graceful fallback to OS Save-as-PDF Print dialog with default filename pre-set
+    const oldTitle = document.title;
+    document.title = filename.replace(/\.pdf$/i, '');
+    if (typeof window !== 'undefined' && typeof window.print === 'function'){
+      window.print();
+    }
+    setTimeout(() => { document.title = oldTitle; }, 1000);
+    return null;
+  }
+}
+
+function buildPrintCardHtml(item, numLabel){
+  const { q, uAns, tMs, status, letters } = item;
+  const isAnsRight = j => (typeof isCorrectAns === 'function')
+    ? isCorrectAns(q, j)
+    : (Array.isArray(q.a) ? q.a.includes(j) : j === q.a);
+  const corrLbl = (typeof correctLetters === 'function')
+    ? correctLetters(q, letters)
+    : (Array.isArray(q.a) ? q.a : [q.a]).map(i => letters[i]).join(' / ');
+
+  let cardCls = 'card-skip';
+  let badgeHtml = `<span class="solution-status not-attempted">− Not Attempted</span>`;
+  if (status === 'correct'){
+    cardCls = 'card-correct';
+    badgeHtml = `<span class="solution-status correct-answer">✔ True (સાચો)</span>`;
+  } else if (status === 'wrong'){
+    cardCls = 'card-wrong';
+    badgeHtml = `<span class="solution-status wrong-answer">✘ False (ખોટો)</span>`;
+  } else if (status === 'study'){
+    cardCls = 'card-correct';
+    badgeHtml = `<span class="solution-status correct-answer">✔ સાચો જવાબ: ${corrLbl}</span>`;
+  }
+
+  const optsHtml = q.o.map((oText, j) => {
+    let cls = 'solution-option';
+    if (isAnsRight(j)) cls += ' correct';
+    else if (uAns === j) cls += ' user-incorrect';
+    return `<div class="${cls}" data-option="${letters[j]}">${esc(oText)}</div>`;
+  }).join('');
+
+  const wrongCallout = status === 'wrong'
+    ? `<div class="wrong-callout">તમારો પસંદ કરેલ વિકલ્પ: ${letters[uAns]} · સાચો વિકલ્પ: ${corrLbl}</div><br>`
+    : '';
+  const expTitle = status === 'wrong'
+    ? '💡 ખોટા જવાબની સમજૂતી (Why Wrong / Explanation)'
+    : '💡 સમજૂતી (Solution Explanation)';
+  const expClass = status === 'wrong' ? 'solution-explanation wrong-exp' : 'solution-explanation';
+  const timeBadge = (status !== 'study' && typeof tMs === 'number')
+    ? `<span class="time-badge">⏱ ${fmtDuration(tMs)}</span>`
+    : '';
+
+  return `
+    <article class="print-card ${cardCls}">
+      <div class="sol-top">
+        <div>
+          <b>પ્રશ્ન ${numLabel}</b>
+          <span class="muted" style="font-size:11.5px;margin-left:6px">[પ્રકરણ ${q.ch} · મૂળ #${q.origN}]</span>
+          ${q.exam ? `<span class="exam-pill">${esc(q.exam)}</span>` : ''}
+        </div>
+        <div class="sol-badges">
+          ${timeBadge}
+          ${badgeHtml}
+        </div>
+      </div>
+      <div class="solution-question">${esc(q.q)}${q.img ? `<div class="q-img-wrap"><img class="q-img" src="${q.img}" alt="પ્રશ્ન આકૃતિ"></div>` : ''}</div>
+      <div>${optsHtml}</div>
+      <div class="${expClass}">
+        ${wrongCallout}
+        <h6>${expTitle}</h6>
+        <div class="solution-explanation-content">${esc(q.exp || 'સમજૂતી ઉપલબ્ધ નથી.')}</div>
+        ${q.simg ? `<div class="q-img-wrap"><img class="q-img" src="${q.simg}" alt="સમજૂતી આકૃતિ"></div>` : ''}
+      </div>
+    </article>
+  `;
+}
+
+function triggerPrintArea(title, metaText, cardsHtml, defaultFilename){
+  const area = $('printArea');
+  if (!area) return;
+  area.innerHTML = `
+    <div class="print-sheet-hdr">
+      <h2>${esc(title)}</h2>
+      <div class="print-sheet-meta">${esc(metaText)}</div>
+    </div>
+    ${cardsHtml}
+  `;
+  lastExportState = { title, metaText, cardsHtml, filename: defaultFilename || 'Mock_Test_Revision.pdf' };
+}
+
+function runPrintDialog(){
+  if (!lastExportState && reviewResults && reviewResults.length){
+    const html = reviewResults.map(it => buildPrintCardHtml(it, it.idx + 1)).join('');
+    triggerPrintArea('સંપૂર્ણ રિવિઝન PDF', 'Save as PDF દ્વારા સેવ કરો', html, makeDefaultPdfName('Revision'));
+  }
+  const oldTitle = document.title;
+  if (lastExportState && lastExportState.filename){
+    document.title = lastExportState.filename.replace(/\.pdf$/i, '');
+  }
+  if (typeof window !== 'undefined' && typeof window.print === 'function'){
+    window.print();
+  }
+  setTimeout(() => { document.title = oldTitle; }, 1000);
+}
+
+function exportRevisionPDF(mode){
+  if (!reviewResults || !reviewResults.length) return;
+  const items = mode === 'wrong'
+    ? reviewResults.filter(r => r.status === 'wrong')
+    : reviewResults;
+  if (mode === 'wrong' && !items.length){
+    if (typeof alert === 'function'){
+      alert('આ ટેસ્ટમાં એક પણ ખોટો પ્રશ્ન નથી! બધા પ્રશ્નો જોવા માટે "બધા પ્રશ્નો PDF" પસંદ કરો.');
+    }
+    return;
+  }
+  const modeTitle = mode === 'wrong'
+    ? 'ખોટા પ્રશ્નો — રિવિઝન PDF (Wrong Questions Revision)'
+    : 'તમામ પ્રશ્નો અને સમજૂતી — સંપૂર્ણ રિવિઝન PDF (All Questions)';
+  const subjName = activeUnitObj ? activeUnitObj.title : 'Mock Test';
+  const metaLine = `${subjName} · કુલ પ્રશ્નો: ${items.length} · તારીખ: ${new Date().toLocaleDateString()}`;
+  const html = items.map(it => buildPrintCardHtml(it, it.idx + 1)).join('');
+  const fname = makeDefaultPdfName(mode === 'wrong' ? 'Wrong_Revision' : 'All_Revision');
+  triggerPrintArea(modeTitle, metaLine, html, fname);
+  const btn = mode === 'wrong' ? $('exportWrongPdfBtn') : $('exportAllPdfBtn');
+  return generateAndDownloadPdf(items, modeTitle, metaLine, fname, btn);
+}
+
+function exportSetupPDF(){
+  const chVal = $('chapterSelect').value;
+  let pool = getUnitQuestions(selectedUnitId, chVal);
+  let rangeLabel = `Full (${pool.length} પ્રશ્નો)`;
+  let batchTag = 'Full';
+  if (selectedBatch !== 'ALL' && pool.length > 50){
+    const s = selectedBatch * 50;
+    const e = Math.min(s + 50, pool.length);
+    pool = pool.slice(s, e);
+    rangeLabel = `Set ${selectedBatch + 1} (${s + 1}–${e})`;
+    batchTag = `Set${selectedBatch + 1}`;
+  }
+  if ($('optRandom') && $('optRandom').checked){
+    pool = shuffleArray([...pool]);
+    rangeLabel += ' · Randomized';
+  }
+  if (!pool.length) return;
+  const letters = ['A', 'B', 'C', 'D'];
+  const subjName = activeUnitObj ? activeUnitObj.title : 'Mock Test';
+  const metaLine = `${subjName} · ${rangeLabel} · જવાબ અને સમજૂતી સહિત રિવિઝન PDF · તારીખ: ${new Date().toLocaleDateString()}`;
+  const items = pool.map((q, i) => ({ idx: i, q, uAns: undefined, tMs: null, status: 'study', letters }));
+  const html = items.map((it, i) => buildPrintCardHtml(it, i + 1)).join('');
+  const fname = makeDefaultPdfName(`${batchTag}_Revision`);
+  triggerPrintArea(`${subjName} — Revision PDF`, metaLine, html, fname);
+  return generateAndDownloadPdf(items, `${subjName} — Revision PDF`, metaLine, fname, $('exportSetupPdfBtn'));
+}
+
+if ($('exportWrongPdfBtn')) $('exportWrongPdfBtn').onclick = () => exportRevisionPDF('wrong');
+if ($('exportAllPdfBtn')) $('exportAllPdfBtn').onclick = () => exportRevisionPDF('all');
+if ($('exportSetupPdfBtn')) $('exportSetupPdfBtn').onclick = () => exportSetupPDF();
+if ($('printFallbackBtn')) $('printFallbackBtn').onclick = () => runPrintDialog();
+
+function setResultFilter(f){
+  activeFilter = f;
+  renderFilterBar();
+  renderReviewList();
+}
+
+function renderFilterBar(){
+  const cAll = reviewResults.length;
+  const cWrong = reviewResults.filter(r => r.status === 'wrong').length;
+  const cTrue = reviewResults.filter(r => r.status === 'correct').length;
+  const cSkip = reviewResults.filter(r => r.status === 'unattempted').length;
+  $('filterBar').innerHTML = `
+    <button class="fbtn ${activeFilter==='all'?'active':''}" onclick="setResultFilter('all')">બધા (All) · ${cAll}</button>
+    <button class="fbtn f-wrong ${activeFilter==='wrong'?'active':''}" onclick="setResultFilter('wrong')">ખોટા (False) · ${cWrong}</button>
+    <button class="fbtn f-true ${activeFilter==='correct'?'active':''}" onclick="setResultFilter('correct')">સાચા (True) · ${cTrue}</button>
+    <button class="fbtn f-skip ${activeFilter==='unattempted'?'active':''}" onclick="setResultFilter('unattempted')">જવાબ વગર (Not Attempted) · ${cSkip}</button>
+  `;
+}
+
+function renderReviewList(){
+  const items = activeFilter === 'all'
+    ? reviewResults
+    : reviewResults.filter(r => r.status === activeFilter);
+
+  if (!items.length){
+    $('review').innerHTML = `<div class="panel" style="text-align:center;color:#64748b">આ ફિલ્ટરમાં કોઈ પ્રશ્ન નથી.</div>`;
+    return;
+  }
+
+  $('review').innerHTML = items.map(item => {
+    const { idx, q, uAns, tMs, status, letters } = item;
+    let cardCls = 'card-skip';
+    let badgeHtml = `<span class="solution-status not-attempted">− Not Attempted</span>`;
+    if (status === 'correct'){
+      cardCls = 'card-correct';
+      badgeHtml = `<span class="solution-status correct-answer">✔ True (સાચો જવાબ)</span>`;
+    } else if (status === 'wrong'){
+      cardCls = 'card-wrong';
+      badgeHtml = `<span class="solution-status wrong-answer">✘ False (ખોટો જવાબ)</span>`;
+    }
+
+    const optsHtml = q.o.map((oText, j) => {
+      let cls = 'solution-option';
+      if (isCorrectAns(q, j)) cls += ' correct';
+      else if (uAns === j) cls += ' user-incorrect';
+      return `<div class="${cls}" data-option="${letters[j]}">${esc(oText)}</div>`;
+    }).join('');
+
+    const wrongCallout = status === 'wrong'
+      ? `<div class="wrong-callout">તમારો પસંદ કરેલ વિકલ્પ: ${letters[uAns]} · સાચો વિકલ્પ: ${correctLetters(q, letters)}</div><br>`
+      : '';
+
+    const expTitle = status === 'wrong'
+      ? '💡 ખોટા જવાબની સમજૂતી (Why Wrong / Explanation)'
+      : '💡 સમજૂતી (Solution Explanation)';
+
+    const expClass = status === 'wrong' ? 'solution-explanation wrong-exp' : 'solution-explanation';
+
+    return `
+      <article class="solution-card ${cardCls}">
+        <div class="sol-top">
+          <div>
+            <b>પ્રશ્ન ${idx + 1}</b>
+            <span class="muted" style="font-size:12px;margin-left:6px">[પ્રકરણ ${q.ch} · મૂળ #${q.origN}]</span>
+            ${q.exam ? `<span class="exam-pill">${esc(q.exam)}</span>` : ''}
+          </div>
+          <div class="sol-badges">
+            <span class="time-badge">⏱ ${fmtDuration(tMs)}</span>
+            ${badgeHtml}
+          </div>
+        </div>
+        <div class="solution-question">${esc(q.q)}${q.img ? `<div class="q-img-wrap"><img class="q-img" src="${q.img}" alt="પ્રશ્ન આકૃતિ"></div>` : ''}</div>
+        <div>${optsHtml}</div>
+        <div class="${expClass}">
+          ${wrongCallout}
+          <h6>${expTitle}</h6>
+          <div class="solution-explanation-content">${esc(q.exp || 'સમજૂતી ઉપલબ્ધ નથી.')}</div>${q.simg ? `<div class="q-img-wrap"><img class="q-img" src="${q.simg}" alt="સમજૂતી આકૃતિ"></div>` : ''}
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+initHome();
+</script>
+</body>
+</html>

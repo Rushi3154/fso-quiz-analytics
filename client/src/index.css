@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* FSO_Tracker Forest Sage Palette */
+@theme {
+  --color-indigo-50: #e8f1eb;
+  --color-indigo-100: #d4e6da;
+  --color-indigo-200: #b3d2be;
+  --color-indigo-300: #8bbb9b;
+  --color-indigo-400: #6ba581;
+  --color-indigo-500: #2f7652;
+  --color-indigo-600: #28664f;
+  --color-indigo-700: #1d513e;
+  --color-indigo-800: #184233;
+  --color-indigo-900: #14362a;
+  --color-indigo-950: #2b3c31;
+
+  --color-slate-50: #f4f5f2;
+  --color-slate-100: #f4f6f3;
+  --color-slate-200: #dce3dd;
+  --color-slate-300: #c3cfc6;
+  --color-slate-400: #8f9e95;
+  --color-slate-500: #69766f;
+  --color-slate-600: #4c5952;
+  --color-slate-700: #39453d;
+  --color-slate-800: #29332d;
+  --color-slate-900: #202823;
+  --color-slate-950: #171d19;
+}
+
+:root {
+  color-scheme: light;
+  --fso-bg: #f4f5f2;
+  --fso-card: #ffffff;
+  --fso-surface: #f4f6f3;
+  --fso-surface-soft: #f8f9f7;
+  --fso-text: #202a25;
+  --fso-muted: #69766f;
+  --fso-border: #dce3dd;
+  --fso-border-hover: #87a995;
+  --fso-accent: #28664f;
+  --fso-accent-hover: #1d513e;
+  --fso-accent-soft: #e8f1eb;
+  --fso-green: #2f7652;
+  --fso-green-soft: #e8f2eb;
+  --fso-amber: #946521;
+  --fso-amber-soft: #f6f0e2;
+  --fso-red: #a94c4c;
+  --fso-red-soft: #f7eaea;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --fso-bg: #171d19;
+  --fso-card: #202823;
+  --fso-surface: #29332d;
+  --fso-surface-soft: #232c26;
+  --fso-text: #e9eee9;
+  --fso-muted: #a0ada4;
+  --fso-border: #39453d;
+  --fso-border-hover: #779482;
+  --fso-accent: #8bbb9b;
+  --fso-accent-hover: #a8cdb2;
+  --fso-accent-soft: #2b3c31;
+  --fso-green: #8bbb9b;
+  --fso-green-soft: #2b3c31;
+  --fso-amber: #d9b677;
+  --fso-amber-soft: #40382a;
+  --fso-red: #d88989;
+  --fso-red-soft: #412e2e;
+}
+
+@layer base {
+  body {
+    background-color: var(--fso-bg);
+    color: var(--fso-text);
+    font-family: 'Inter', 'Noto Sans Gujarati', system-ui, -apple-system, sans-serif;
+  }
+
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #202a25 !important;
+  }
+  .print-break-inside-avoid {
+    break-inside: avoid;
+  }
+}

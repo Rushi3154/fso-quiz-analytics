@@ -1,0 +1,1512 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>એકમ 9 · ડેરી વિજ્ઞાન</title>
+<style>
+:root{
+  --navy:#142b4a;
+  --primary:#1d5fa7;
+  --primary-soft:#eaf2fc;
+  --border:#dce3ec;
+  --bg:#f3f6fa;
+  --text:#172334;
+  --muted:#64748b;
+  --green:#16a34a;
+  --green-bg:#ecfdf3;
+  --red:#dc2626;
+  --red-bg:#fff1f2;
+  --amber:#d97706;
+  --amber-bg:#fffbeb;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,'Noto Sans Gujarati','Nirmala UI',sans-serif;color:var(--text);background:var(--bg);line-height:1.5;-webkit-tap-highlight-color:transparent}
+button,label,select,input{touch-action:manipulation}
+body.in-exam .top{display:none}
+body.in-exam .foot{display:none}
+body.in-exam{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.top{background:var(--navy);color:#fff;padding:15px 18px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.top h1{font-size:20px;margin:0 0 4px;line-height:1.3}
+.top p{font-size:13px;margin:0;opacity:.88}
+.wrap{max-width:1000px;margin:0 auto;padding:12px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 1px 4px rgba(15,23,42,.04)}
+.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+
+/* Home subject grid (GSSSB reference style) */
+.subjgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.subjcard{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:14px;text-align:left;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:6px;min-height:84px}
+.subjcard:hover,.subjcard:active{background:var(--primary-soft);border-color:var(--primary)}
+.subjcard .utag{font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.3px}
+.subjcard .utitle{font-size:15px;font-weight:700;color:#142b4a;line-height:1.4}
+.subjcard .umeta{font-size:12px;color:var(--muted);margin-top:auto}
+
+/* Setup screen */
+.setup-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px}
+.setup-group{margin:14px 0}
+.setup-label{display:block;font-weight:700;font-size:14px;color:#142b4a;margin-bottom:8px}
+.select-box{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;font-family:inherit;background:#fff;color:var(--text)}
+.batch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:6px}
+.chip-btn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:11px 10px;font-size:13px;font-weight:700;color:#1d3554;cursor:pointer;text-align:center;transition:.15s;min-height:44px}
+.chip-btn:hover{background:var(--primary-soft)}
+.chip-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.toggle-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.chk-card{display:flex;align-items:center;gap:10px;border:1px solid #cbd5e1;border-radius:9px;padding:11px 13px;cursor:pointer;background:#fafcff;font-size:14px;font-weight:700;min-height:46px}
+.chk-card input{width:18px;height:18px;accent-color:var(--primary)}
+
+/* Sticky compact Exam Topbar */
+.exam-sticky{position:sticky;top:0;z-index:40;background:#142b4a;color:#fff;margin:-12px -12px 10px;padding:10px 14px;box-shadow:0 2px 10px rgba(15,23,42,.18)}
+.exam-top-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.exam-top-left{min-width:0;flex:1}
+.exam-top-title{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exam-top-sub{font-size:11px;opacity:.85;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.exam-top-right{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.timer{font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);padding:5px 9px;border-radius:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qtimer{font-size:12px;font-weight:800;color:#bbf7d0;background:rgba(22,163,74,.25);border:1px solid rgba(134,239,172,.35);padding:5px 8px;border-radius:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top-icon-btn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:7px 11px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px;white-space:nowrap}
+.top-submit-btn{border:0;background:#dc2626;color:#fff;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:800;cursor:pointer;min-height:36px;white-space:nowrap}
+
+/* Horizontal quick question strip + chapter pills */
+.qstrip-bar{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}
+.qstrip{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;flex:1;padding:2px 0}
+.qstrip::-webkit-scrollbar{display:none}
+.qp{flex:0 0 auto;min-width:34px;height:32px;padding:0 8px;border-radius:7px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#e2e8f0;font-size:12px;font-weight:700;cursor:pointer}
+.qp.ans{background:#16a34a;border-color:#22c55e;color:#fff}
+.qp.mark{background:#d97706;border-color:#f59e0b;color:#fff}
+.qp.cur{background:#fff;color:#142b4a;border-color:#fff;box-shadow:0 0 0 2px #60a5fa}
+
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sections{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
+.sec{white-space:nowrap;border:1px solid #cbd5e1;border-radius:20px;background:#fff;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;color:#1d3554}
+.sec.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* Question card + seamless transition */
+.q-stage{position:relative;overflow:hidden}
+@keyframes qSlideNext{from{opacity:.35;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes qSlidePrev{from{opacity:.35;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+.anim-next{animation:qSlideNext .16s cubic-bezier(.2,.8,.2,1)}
+.anim-prev{animation:qSlidePrev .16s cubic-bezier(.2,.8,.2,1)}
+
+.tag{font-size:12px;color:#475569;font-weight:700}
+.exam-pill{display:inline-block;background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;margin-left:6px}
+.qtitle{font-size:17px;font-weight:700;line-height:1.6;white-space:pre-wrap;margin:10px 0 14px;color:#0f172a}
+.opt{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1.5px solid #dbe3ed;border-radius:10px;margin:9px 0;line-height:1.5;cursor:pointer;transition:background .1s,border-color .1s,transform .08s;min-height:50px;background:#fff}
+.opt:hover{background:#f8fbff;border-color:#93c5fd}
+.opt:active{transform:scale(.992)}
+.opt.selected{border-color:var(--primary);background:#edf5ff;box-shadow:inset 4px 0 0 var(--primary)}
+.opt input{margin-top:4px;width:17px;height:17px;accent-color:var(--primary);flex-shrink:0}
+.swipe-hint{font-size:11px;color:#94a3b8;text-align:center;margin-top:8px}
+
+/* Sticky Bottom Action Bar for thumb-first phone control */
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;z-index:45;background:#fff;border-top:1px solid #cbd5e1;box-shadow:0 -3px 14px rgba(15,23,42,.08);padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+.bottom-inner{max-width:1000px;margin:0 auto;display:flex;gap:7px;align-items:center}
+.bbtn{border:0;border-radius:9px;padding:12px 12px;font-weight:800;font-size:14px;cursor:pointer;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;transition:transform .08s}
+.bbtn:active{transform:scale(.97)}
+.bbtn:disabled{opacity:.42;cursor:not-allowed}
+.bbtn-prev{background:#e7edf5;color:#1d3554;flex:1}
+.bbtn-clear{background:#f1f5f9;color:#475569;padding:12px 11px}
+.bbtn-mark{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:12px 11px}
+.bbtn-mark.is-marked{background:#d97706;color:#fff;border-color:#d97706}
+.bbtn-next{background:var(--primary);color:#fff;flex:1.7}
+
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;border-radius:8px;padding:11px 16px;font-weight:700;font-size:14px;background:var(--primary);color:#fff;cursor:pointer;min-height:44px}
+.btn:hover{filter:brightness(.95)}
+.btn.secondary{background:#e7edf5;color:#1d3554}
+.btn.warn{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.btn.danger{background:#b42318;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Slide-up Question Palette Drawer */
+.drawer-backdrop{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.52);backdrop-filter:blur(2px);display:flex;align-items:flex-end;justify-content:center}
+.drawer-sheet{background:#fff;width:100%;max-width:720px;max-height:82vh;border-radius:16px 16px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -8px 30px rgba(0,0,0,.22)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:8px}
+.drawer-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#475569;font-weight:700}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:middle;margin-right:4px;border:1px solid #cbd5e1}
+.drawer-filters{display:flex;gap:6px;flex-wrap:wrap}
+.palette-scroll{overflow-y:auto;padding:2px 2px 8px}
+.palette-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:7px}
+.pbtn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;height:40px;font-size:13px;font-weight:700;cursor:pointer;color:#334155}
+.pbtn.ans{background:#dcfce7;border-color:#16a34a;color:#14532d}
+.pbtn.mark{background:#fef3c7;border-color:#d97706;color:#78350f}
+.pbtn.cur{outline:2.5px solid var(--primary);outline-offset:1px;background:#eff6ff}
+@media(min-width:720px){
+  .drawer-backdrop{align-items:center;padding:16px}
+  .drawer-sheet{border-radius:14px;max-height:78vh}
+}
+
+/* Result & STEREOCHEMISTRY-style explanation cards */
+.score-hero{background:#eff6ff;border:1px solid #bfdbfe;padding:16px;border-radius:12px;margin-bottom:14px}
+.stat-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.stat-box{background:#fff;border:1px solid #dbeafe;border-radius:9px;padding:10px 8px;text-align:center}
+.stat-val{font-size:20px;font-weight:800;color:#142b4a;font-variant-numeric:tabular-nums}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:2px;font-weight:700}
+
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.fbtn{border:1px solid #cbd5e1;background:#fff;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;color:#334155}
+.fbtn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.fbtn.f-wrong.active{background:#dc2626;border-color:#dc2626}
+.fbtn.f-true.active{background:#16a34a;border-color:#16a34a}
+.fbtn.f-skip.active{background:#d97706;border-color:#d97706}
+
+/* Solution Card (STEREOCHEMISTRY.html style) */
+.solution-card{background:#fff;border:1px solid #dce3ec;border-radius:12px;padding:16px;margin:14px 0;box-shadow:0 3px 10px rgba(15,23,42,.04)}
+.solution-card.card-wrong{border-left:4px solid #dc2626}
+.solution-card.card-correct{border-left:4px solid #16a34a}
+.solution-card.card-skip{border-left:4px solid #d97706}
+.sol-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sol-badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.time-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#eef2ff;color:#1e3a8a;font-variant-numeric:tabular-nums}
+.solution-status{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:700}
+.solution-status.correct-answer{background:#e8f5e9;color:#2e7d32}
+.solution-status.wrong-answer{background:#ffebee;color:#c62828}
+.solution-status.not-attempted{background:#fff3e0;color:#e65100}
+.solution-question{background:#f8faff;border:1px solid #e2e8f0;border-radius:9px;padding:12px;margin-bottom:10px;font-size:15px;font-weight:700;color:#1e293b;line-height:1.55}
+
+.solution-option{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:9px 10px 9px 44px;margin-bottom:6px;position:relative;font-size:14px;color:#334155}
+.solution-option::before{content:attr(data-option);position:absolute;left:0;top:0;width:34px;height:100%;background:#f8faff;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--primary);border-right:1px solid #e2e8f0;border-radius:7px 0 0 7px}
+.solution-option.correct{background:#e8f5e9;border-color:#16a34a;border-width:2px;font-weight:700;color:#14532d}
+.solution-option.correct::before{background:#16a34a;color:#fff;border-right-color:#16a34a}
+.solution-option.user-incorrect{background:#ffebee;border-color:#dc2626;border-width:2px;color:#7f1d1d}
+.solution-option.user-incorrect::before{background:#dc2626;color:#fff;border-right-color:#dc2626}
+
+.solution-explanation{margin-top:12px;padding:13px 14px;background:#f8faff;border-radius:9px;border-left:4px solid var(--primary)}
+.solution-explanation.wrong-exp{background:#fff8f8;border-left-color:#dc2626}
+.solution-explanation h6{margin:0 0 6px;font-size:14px;font-weight:800;color:var(--primary);display:flex;align-items:center;gap:6px}
+.solution-explanation.wrong-exp h6{color:#b91c1c}
+.solution-explanation-content{color:#1e293b;font-size:14px;line-height:1.6}
+.wrong-callout{font-size:12px;font-weight:700;color:#991b1b;background:#fee2e2;padding:5px 9px;border-radius:6px;margin-bottom:8px;display:inline-block}
+
+.foot{font-size:12px;color:var(--muted);padding:10px 4px 24px;text-align:center}
+
+@media(max-width:640px){
+  .subjgrid{grid-template-columns:1fr}
+  .stat-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wrap{padding:8px}
+  .panel{padding:12px}
+  .qtitle{font-size:16px}
+  .btn{flex:1;min-width:110px}
+  .exam-sticky{margin:-8px -8px 8px;padding:8px 10px}
+  .exam-top-title{font-size:13px}
+  .qtimer,.timer{font-size:11px;padding:4px 7px}
+  .top-icon-btn,.top-submit-btn{font-size:12px;padding:6px 9px}
+  .opt{padding:12px;font-size:15px}
+  .bbtn{padding:11px 8px;font-size:13px}
+}
+/* Export / Print PDF Bar */
+.pdf-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px;padding:10px 12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px}
+.pdf-bar-lbl{font-size:12px;font-weight:800;color:#334155;margin-right:4px}
+.pdf-btn{border:1px solid #1d5fa7;background:#fff;color:#1d5fa7;border-radius:8px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:38px}
+.pdf-btn:hover{background:#eff6ff}
+.pdf-btn.pdf-wrong{border-color:#dc2626;color:#b91c1c;background:#fff5f5}
+.pdf-btn.pdf-wrong:hover{background:#fee2e2}
+.pdf-btn.pdf-all{background:#142b4a;border-color:#142b4a;color:#fff}
+.pdf-btn.pdf-all:hover{background:#1e3a5f}
+
+/* Print / Save-as-PDF Revision Sheet */
+#printArea{display:none}
+.print-sheet-hdr{border-bottom:2px solid #142b4a;padding-bottom:8px;margin-bottom:12px}
+.print-sheet-hdr h2{margin:0 0 4px;font-size:17px;color:#142b4a}
+.print-sheet-meta{font-size:12px;color:#334155;line-height:1.5}
+.print-card{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:0 0 10px;background:#fff;break-inside:avoid;page-break-inside:avoid}
+.print-card.card-wrong{border-left:4px solid #dc2626}
+.print-card.card-correct{border-left:4px solid #16a34a}
+.print-card.card-skip{border-left:4px solid #d97706}
+@media print{
+  @page{margin:10mm 11mm}
+  body,html{background:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;padding:0!important;margin:0!important}
+  header.top,#home,#setup,#exam,#result,.foot,.bottom-bar,.drawer-backdrop{display:none!important}
+  .wrap{max-width:none!important;padding:0!important;margin:0!important}
+  #printArea{display:block!important}
+  .print-card .solution-question{background:#f8faff!important;padding:8px 10px;margin-bottom:7px;font-size:13.5px}
+  .print-card .solution-option{padding:6px 8px 6px 38px;margin-bottom:4px;font-size:12.5px}
+  .print-card .solution-option.correct::after{content:' ✔ સાચો';font-weight:800;color:#15803d}
+  .print-card .solution-option.user-incorrect::after{content:' ✘ તમારો જવાબ';font-weight:800;color:#b91c1c}
+  .print-card .solution-explanation{margin-top:8px;padding:8px 10px;font-size:12.5px}
+  .print-card .solution-explanation-content{font-size:12.5px;white-space:pre-line}
+  .print-card .q-img{max-height:310px;width:auto;max-width:100%;display:block;margin:4px auto}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>એકમ 9 · ડેરી વિજ્ઞાન</h1>
+  <p>2 પ્રકરણ · 146 પ્રશ્નો · No Time Limit + પ્રશ્ન મુજબ સમય + ખોટા જવાબની સમજૂતી</p>
+</header>
+
+<main class="wrap">
+  <!-- HOME: Subject Selection -->
+  <section id="home" class="panel">
+    <b>પરીક્ષા શરૂ કરવા વિષય (Subject / એકમ) પસંદ કરો</b>
+    <p class="muted">કોઈ સમય મર્યાદા નથી · દરેક પ્રશ્નનો સમય અલગથી નોંધાશે · Full Test અથવા 50-50 MCQ ના સેટ અને Randomize વિકલ્પ ઉપલબ્ધ છે.</p>
+    <div id="subjGrid" class="subjgrid"></div>
+  </section>
+
+  <!-- SETUP: Range (Full vs 50 MCQ), Chapter & Randomize -->
+  <section id="setup" class="panel hidden">
+    <div class="setup-head">
+      <div>
+        <div class="tag" id="setupUnitTag"></div>
+        <h2 id="setupTitle" style="margin:4px 0;font-size:19px;color:#142b4a"></h2>
+        <div class="muted" id="setupMeta"></div>
+      </div>
+      <button class="btn secondary" id="backFromSetup">← બધા વિષયો</button>
+    </div>
+
+    <div class="setup-group">
+      <label class="setup-label" for="chapterSelect">પ્રકરણ પસંદ કરો (Chapter Filter):</label>
+      <select id="chapterSelect" class="select-box"></select>
+    </div>
+
+    <div class="setup-group">
+      <span class="setup-label">પ્રશ્નોની સંખ્યા / મોડ પસંદ કરો (Full Test અથવા 50 MCQ ના ક્રમિક સેટ):</span>
+      <div id="batchGrid" class="batch-grid"></div>
+    </div>
+
+    <div class="setup-group">
+      <span class="setup-label">વધારાના વિકલ્પો (Test Options):</span>
+      <div class="toggle-row">
+        <label class="chk-card"><input type="checkbox" id="optRandom"> પ્રશ્નોનો ક્રમ રેન્ડમ કરો (Randomize MCQs)</label>
+        <label class="chk-card"><input type="checkbox" id="optNeg" checked> નેગેટિવ માર્કિંગ (+1 / −0.25)</label>
+        <label class="chk-card"><input type="checkbox" id="optAutoNext"> વિકલ્પ પસંદ કરતા જ આગળનો પ્રશ્ન (Auto Next)</label>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="startTestBtn" style="font-size:15px;padding:12px 24px">પરીક્ષા શરૂ કરો (Start Test) →</button>
+      <button type="button" class="pdf-btn" id="exportSetupPdfBtn">📥 પસંદ કરેલ પ્રશ્નો PDF ડાઉનલોડ</button>
+    </div>
+  </section>
+
+  <!-- EXAM -->
+  <section id="exam" class="hidden">
+    <div class="exam-sticky">
+      <div class="exam-top-row">
+        <div class="exam-top-left">
+          <div class="exam-top-title" id="examTitle">Test</div>
+          <div class="exam-top-sub">
+            <span id="examMeta"></span>
+            <span id="progress"></span>
+          </div>
+        </div>
+        <div class="exam-top-right">
+          <div class="qtimer" id="qTimerDisplay">00:00</div>
+          <div class="timer" id="totalTimerDisplay">00:00:00</div>
+          <button class="top-icon-btn" id="openPaletteBtn" title="બધા પ્રશ્નો">☰ Grid</button>
+          <button class="top-submit-btn" id="submit">Submit</button>
+        </div>
+      </div>
+      <div class="qstrip-bar">
+        <div id="qStrip" class="qstrip"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:8px">
+      <div id="sections" class="sections"></div>
+      <div class="bar">
+        <span class="tag" id="sectionLabel"></span>
+        <span class="tag" id="qLabel" style="color:var(--primary);font-size:13px"></span>
+      </div>
+      <div id="questionStage" class="q-stage">
+        <div id="question"></div>
+      </div>
+      <div class="swipe-hint">ટિપ: ફોનમાં ડાબે/જમણે Swipe કરીને અથવા નીચેના બટનથી સરળતાથી પ્રશ્ન બદલી શકો છો</div>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="bottom-inner">
+        <button class="bbtn bbtn-prev" id="prev">‹ પાછળ</button>
+        <button class="bbtn bbtn-clear" id="clearAns" title="જવાબ સાફ કરો">Clear</button>
+        <button class="bbtn bbtn-mark" id="markReview" title="બાદમાં જોવા માટે માર્ક કરો">★</button>
+        <button class="bbtn bbtn-next" id="saveNext">Save &amp; Next ›</button>
+      </div>
+    </div>
+
+    <!-- Slide-up Palette Drawer -->
+    <div id="paletteOverlay" class="drawer-backdrop hidden">
+      <div class="drawer-sheet" role="dialog" aria-label="Question Palette">
+        <div class="drawer-head">
+          <b style="font-size:15px;color:#142b4a" id="paletteTitle">પ્રશ્ન નેવિગેટર</b>
+          <button class="btn secondary" id="closePaletteBtn" style="min-height:36px;padding:6px 12px;font-size:13px">✕ બંધ કરો</button>
+        </div>
+        <div class="drawer-legend" id="paletteLegend"></div>
+        <div class="drawer-filters" id="paletteFilters"></div>
+        <div class="sections" id="drawerChapters" style="padding:2px 0"></div>
+        <div class="palette-scroll">
+          <div id="paletteGrid" class="palette-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT & REVIEW -->
+  <section id="result" class="panel hidden">
+    <div id="scoreBox" class="score-hero"></div>
+    <div class="actions">
+      <button class="btn secondary" id="backHome">બધા વિષયો પર પાછા જાઓ</button>
+      <button class="btn" id="retakeSetup">ફરીથી આ વિષય સેટ કરો</button>
+    </div>
+    <div id="pdfBar" class="pdf-bar">
+      <span class="pdf-bar-lbl">📥 Direct PDF Download:</span>
+      <button type="button" class="pdf-btn pdf-wrong" id="exportWrongPdfBtn">📥 ખોટા પ્રશ્નો PDF ડાઉનલોડ (Wrong Revision)</button>
+      <button type="button" class="pdf-btn pdf-all" id="exportAllPdfBtn">📥 બધા પ્રશ્નો PDF ડાઉનલોડ (All + Solutions)</button>
+      <button type="button" class="pdf-btn" id="printFallbackBtn" title="બ્રાઉઝર Print ડાયલોગ દ્વારા Save as PDF">🖨 Print / Save PDF</button>
+    </div>
+    <div id="filterBar" class="filter-bar"></div>
+    <div id="review"></div>
+  </section>
+
+  <!-- DEDICATED PRINT / PDF SHEET -->
+  <section id="printArea" aria-hidden="true"></section>
+
+  <div class="foot">FSO All PYQs (ગુજરાત + FSSAI + અન્ય રાજ્યો) · કોઈ સમય મર્યાદા નથી · દરેક પ્રશ્નનો સમય અને ખોટા જવાબની સમજૂતી Submit પછી જોવા મળશે.</div>
+</main>
+
+<script>
+const DB = {"units":[{"id":9,"title":"એકમ 9 · ડેરી વિજ્ઞાન","chapters":[25,26]}],"chapters":{"25":{"title":"દૂધનું વિજ્ઞાન, પરીક્ષણ અને ધોરણો","questions":[{"n":1,"q":"દૂધમાં ઇમલ્સિફાયર (emulsifying agent) તરીકે શું કામ કરે છે?","o":["લેક્ટિક એસિડ","ચરબી","લેક્ટોઝ","કેસીન"],"a":3,"exp":"દૂધમાં કેસીન (અને વ્હે પ્રોટીન) ચરબીના ગોળાની સપાટી પર ગોઠવાઈ ઇમલ્શન સ્થિર રાખે છે, એટલે તે કુદરતી ઇમલ્સિફાયર છે. પ્રોટીનમાં પાણી ગમતો અને ન ગમતો બંને ભાગ હોવાથી તે તેલ-પાણીની સરહદ પર આવરણ બનાવે છે; લેક્ટોઝ અને લેક્ટિક એસિડમાં આ ગુણ નથી.","exam":"GMC 2024"},{"n":2,"q":"દૂધમાં ભેળસેળ શોધવાની ચોક્કસ પદ્ધતિ શું માપીને થાય છે?","o":["વિશિષ્ટ ગુરુત્વ","સપાટી તાણ","ઠારબિંદુ","સ્નિગ્ધતા"],"a":2,"exp":"દૂધનું ઠારબિંદુ (આશરે −0.525 થી −0.555 °C) લેક્ટોઝ અને ઓગળેલા ક્ષાર પર આધારિત અને લગભગ સ્થિર છે; પાણી ઉમેરતાં તે 0 °C તરફ ખસે છે. એટલે ક્રાયોસ્કોપ સૌથી ચોક્કસ છે; વિશિષ્ટ ગુરુત્વને તો મલાઈ કાઢી પાણી ઉમેરીને છેતરી શકાય.","exam":"GMC 2024"},{"n":3,"q":"દૂધના ઘટકોના વિશ્લેષણ માટે વપરાતું મિલ્કોસ્કેન (Milko scan) કયા સિદ્ધાંત પર આધારિત છે?","o":["પ્રકાશનું પારગમન (Light transmittance)","ઇન્ફ્રારેડ ઊર્જાનું શોષણ","દૃશ્ય પ્રકાશ ઊર્જાનું શોષણ","અલ્ટ્રાવાયોલેટ ઊર્જાનું શોષણ"],"a":1,"exp":"મિલ્કોસ્કેન Mid-IR/FTIR શોષણ પર કામ કરે છે: ચરબી (C=O, C–H), પ્રોટીન (પેપ્ટાઇડ બંધ) અને લેક્ટોઝ (O–H) જુદી તરંગલંબાઈ શોષે છે, એટલે તે ચરબી, પ્રોટીન, લેક્ટોઝ, TS અને SNF એકસાથે માપે છે.","exam":"GMC 2024"},{"n":4,"q":"FSS (ખાદ્ય ઉત્પાદન ધોરણો અને ખાદ્ય ઉમેરણદ્રવ્યો) નિયમનો, 2011 મુજબ સ્કિમ્ડ દૂધમાં દૂધના ચરબી સિવાયના ઘન પદાર્થ (SNF) કેટલાથી ઓછા ન હોવા જોઈએ?","o":["8.3%","8.7%","9.0%","9.2%"],"a":1,"exp":"સ્કિમ્ડ દૂધમાં ચરબી 0.5%થી વધુ નહીં અને SNF ઓછામાં ઓછું 8.7% હોવું જોઈએ. 8.3% ગાયના દૂધનું અને 9.0% ડબલ ટોન્ડ/ભેંસના દૂધનું SNF ધોરણ છે, એટલે તે વિકલ્પ ગૂંચવી શકે.","exam":"GMC 2024"},{"n":5,"q":"FSS (ખાદ્ય ઉત્પાદન ધોરણો અને ખાદ્ય ઉમેરણદ્રવ્યો) નિયમનો, 2011 મુજબ ‘લો લેક્ટોઝ દૂધ’ (Low lactose milk)માં લેક્ટોઝ કેટલા ટકાથી ઓછો હોવો જોઈએ?","o":["0.1","2","1.0","0.2"],"a":2,"exp":"લો લેક્ટોઝ દૂધમાં લેક્ટોઝ 1%થી ઓછો હોવો જોઈએ. 0.1%ની મર્યાદા ‘લેક્ટોઝ ફ્રી’ દૂધની છે, એટલે બંને ભેળવશો નહીં. બંનેમાં ચરબી અને SNF મૂળ દૂધના વર્ગ પ્રમાણે જ રહે છે.","exam":"GMC 2024 · GMC 2021"},{"n":6,"q":"પાણીમાં ભેળસેળ (દૂધમાં ઉમેરેલું પાણી) શોધવાની સૌથી ચોક્કસ પદ્ધતિ કઈ છે?","o":["ઠારબિંદુ પદ્ધતિ","લેક્ટોમીટર પદ્ધતિ","હાઇડ્રોમીટર પદ્ધતિ","ઉત્કલનબિંદુ પદ્ધતિ"],"a":0,"exp":"દૂધનું ઠારબિંદુ લગભગ સ્થિર (આશરે −0.525 થી −0.555 °C) રહે છે અને પાણી ઉમેરતાં 0 °C તરફ ખસે છે, એટલે ક્રાયોસ્કોપ પદ્ધતિ સૌથી ચોક્કસ છે. લેક્ટોમીટરને મલાઈ કાઢી પાણી ઉમેરીને છેતરી શકાય.","exam":"GMC 2021"},{"n":7,"q":"દૂધના SNFમાં નીચેનામાંથી શેનો સમાવેશ થતો નથી?","o":["ચરબી","શર્કરા","પ્રોટીન","ખનિજ"],"a":0,"exp":"SNFમાં ચરબી આવતી નથી; નામ જ Solids Not Fat છે. SNF = પ્રોટીન + લેક્ટોઝ + ખનિજ (રાખ) + નાના ઘટક, અને કુલ ઘન (TS) = ચરબી + SNF.","exam":"GMC 2021"},{"n":8,"q":"ક્રાયોસ્કોપનો ઉપયોગ દૂધમાં શેની ભેળસેળ શોધવા થાય છે?","o":["પાણી","ન્યુટ્રલાઇઝર","સ્ટાર્ચ","પ્રિઝર્વેટિવ"],"a":0,"exp":"ક્રાયોસ્કોપ દૂધમાં ઉમેરેલું પાણી શોધવા વપરાય છે. તે ઠારબિંદુ માપે છે, અને ઠારબિંદુ દૂધનો સૌથી સ્થિર ગુણ છે; પાણી % = (T − T ′ )/T × 100. ન્યુટ્રલાઇઝર રોઝોલિક એસિડ કસોટીથી અને સ્ટાર્ચ આયોડિન કસોટીથી પકડાય છે.","exam":"GMC 2021"},{"n":9,"q":"દૂધમાં પાણીની ભેળસેળ શેનાથી શોધાય છે?","o":["કુલ એસિડિટી","આલ્કોહોલ-એલિઝરિન કસોટી","લેક્ટોમીટર","ઇથેનોલ કસોટી"],"a":2,"exp":"પાણી ઉમેરતાં દૂધની ઘનતા ઘટે છે અને લેક્ટોમીટરનું CLR નીચું (ગાયના દૂધમાં 26થી નીચે) આવે છે. આલ્કોહોલ, આલ્કોહોલ-એલિઝરિન અને એસિડિટી કસોટીઓ ખટાશ અને ગરમી સ્થિરતા બતાવે છે, પાણી નહીં.","exam":"GMC 2021"},{"n":10,"q":"દૂધની ગરમી સ્થિરતા (heat stability) શેના પરથી નક્કી થાય છે?","o":["ઠારબિંદુ","COB","MBRT","લેક્ટોમીટર"],"a":1,"exp":"COB (Clot-on-Boiling)માં 5 મિ.લિ. દૂધ ઉકળતા પાણીમાં આશરે 5 મિનિટ રાખી જોવાય કે તે ફાટે છે કે નહીં; ફાટે તો દૂધ પાશ્ચરાઇઝેશન સહન નહીં કરે. MBRT જીવાણુનો ભાર બતાવે છે, ગરમી સ્થિરતા નહીં.","exam":"GMC 2021"},{"n":11,"q":"દૂધની ચરબી માપવા વપરાતું મિલ્કો-ટેસ્ટર કયા સિદ્ધાંત પર આધારિત છે?","o":["પ્રકાશ શોષણ","પ્રકાશ પ્રકીર્ણન (Light scattering)","પ્રકાશ પ્રવેશ","પ્રકાશ વક્રીભવન"],"a":1,"exp":"મિલ્કો-ટેસ્ટરમાં હોમોજિનાઇઝ કરેલા ચરબીના ગોળા પ્રકાશ ફેલાવે છે (પ્રકીર્ણન), અને ફેલાવો ચરબીના પ્રમાણમાં હોય છે; તે ફક્ત ચરબી માપે છે. મિલ્કોસ્કેન ઇન્ફ્રારેડ શોષણ પર અને EkoMilk અલ્ટ્રાસાઉન્ડ પર ચાલે છે.","exam":"GMC 2021"},{"n":12,"q":"માવા (khoa), દૂધ વગેરેમાં સ્ટાર્ચની હાજરી શોધવા કયું દ્રાવણ વાપરી શકાય?","o":["નાઇટ્રિક એસિડ","આયોડિન","વિજ્સ (Wijs) દ્રાવણ","ફેહલિંગ દ્રાવણ"],"a":1,"exp":"નમૂનો ઉકાળી ઠંડો કરી 2–3 ટીપાં આયોડિન નાખતાં સ્ટાર્ચ હોય તો વાદળી રંગ આવે. વિજ્સ દ્રાવણ તેલનું આયોડિન મૂલ્ય માપવા અને ફેહલિંગ રિડ્યુસિંગ શર્કરા માટે છે.","exam":"GMC 2021"},{"n":13,"q":"FSS (ખાદ્ય ઉત્પાદન ધોરણો અને ખાદ્ય ઉમેરણદ્રવ્યો) નિયમનો, 2011ની જોગવાઈ મુજબ દૂધમાં કુલ યુરિયા કેટલા ppmથી વધુ ન હોવો જોઈએ?","o":["1000","70","700","800"],"a":2,"exp":"દૂધમાં કુલ યુરિયાની મર્યાદા 700 ppm છે. દૂધમાં કુદરતી યુરિયા (આશરે 200–400 ppm) પણ હોય છે, એટલે ફક્ત યુરિયા મળવું ભેળસેળ નથી; મર્યાદા વટાવે ત્યારે ધોરણ ભંગ ગણાય. યુરિયા DMAB કસોટીથી પકડાય છે.","exam":"GMC 2021"},{"n":14,"q":"FSS અધિનિયમ મુજબ સ્ટાન્ડર્ડાઇઝ્ડ દૂધમાં કેટલી ચરબી અને SNF હોવાં જોઈએ?","o":["5.0% ચરબી અને 8.5% SNF","4.5% ચરબી અને 8.5% SNF","5.0% ચરબી અને 9.5% SNF","4.5% ચરબી અને 9.5% SNF"],"a":1,"exp":"સ્ટાન્ડર્ડાઇઝ્ડ દૂધમાં ઓછામાં ઓછી 4.5% ચરબી અને 8.5% SNF હોવાં જોઈએ; મિશ્ર દૂધનું ધોરણ પણ આ જ છે. ધ્યાન રાખજો, આ ધોરણ અધિનિયમમાં નહીં પણ FSS (ખાદ્ય ઉત્પાદન ધોરણો અને ખાદ્ય ઉમેરણદ્રવ્યો) નિયમનો, 2011ના પ્રકરણ 2.1માં છે.","exam":"GMC 2021"},{"n":15,"q":"દૂધમાં ઉમેરેલી ખાંડ શું ગણાય છે?","o":["ભેળસેળ પદાર્થ (Adulterant)","સંરક્ષક (Preservative)","ઉમેરણ (Additive)","ઉપરનામાંથી એક પણ નહીં"],"a":0,"exp":"દૂધમાં ઉમેરેલી ખાંડ ભેળસેળ ગણાય. FSSAI ધોરણ મુજબ પ્રવાહી દૂધમાં બહારથી કંઈ ઉમેરવાની છૂટ નથી; પાણી ઉમેર્યા પછી ઘટેલું લેક્ટોમીટર રીડિંગ અને SNF ઊંચાં બતાવવા ખાંડ નાખવામાં આવે છે. તે રેસોર્સિનોલ (સેલિવાનોફ) કસોટીમાં લાલ રંગથી પકડાય છે. ગળ્યા કન્ડેન્સ્ડ દૂધમાં ખાંડ ઘટક છે, ભેળસેળ નહીં; પણ સાદા દૂધમાં તે ન સંરક્ષક છે, ન માન્ય ઉમેરણ.","exam":"GMC 2021 · FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":16,"q":"દૂધનું સરેરાશ ઉત્કલનબિંદુ કેટલું છે?","o":["100–101 °C","105–110 °C","115–117 °C","102–105 °C"],"a":0,"exp":"દૂધમાં ઓગળેલા લેક્ટોઝ અને ક્ષારને કારણે ઉત્કલનબિંદુ પાણી કરતાં સહેજ વધુ, આશરે 100.17 °C (100–101 °C) હોય છે.","exam":"GSSSB 2018"},{"n":17,"q":"દૂધમાં નીચેનામાંથી કોના કણનું કદ સૌથી મોટું છે?","o":["લેક્ટોઝ","કેસીન મિસેલ","ચરબીના ગોળા (Fat globule)","ફ્રુક્ટોઝ"],"a":2,"exp":"ચરબીના ગોળા 0.1–15 µm (સરેરાશ 3–4 µm)ના છે, જ્યારે કેસીન મિસેલ ફક્ત 50–500 nm અને લેક્ટોઝ 1 nmથી નાના અણુ છે. ફ્રુક્ટોઝ દૂધની શર્કરા જ નથી.","exam":"GSSSB 2018"},{"n":18,"q":"દૂધનો સૌથી વધુ બદલાતો (most variable) ઘટક કયો છે?","o":["પ્રોટીન","ચરબી","લેક્ટોઝ","ખનિજ"],"a":1,"exp":"જાતિ, ઓલાદ, ખોરાક, ઋતુ, દોહનનો અંતરાલ અને fore milk/strippings પ્રમાણે ચરબી સૌથી વધુ બદલાય છે. લેક્ટોઝ સૌથી ઓછો બદલાતો ઘટક છે, કારણ કે તે ઓસ્મોટિક દબાણ જાળવે છે.","exam":"GSSSB 2018"},{"n":19,"q":"સામાન્ય ગાય-ભેંસ (bovine) દૂધમાં પ્રોટીન આશરે કેટલું હોય છે?","o":["7.5%","5.5%","3.5%","9.5%"],"a":2,"exp":"ગાય-ભેંસના દૂધમાં પ્રોટીન આશરે 3.5% છે: ગાયમાં 3.2–3.5% અને ભેંસમાં 3.8–4.2%, અને તેમાંથી આશરે 80% કેસીન છે. 5.5% જેટલું પ્રોટીન ઘેટાંના દૂધમાં હોય છે.","exam":"GSSSB 2018"},{"n":20,"q":"દૂધનું ઠારબિંદુ કેટલું છે?","o":["0 °C","−0.55 °C","−1 °C","−1.55 °C"],"a":1,"exp":"ઓગળેલાં લેક્ટોઝ અને ક્ષાર ઠારબિંદુ નીચું લાવે છે; સામાન્ય ગાળો −0.525 થી −0.555 °C (સરેરાશ આશરે −0.54 °C). 0 °C શુદ્ધ પાણીનું ઠારબિંદુ છે; પાણી ઉમેરતાં દૂધનું ઠારબિંદુ તે તરફ ખસે.","exam":"GSSSB 2018"},{"n":21,"q":"દૂધ અને દૂધની બનાવટોમાં મુખ્ય વાયુ ઉત્પન્ન કરનારા જીવાણુઓમાં નીચેનામાંથી કયો નથી?","o":["Clostridium spp.","કેટલીક Bacillus spp.","કોલિફોર્મ બેક્ટેરિયા","Lactobacillus spp."],"a":3,"exp":"Lactobacillus મુખ્ય વાયુ બનાવનાર નથી. મોટા ભાગના Lactobacillus લેક્ટોઝમાંથી ફક્ત લેક્ટિક એસિડ બનાવે છે (હોમોફર્મેન્ટેટિવ), ગેસ નહીં. દૂધમાં CO₂ અને H₂ બનાવનાર મુખ્ય જીવાણુ કોલિફોર્મ, Clostridium (ચીઝમાં late blowing) અને કેટલીક Bacillus જાતિઓ છે, અને યીસ્ટ પણ ગેસ બનાવે છે. ટૂંકમાં: ગેસ = કોલિફોર્મ અને Clostridium, ખટાશ = લેક્ટિક એસિડ બેક્ટેરિયા.","exam":"FSSAI TO 01-10-2022"},{"n":22,"q":"આખા દૂધની વિશિષ્ટ ઘનતા (speciﬁc gravity) કેટલી હોય છે?","o":["1.0660","1.3085","1.0320","1.0913"],"a":2,"exp":"આખા દૂધની વિશિષ્ટ ઘનતા આશરે 1.032 હોય છે; સામાન્ય ગાળો 1.028–1.034, ગાયમાં 1.028–1.030 અને ભેંસમાં 1.030–1.032 આસપાસ. ચરબી ઘનતા ઘટાડે અને SNF વધારે, એટલે મલાઈ કાઢતાં ઘનતા વધે અને પાણી ઉમેરતાં ઘટે. 1.3 જેવો આંકડો દૂધના વક્રીભવનાંક (આશરે 1.34) સાથે ગૂંચવણ કરાવે છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":23,"q":"દૂધમાં પાણીની ભેળસેળ શું માપીને શોધી શકાય છે?","o":["કુલ ચરબીનું પ્રમાણ","ઠારબિંદુમાં ઘટાડો (Depression in the freezing point)","SNFનું પ્રમાણ","ફેટી એસિડની રચના"],"a":1,"exp":"પાણીની ભેળસેળ ઠારબિંદુમાં થતા ફેરફાર પરથી શોધી શકાય. દૂધનું ઠારબિંદુ લેક્ટોઝ અને ઓગળેલા ક્ષાર પર આધાર રાખે છે, એટલે લગભગ સ્થિર (આશરે −0.525 થી −0.555 °C) રહે છે; પાણી ઉમેરતાં તે 0°C તરફ ખસે છે. ચરબી અને SNF તો પ્રાણી, ખોરાક અને ઋતુ પ્રમાણે કુદરતી રીતે બદલાય, એટલે તે ફક્ત શંકા ઊભી કરે, પુષ્ટિ નહીં. ઉમેરેલું પાણી % = (T − T ′ )/T × 100.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":24,"q":"દૂધમાં સામાન્ય રીતે કોની ભેળસેળ થાય છે?","o":["કોલ ટાર રંગો (Coal tar dyes)","પાણી અને સ્ટાર્ચ","રેતી","સાઇટ્રિક એસિડ"],"a":1,"exp":"દૂધમાં સૌથી સામાન્ય ભેળસેળ પાણી અને સ્ટાર્ચની છે. પાણી ઉમેર્યા પછી ઘટેલી ઘનતા અને SNF સરભર કરવા સ્ટાર્ચ, ખાંડ, યુરિયા કે મીઠું નાખવામાં આવે છે. સ્ટાર્ચ આયોડિન કસોટીમાં વાદળી રંગ આપે છે, અને પાણી ઠારબિંદુ કે લેક્ટોમીટરથી પકડાય. કોલ ટાર રંગ મીઠાઈ-મસાલામાં અને રેતી અનાજ-મસાલામાં મળતી ભેળસેળ છે.","exam":"FSSAI TO 31-03-2022"},{"n":25,"q":"દૂધમાં SNF એટલે શું?","o":["Safe Nutritious Food","Skimmed-N-Fresh","Solids Not Fat","Saturated Not Fat"],"a":2,"exp":"SNF એટલે Solids Not Fat: દૂધના કુલ ઘન પદાર્થમાંથી ચરબી બાદ કરતાં જે બચે તે, એટલે લેક્ટોઝ (આશરે 4.7%), પ્રોટીન (આશરે 3.3%) અને ખનિજ (આશરે 0.7%). SNF = કુલ ઘન − ચરબી, અને તે રિચમન્ડ સૂત્રથી લેક્ટોમીટર રીડિંગ અને ચરબી પરથી ગણી શકાય. FSSAIએ દરેક દૂધ વર્ગ માટે લઘુતમ ચરબી અને લઘુતમ SNF બંને નક્કી કર્યાં છે.","exam":"FSSAI TO 31-03-2022"},{"n":26,"q":"દૂધમાં સપાટીની ચીકણાશ (surface ropiness) કોના કારણે થાય છે?","o":["Alcaligenes viscolactis","Leuconostoc spp.","Clostridium perfringens","Pseudomonas ﬂuorescens"],"a":0,"exp":"સપાટીની ચીકણાશ Alcaligenes viscolactis કરે છે. આ જીવાણુ ઠંડા તાપમાને દૂધની સપાટી પર ચીકણો શ્લેષ્મ (capsular slime) બનાવે છે, અને મુખ્યત્વે પાણી અને વાસણોમાંથી આવે છે. Leuconostoc ખાંડના દ્રાવણ-શાકભાજીમાં ડેક્સ્ટ્રાનથી ચીકણાશ લાવે, Pseudomonas ﬂuorescens ચરબી-પ્રોટીન તોડી કડવાશ લાવે અને C. perfringens ખોરાકજન્ય ઝેરનો જીવાણુ છે. યાદ રાખો: સપાટી ropy = Alcaligenes viscolactis; આખું દૂધ ropy = Klebsiella, કેટલાક Lactococcus.","exam":"FSSAI TO 31-03-2022"},{"n":27,"q":"દૂધમાં બળેલો (burnt) કે કેરેમલ જેવો સ્વાદ કોના કારણે થાય છે?","o":["Streptococcus lactis var. maltigenes","Saccharomyces cerevisiae var. ellipsoideus","Clostridium thermosaccharolyticum","Brevibacterium erythrogenes"],"a":0,"exp":"બળેલો કે કેરેમલ જેવો સ્વાદ Streptococcus lactis var. maltigenes (હવે Lactococcus lactis subsp. lactis biovar maltigenes) લાવે છે. તે લ્યુસિનમાંથી 3-મિથાઇલબ્યુટેનાલ બનાવે છે, જે દૂધને માલ્ટ જેવો કે બળેલો સ્વાદ આપે છે. Brevibacterium erythrogenes લાલ રંગ કરે, Clostridium thermosaccharolyticum ડબ્બાબંધ ખોરાકમાં ‘hard swell’ બગાડ કરે અને Saccharomyces ellipsoideus વાઇન યીસ્ટ છે. યાદ રાખો: maltigenes = malty/burnt ﬂavour.","exam":"FSSAI CFSO 30-03-2022"},{"n":28,"q":"ભારતમાં કાચા અને પાશ્ચરાઇઝ્ડ મિશ્ર દૂધ (mixed milk) માટે દૂધની ચરબી અને SNFની ટકાવારી કેટલી છે?","o":["અનુક્રમે 4.5 અને 8.5","અનુક્રમે 3.0 અને 8.5","અનુક્રમે 3.5 અને 8.5","અનુક્રમે 3.0 અને 9.0"],"a":0,"exp":"મિશ્ર દૂધમાં ઓછામાં ઓછી 4.5% ચરબી અને 8.5% SNF જોઈએ (FSSAI ધોરણ, ઉપ-નિયમન 2.1.1); સ્ટાન્ડર્ડાઇઝ્ડ દૂધના આંકડા પણ આ જ છે. 3.0 અને 8.5 ટોન્ડ દૂધના આંકડા છે, એટલે તે વિકલ્પ ગૂંચવી શકે. યાદ રાખો: મિશ્ર = સ્ટાન્ડર્ડાઇઝ્ડ = 4.5/8.5.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-I"},{"n":29,"q":"લેક્ટોફેરિન (Lactoferrin) લોહતત્ત્વ સાથે જોડાતું ______ છે, જે અનેક ખોરાકજન્ય બેક્ટેરિયાને અવરોધે છે.","o":["Lipoprotein","Glycoprotein","Lactoprotein","Dipeptide"],"a":1,"exp":"લેક્ટોફેરિન ગ્લાયકોપ્રોટીન છે. દૂધના છાશ ભાગનું આ પ્રોટીન મુક્ત લોહતત્ત્વ પકડી લે છે, એટલે બેક્ટેરિયાને વધવા માટે લોહ મળતું નથી; આ રીતે તે કુદરતી જીવાણુરોધી છે. ખીરા (colostrum) અને માનવ દૂધમાં તે ઘણું વધુ હોય છે. દૂધની કુદરતી રક્ષણ પ્રણાલીમાં લેક્ટોફેરિન, લાઇસોઝાઇમ, લેક્ટોપેરોક્સિડેઝ તંત્ર અને ઇમ્યુનોગ્લોબ્યુલિન આવે છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":30,"q":"દૂધમાં નીચેનામાંથી કયા વિટામિનની ઊણપ હોય છે?","o":["A","B સમૂહ (B complex)","C","D"],"a":2,"exp":"દૂધમાં વિટામિન Cની ઊણપ હોય છે; જે થોડું હોય તે પણ ઉકાળવાથી અને પ્રકાશથી નાશ પામે છે. દૂધ વિટામિન Aનો સારો અને B સમૂહ (ખાસ કરીને રિબોફ્લેવિન, B12)નો ઉત્તમ સ્રોત છે. કુદરતી દૂધમાં વિટામિન D પણ ઓછું છે, એટલે ફોર્ટિફિકેશનમાં ઉમેરાય છે; છતાં આવા પ્રશ્નનો પરંપરાગત જવાબ વિટામિન C છે. ટૂંકમાં: દૂધ લોહતત્ત્વ અને વિટામિન Cમાં ગરીબ છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":31,"q":"ગાયના દૂધનો પીળો રંગ કોના કારણે હોય છે?","o":["Xanthophyll","Riboﬂavin","Carotene","Bixin"],"a":2,"exp":"ગાય લીલા ઘાસચારાનું β -કેરોટીન સીધું ચરબીમાં જમા કરે છે, એટલે ગાયનું દૂધ, મલાઈ અને ઘી પીળાશ પડતાં હોય; ભેંસ કેરોટીનને લગભગ પૂરું વિટામિન Aમાં ફેરવે છે, એટલે તેનું દૂધ સફેદ હોય. રિબોફ્લેવિન છાશના પાણીને લીલાશ પડતો પીળો રંગ આપે છે, અને બિક્સિન તો ચીઝ-માખણમાં ઉમેરાતો અન્નાટો રંગ છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":32,"q":"લેક્ટોઝને 100°Cથી વધુ તાપમાને ગરમ કરતાં મુખ્યત્વે કયો એસિડ બને છે?","o":["ઓક્ઝેલિક એસિડ (Oxalic acid)","લેક્ટિક એસિડ (Lactic acid)","લેક્ટોબાયોનિક એસિડ (Lactobionic acid)","ફોર્મિક એસિડ (Formic acid)"],"a":3,"exp":"લેક્ટોઝને 100°Cથી વધુ ગરમ કરતાં મુખ્યત્વે ફોર્મિક એસિડ બને છે. સ્ટરિલાઇઝેશન કે UHT જેવી વધુ ગરમીમાં લેક્ટોઝ તૂટે છે, એટલે ગરમ કરેલા દૂધની એસિડિટી થોડી વધે અને pH ઘટે. લેક્ટિક એસિડ તો બેક્ટેરિયાના આથાથી બને છે, અને લેક્ટોબાયોનિક એસિડ લેક્ટોઝના ઓક્સિડેશનથી. ‘લેક્ટોઝ’ શબ્દ જોઈ લેક્ટિક એસિડ પસંદ કરવાની ભૂલ ઘણા કરે છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":33,"q":"દૂધનું પ્રોટીન કેસીન શું છે?","o":["ન્યુક્લિયોપ્રોટીન (Nucleoprotein)","ગ્લાયકોપ્રોટીન (Glycoprotein)","ફોસ્ફોપ્રોટીન (Phosphoprotein)","લિપોપ્રોટીન (Lipoprotein)"],"a":2,"exp":"કેસીન ફોસ્ફોપ્રોટીન છે. તેના સેરીન એમિનો એસિડ સાથે ફોસ્ફેટ જૂથ જોડાયેલા હોય છે; આ ફોસ્ફોસેરીન કેલ્શિયમ પકડે છે અને કેલ્શિયમ ફોસ્ફેટ સાથે કેસીન મિસેલ બને છે. κ -કેસીનમાં શર્કરા જૂથ હોવાથી તે થોડું ગ્લાયકોપ્રોટીન જેવું છે, પણ આખા કેસીનનું વર્ગીકરણ ફોસ્ફોપ્રોટીન જ છે. યાદ રાખો: દૂધમાં કેસીન અને ઈંડાંની જરદીમાં ફોસ્વિટિન, બંને ફોસ્ફોપ્રોટીન.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":34,"q":"દૂધમાં યુરિયા શું વધારવા ઉમેરાય છે?","o":["જાડાપણું (Thickness)","સંગ્રહ-આયુ (Shelf-life)","નાઇટ્રોજનનું પ્રમાણ","ચમક (Brightness)"],"a":2,"exp":"યુરિયા દૂધમાં નાઇટ્રોજનનું પ્રમાણ વધારવા ઉમેરાય છે. પ્રોટીન નાઇટ્રોજન માપીને (Kjeldahl, N × 6.38) ગણાય છે; યુરિયામાં નાઇટ્રોજન ઘણો હોવાથી પ્રોટીન અને SNF ખોટી રીતે વધુ દેખાય છે, અને પાણીવાળું કે કૃત્રિમ દૂધ ધોરણમાં બેસતું લાગે. યુરિયા જાડાપણું કે સંગ્રહ-આયુ વધારતો નથી. તે DMAB (p-ડાયમિથાઇલએમિનોબેન્ઝાલ્ડિહાઇડ) કસોટીમાં પીળા રંગથી પકડાય; કુદરતી દૂધમાં પણ આશરે 200–400 ppm યુરિયા હોય છે, એટલે FSSAIએ કુલ યુરિયાની મર્યાદા 700 ppm રાખી છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":35,"q":"દૂધમાં પાણીની ભેળસેળને નિરુત્સાહિત કરતી દૂધની કિંમત પદ્ધતિ કઈ છે? 1. i. વજન પ્રમાણે ચુકવણી 2. ii. દૂધના ઉપયોગ પ્રમાણે ચુકવણી 3. iii. દૂધની ચરબીના પ્રમાણ પ્રમાણે ચુકવણી","o":["ફક્ત i","ફક્ત i અને ii","ફક્ત iii","ફક્ત ii"],"a":2,"exp":"સાચો જવાબ ‘ફક્ત iii’ છે: ચરબીના પ્રમાણ પ્રમાણે ચુકવણી. પાણી ઉમેરતાં ચરબી % ઘટે છે અને દર પણ ઘટે છે, એટલે ભેળસેળથી ઉત્પાદકને કોઈ ફાયદો નથી; આજે તો ચરબી અને SNF બંને પ્રમાણે ચુકવણી (બે-ધરી પદ્ધતિ) થાય છે, અને ગામની દૂધ મંડળીઓ આ જ સિદ્ધાંત પર ચાલે છે. ફક્ત વજન પ્રમાણે ચુકવણીમાં તો પાણી ઉમેરવાથી સીધા વધુ પૈસા મળે, એટલે તે ભેળસેળને ઉત્તેજન આપે છે.","exam":"કેરળ 2025"},{"n":36,"q":"નીચેનામાંથી કઈ કેસીન સબમિસેલ (casein submicelle) જળવિરોધી (hydrophobic) છે? 1. i. alpha-s1-casein 2. ii. beta-casein 3. iii. alpha-s2-casein 4. iv. kappa-casein","o":["ફક્ત i","ફક્ત i અને ii","ફક્ત i, ii અને iii","ઉપરનાં બધાં i, ii, iii અને iv"],"a":2,"exp":"α s1-, β - અને α s2-કેસીન કેલ્શિયમ-સંવેદનશીલ અને જળવિરોધી છે, એટલે મિસેલની અંદર રહે છે. κ -કેસીન સપાટી પર રહે છે; તેનો શર્કરાવાળો છેડો (glycomacropeptide) પાણી ગમતું ‘વાળ જેવું સ્તર’ બનાવી મિસેલને સ્થિર રાખે છે. રેનેટ (chymosin) κ -કેસીનને Phe105- Met106 બંધ પર તોડે ત્યારે મિસેલ જામે છે. યાદ રાખો: κ -કેસીન = રક્ષક, જળપ્રિય.","exam":"કેરળ 2025"},{"n":37,"q":"દૂધની ગરમી સ્થિરતા (heat stability) ઘટાડી શકે તેવાં પરિબળો કયાં છે? 1. i. વિકસેલી એસિડિટી 2. ii. ઊંચા કુલ ઘન પદાર્થ 3. iii. હોમોજિનાઇઝેશન 4. iv. રાસાયણિક સ્થિરકારક (chemical stabilizer) ઉમેરવો","o":["ફક્ત i","ફક્ત i અને ii","ફક્ત i, ii અને iii","ઉપરનાં બધાં i, ii, iii અને iv"],"a":2,"exp":"એસિડિટી વધે તો કેસીન મિસેલનો ઋણ વીજભાર ઘટે અને ગરમીમાં દૂધ જલદી ફાટે (COB પોઝિટિવ). વધુ કુલ ઘન (કન્ડેન્સ્ડ દૂધ)માં પ્રોટીન- કેલ્શિયમ ઘટ્ટ થાય, અને હોમોજિનાઇઝેશનમાં નવા ચરબી ગોળા પર કેસીનનું પડ ચડે; બંનેથી ગરમી સ્થિરતા ઘટે. સોડિયમ સાઇટ્રેટ કે ડાયસોડિયમ ફોસ્ફેટ જેવા સ્થિરકારક મુક્ત કેલ્શિયમ પકડી સ્થિરતા વધારે છે, એટલે iv ખોટું.","exam":"કેરળ 2025"},{"n":38,"q":"દૂધમાં ઉમેરેલો યુરિયા શોધવા માટેનો રીએજન્ટ કયો છે?","o":["Para-phenylenediamine","p-Dimethylaminobenzaldehyde","Barfoed's reagent","Diphenylamine"],"a":1,"exp":"યુરિયા શોધવાનો રીએજન્ટ p-ડાયમિથાઇલએમિનોબેન્ઝાલ્ડિહાઇડ (DMAB) છે. એસિડિક માધ્યમમાં તે યુરિયા સાથે સ્પષ્ટ પીળો રંગ આપે છે; કુદરતી દૂધમાં પણ થોડો યુરિયા હોવાથી આછો પીળો રંગ આવે, એટલે શુદ્ધ નમૂના સાથે સરખાવવું પડે. ડાયફિનાઇલએમાઇન નાઇટ્રેટ (પાણીની ભેળસેળનો સંકેત) માટે, પેરા-ફિનાઇલિનડાયમાઇન પેરોક્સિડેઝ-H₂O₂ માટે અને બારફોડ્સ રીએજન્ટ મોનોસેકેરાઇડ માટે છે.","exam":"કેરળ 2025"},{"n":39,"q":"કૃત્રિમ (synthetic) દૂધની મુખ્ય રચના શું છે?","o":["પાણી, ડિટર્જન્ટ, વનસ્પતિ તેલ અને યુરિયા","પાણી, પ્રોટીન અને ચરબી","ઉપરનાં બધાં","ઉપરનામાંથી એક પણ નહીં"],"a":0,"exp":"કૃત્રિમ દૂધમાં ડિટર્જન્ટ વનસ્પતિ તેલને પાણીમાં ભેળવી દૂધ જેવું સફેદ બનાવે છે, અને યુરિયા SNF-પ્રોટીન વધુ બતાવે છે; ખાંડ, મીઠું અને કોસ્ટિક સોડા પણ નખાય છે. આવું દૂધ FSS અધિનિયમ હેઠળ અસુરક્ષિત ખોરાક છે.","exam":"મેઘાલય 2023"},{"n":40,"q":"આવતા દૂધની ગુણવત્તા ચકાસી તેને સ્વીકારવું કે નકારવું તે નક્કી કરવા કઈ કસોટી કરવામાં આવે છે?","o":["Standard test","Soxhlet test","Quality test","Platform test"],"a":3,"exp":"આ પ્લેટફોર્મ ટેસ્ટ છે. ડેરીના રિસેપ્શન ડોક પર દરેક કેન કે ટેન્કરના દૂધ પર તરત થતી ઝડપી કસોટીઓ: ગંધ-સ્વાદ-દેખાવ (organoleptic), તાપમાન, COB, આલ્કોહોલ, એસિડિટી, લેક્ટોમીટર, ચરબી અને ભેળસેળની પ્રાથમિક તપાસ. તેના પરથી દૂધ સ્વીકારાય કે પાછું મોકલાય. Soxhlet તો ચરબી કાઢવાની પ્રયોગશાળા પદ્ધતિ છે.","exam":"ઝારખંડ 2024 પેપર-I"},{"n":41,"q":"આલ્કલાઇન ફોસ્ફેટેઝ કસોટી કોની સાથે સંકળાયેલી છે?","o":["માંસ","દૂધ","ઘી","દહીં"],"a":1,"exp":"ALP કસોટી પાશ્ચરાઇઝ્ડ દૂધમાં પાશ્ચરાઇઝેશન પૂરતું થયું કે નહીં તે ચકાસે છે; ALP પાશ્ચરાઇઝેશનની શરતોએ નાશ પામે છે અને દૂધના સૌથી ગરમી સહન કરતા રોગકારક કરતાં થોડી વધુ ગરમી સહે છે. ઘીમાં પાણીનો ભાગ નથી અને દહીં ઉકાળેલા દૂધમાંથી બને છે, એટલે તેમના માટે આ કસોટી મુખ્ય નથી.","exam":"ઝારખંડ 2024 પેપર-I"},{"n":42,"q":"દૂધની સ્નિગ્ધતા (viscosity) દૂધના કયા ઘટકને કારણે છે?","o":["આલ્બ્યુમિન","ગ્લોબ્યુલિન","કેસીન","ફૉસ્ફોલિપિડ"],"a":2,"exp":"દૂધની સ્નિગ્ધતા (20 °C પર આશરે 1.5–2.0 mPa·s) મુખ્યત્વે મોટા કેસીન મિસેલથી અને પછી ચરબીના ગોળાથી છે. આલ્બ્યુમિન- ગ્લોબ્યુલિન નાનાં, દ્રાવ્ય છાશ પ્રોટીન છે અને ઓછો ફાળો આપે છે.","exam":"ઝારખંડ 2024 પેપર-II"},{"n":43,"q":"દૂધની વિશિષ્ટ ઘનતા (speciﬁc gravity) કેટલી હોય છે?","o":["1થી વધુ","1","1થી ઓછી","1.5"],"a":0,"exp":"દૂધના ઓગળેલા ઘન પદાર્થ (SNF) પાણી કરતાં ભારે છે, એટલે વિશિષ્ટ ઘનતા હંમેશાં 1થી વધુ: ગાય આશરે 1.028–1.030 અને ભેંસ 1.030– 1.032 (15.5 °C). ચરબી ઘનતા ઘટાડે છે, પણ SNFની અસર વધુ છે.","exam":"ઝારખંડ 2024 પેપર-II"},{"n":44,"q":"વિધાન (A) અને કારણ (R) અંગે સાચો વિકલ્પ પસંદ કરો. વિધાન (A): દૂધનાં મુખ્ય પ્રોટીન કેસીન (casein) અને છાશ પ્રોટીન (whey proteins) છે. કારણ (R): ગાયના દૂધના કુલ પ્રોટીનમાં કેસીન આશરે 20% અને છાશ પ્રોટીન આશરે 80% હોય છે.","o":["A અને R બંને સાચાં છે અને R એ Aની સાચી સમજૂતી છે","A અને R બંને સાચાં છે પણ R એ Aની સાચી સમજૂતી નથી","A સાચું છે પણ R ખોટું છે","A ખોટું છે પણ R સાચું છે"],"a":2,"exp":"A સાચું છે પણ R ખોટું છે. દૂધના પ્રોટીનના બે મુખ્ય જૂથ કેસીન અને છાશ પ્રોટીન છે, એ સાચું. પણ ગાયના દૂધમાં પ્રમાણ ઊલટું છે: કેસીન આશરે 80% અને છાશ પ્રોટીન ( β -લેક્ટોગ્લોબ્યુલિન, α -લેક્ટાલ્બ્યુમિન વગેરે) આશરે 20%. યાદ રાખો: ગાયનું દૂધ ‘કેસીન દૂધ’ (80:20) છે, જ્યારે માનવ દૂધમાં છાશ પ્રોટીન વધુ હોય છે.","exam":"આંધ્રપ્રદેશ 2023"},{"n":45,"q":"આખા ગાયના દૂધમાં 100 ml દીઠ પ્રોટીન અને ચરબીનું પ્રમાણ કેટલું હોય છે?","o":["3.2 g અને 4.5 g","3.9 g અને 5.4 g","4.5 g અને 3.5 g","4.0 g અને 6.5 g"],"a":0,"exp":"ભારતીય ખાદ્ય રચના કોષ્ટક મુજબ ગાયના 100 ml દૂધમાં આશરે 3.2 g પ્રોટીન અને 4.1 g ચરબી છે; વિકલ્પોમાં સૌથી નજીક 3.2 g અને 4.5 g છે. 4.0 g પ્રોટીન અને 6.5 g ચરબી ભેંસના દૂધના આંકડા છે. વિકલ્પ Cમાં આંકડા ઊલટાવેલા છે; ગાયના દૂધમાં ચરબી પ્રોટીન કરતાં વધુ હોય.","exam":"આંધ્રપ્રદેશ 2023"},{"n":46,"q":"દૂધમાં ચીકાશ (ropiness) કરતા બેક્ટેરિયાનો મુખ્ય સ્રોત કયો છે?","o":["હવા","પાણી","વાસણ","પ્રાણી"],"a":1,"exp":"ચીકાશ મુખ્યત્વે Alcaligenes viscolactisના ચીકણા આવરણથી થાય છે, અને આ જીવાણુ મુખ્યત્વે ધોવાના અશુદ્ધ પાણી (અને જમીન)માંથી આવે છે. ધ્યાન રાખજો: કુલ દૂષણનો સૌથી મોટો સ્રોત વાસણ છે, પણ ચીકાશનો મુખ્ય સ્રોત પાણી.","exam":"રાજસ્થાન 2022"},{"n":47,"q":"મેસ્ટાઇટિસ (Mastitis) મુખ્યત્વે કોના કારણે થાય છે?","o":["Clostridiumના બીજાણુ","Staphylococcus aureus","Micrococcus","Enterococcus"],"a":1,"exp":"મેસ્ટાઇટિસ (આંચળનો ચેપ) મુખ્યત્વે બેક્ટેરિયાથી થાય છે, અને ચેપી પ્રકારમાં Staphylococcus aureus મુખ્ય કારણ છે. આવા દૂધમાંથી બનેલાં માવો-પનીરમાં ગરમી-સ્થિર એન્ટેરોટોક્સિનનું જોખમ રહે છે.","exam":"તેલંગાણા 2022"},{"n":48,"q":"દૂધમાંથી મલાઈ કાઢવાથી (skimming) કે સામાન્ય દૂધમાં સ્કિમ દૂધ ઉમેરવાથી શું થાય?","o":["પ્રોટીનના પ્રમાણમાં ફેરફાર","ચરબીના પ્રમાણમાં ફેરફાર","ઉપરનાં બધાં પોષક તત્ત્વોમાં ફેરફાર","કાર્બોહાઇડ્રેટના પ્રમાણમાં ફેરફાર"],"a":1,"exp":"મલાઈ કાઢવી કે સ્કિમ દૂધ ભેળવવું મુખ્યત્વે ચરબી ઘટાડે છે; SNF લગભગ એટલું જ રહે છે. ચરબી ઘટવાથી ઘનતા અને CLR વધે છે, પણ ઠારબિંદુ બદલાતું નથી.","exam":"તેલંગાણા 2022"},{"n":49,"q":"સ્ટાન્ડર્ડાઇઝ્ડ દૂધમાં SNF % કેટલું હોય છે?","o":["9.2","9.7","8.5","4.5"],"a":2,"exp":"સ્ટાન્ડર્ડાઇઝ્ડ દૂધમાં SNF ઓછામાં ઓછું 8.5% અને ચરબી 4.5% હોય છે. 9.0% SNF ભેંસ અને ડબલ ટોન્ડ દૂધ માટે, 8.7% સ્કિમ્ડ દૂધ માટે અને 8.3% ગાયના દૂધ માટે છે. 4.5 આ જ દૂધનો ચરબીનો આંકડો છે, SNFનો નહીં; ઉતાવળમાં તે પસંદ ન થઈ જાય તે જોજો.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":50,"q":"દૂધમાં પાણી કે સ્ટાર્ચ ઉમેર્યાં હોય તો લેક્ટોમીટરનું વાંચન અનુક્રમે ______થી નીચે કે ______થી ઉપર આવે.","o":["34, 38","38, 42","30, 36","26, 32"],"a":3,"exp":"સાચો જવાબ 26 અને 32 છે. શુદ્ધ ગાયના દૂધનું CLR સામાન્ય રીતે 26 અને 32 વચ્ચે રહે છે. પાણી ઘનતા ઘટાડી CLR 26થી નીચે લાવે છે, જ્યારે સ્ટાર્ચ, ખાંડ, મીઠું કે યુરિયા જેવા ઘન પદાર્થ CLR 32થી ઉપર લઈ જાય છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":51,"q":"ચીકણાશ (ropiness) સામાન્ય રીતે કોની સાથે સંકળાયેલી છે?","o":["દૂધ","માંસ","માછલી","શાકભાજી"],"a":0,"exp":"ચીકણાશ (ropiness) સામાન્ય રીતે દૂધ સાથે જોડાયેલી છે. તેમાં દૂધ ચમચીથી ઉપાડતાં તાર ખેંચાય છે; Alcaligenes viscolactis, Klebsiella અને કેટલાક Lactococcus ચીકણું આવરણ (capsule) બનાવે ત્યારે આવું થાય. બ્રેડમાં Bacillus subtilisથી થતો ‘rope’ બગાડ પણ જાણીતો છે, પણ વિકલ્પોમાં દૂધ જ યોગ્ય છે. માંસ-માછલીના બગાડને સામાન્ય રીતે ‘slime’ કહે છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":52,"q":"દૂધ કોનો નબળો સ્રોત છે?","o":["લોહતત્ત્વ (Iron)","થાયમિન (Thiamin)","નિયાસિન (Niacin)","રિબોફ્લેવિન (Riboﬂavin)"],"a":0,"exp":"દૂધ લોહતત્ત્વનો નબળો સ્રોત છે; તેમાં ફક્ત આશરે 0.1–0.2 mg/100 ml લોહ હોય છે, એટલે ફક્ત દૂધ પર રાખેલાં નાનાં બાળકોમાં ‘milk anaemia’ થઈ શકે. દૂધ રિબોફ્લેવિનનો ઉત્તમ સ્રોત છે. નિયાસિન સીધું ઓછું છે, પણ દૂધમાં ટ્રિપ્ટોફન પૂરતું હોવાથી તે નિયાસિન સમતુલ્ય આપે છે. યાદ રાખો: દૂધની બે ઊણપ લોહતત્ત્વ અને વિટામિન C.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":53,"q":"બલ્ક ચિલિંગ સેન્ટર (BCC) મારફતે મેળવાતા કાચા દૂધનું તાપમાન કેટલું કે તેથી ઓછું જાળવવું જોઈએ?","o":["10 °C","8 °C","5 °C","1 °C"],"a":2,"exp":"BCCમાંથી આવતું કાચું દૂધ 5 °C કે ઓછા તાપમાને રાખવું જોઈએ. લાઇસન્સ-નોંધણી નિયમનો, 2011ના શેડ્યૂલ 4 ભાગ II (દૂધ અને દૂધની બનાવટો) આ જણાવે છે; આ તાપમાને મેસોફિલિક બેક્ટેરિયા લગભગ વધતા અટકી જાય છે. 10 °C પર તો બેક્ટેરિયા ઝડપથી વધે, અને 1 °C વ્યવહારમાં રાખવાનું લક્ષ્ય નથી. દોહન પછી દૂધ જેટલું જલદી 4–5 °C સુધી ઠંડું થાય તેટલું સારું.","exam":"આંધ્રપ્રદેશ 2022"},{"n":54,"q":"દૂધમાં ભેળસેળ તરીકે સ્ટાર્ચની હાજરી કેવી રીતે નક્કી થાય છે?","o":["લેક્ટોમીટર રીડિંગ લઈને","ગરમ કરેલું દૂધ કસનળીમાં ઠંડું કરી આયોડિન ટિંક્ચરનાં થોડાં ટીપાં ઉમેરતાં ગુલાબી રંગ આવે છે","દૂધ ગરમ કરી કસનળીમાં ઠંડું કરી આયોડિન ટિંક્ચરનાં થોડાં ટીપાં ઉમેરતાં વાદળી રંગ આવે છે","દૂધને બીકરમાં થોડો સમય રાખી સ્ટાર્ચને તળિયે બેસવા દઈને"],"a":2,"exp":"દૂધ ઉકાળી ઠંડું કર્યા પછી આયોડિન ઉમેરતાં સ્ટાર્ચનો એમાઇલોઝ ભાગ વાદળી રંગ આપે છે; શુદ્ધ દૂધમાં આયોડિનનો પીળો-ભૂરો રંગ જ રહે. ઠંડું કરવું જરૂરી છે, કારણ કે ગરમીમાં સ્ટાર્ચ-આયોડિન સંકુલ તૂટી રંગ ઊડી જાય છે. લેક્ટોમીટર કે તળિયે બેસાડવાની રીત સ્ટાર્ચ માટે ચોક્કસ નથી.","exam":"ગોવા 2022"},{"n":55,"q":"ડબલ ટોન્ડ દૂધમાં ચરબીનું પ્રમાણ કેટલું હોય છે?","o":["0.5%","1%","1.5%","5%"],"a":2,"exp":"ડબલ ટોન્ડ દૂધમાં ઓછામાં ઓછી 1.5% ચરબી અને 9.0% SNF હોય છે. 0.5% સ્કિમ્ડ દૂધની વધુમાં વધુ ચરબીની મર્યાદા છે, અને ટોન્ડ દૂધમાં ચરબી 3.0% હોય છે.","exam":"આસામ 2022"},{"n":56,"q":"દૂધમાં રહેલું પાણીમાં દ્રાવ્ય રંગદ્રવ્ય નીચેનામાંથી કયું છે?","o":["Carotene","Lactoﬂavin","Xanthophylls","Chlorophyll"],"a":1,"exp":"પાણીમાં દ્રાવ્ય રંગદ્રવ્ય લેક્ટોફ્લેવિન, એટલે કે રિબોફ્લેવિન (વિટામિન B2) છે. પનીર બનાવતાં જે છાશનું પાણી (whey) છૂટે છે, તેનો લીલાશ પડતો પીળો રંગ આ જ છે. કેરોટીન અને ઝેન્થોફિલ ચરબીમાં ઓગળે છે અને દૂધ-ઘીની પીળાશ આપે છે; ક્લોરોફિલ દૂધમાં હોતું નથી. યાદ રાખો: ચરબીનો પીળો = કેરોટીન, છાશનો લીલો-પીળો = રિબોફ્લેવિન.","exam":"ત્રિપુરા 2022"},{"n":57,"q":"દૂધનું pH કેટલું છે?","o":["7.4","6.8","6.4","5.0"],"a":1,"exp":"તાજા દૂધનું pH આશરે 6.6–6.8 (સરેરાશ 6.7) છે, એટલે દૂધ સહેજ એસિડિક છે. 7.4 લોહીનું pH છે, દૂધનું નહીં.","exam":"રાજસ્થાન 2019"},{"n":58,"q":"નવજાત વાછરડાને કોલોસ્ટ્રમ પીવડાવવાનો દર કેટલો છે?","o":["શરીર વજનના 10%","શરીર વજનના 20%","શરીર વજનના 30%","શરીર વજનના 40%"],"a":0,"exp":"વાછરડાને રોગપ્રતિકારકતા કોલોસ્ટ્રમના ઇમ્યુનોગ્લોબ્યુલિનમાંથી મળે છે, એટલે પહેલા કલાકમાં શરૂ કરી દિવસભરમાં શરીર વજનના આશરે 10% જેટલું કોલોસ્ટ્રમ વહેંચીને પીવડાવાય છે.","exam":"રાજસ્થાન 2019"},{"n":59,"q":"ભારતમાં સૌથી વધુ દૂધ શેમાં વપરાય છે?","o":["ઘી બનાવવામાં","માવો (ખોયા) બનાવવામાં","પ્રવાહી દૂધ તરીકે","પાવડર બનાવવામાં"],"a":2,"exp":"ભારતમાં દૂધનો સૌથી મોટો ભાગ પ્રવાહી દૂધ તરીકે જ વપરાય છે; બાકીનો ઘી, દહીં, માખણ, માવા, પનીર અને પાવડરમાં. બનાવટોમાં ઘી સૌથી મોટું છે, એટલે ‘ઘી’ વિકલ્પ ખેંચી શકે.","exam":"રાજસ્થાન 2019"},{"n":60,"q":"ઢોરમાં મેસ્ટાઇટિસ સામાન્ય રીતે કોનાથી થાય છે?","o":["બેક્ટેરિયા","વાયરસ","ફૂગ","માયકોપ્લાઝ્મા"],"a":0,"exp":"ઢોરમાં મેસ્ટાઇટિસ મોટે ભાગે બેક્ટેરિયાથી થાય છે: ચેપી પ્રકારમાં S. aureus અને Streptococcus agalactiae, વાતાવરણીય પ્રકારમાં E. coli અને Streptococcus uberis. તે SCC અને CMTથી પકડાય છે.","exam":"હિમાચલ 2018"},{"n":61,"q":"દૂધની શર્કરા (Milk sugar) કઈ છે?","o":["લેક્ટોઝ","માલ્ટોઝ","ગ્લુકોઝ","સુક્રોઝ"],"a":0,"exp":"દૂધની શર્કરા લેક્ટોઝ છે; સસ્તન પ્રાણીના દૂધ સિવાય તે કુદરતમાં ભાગ્યે જ મળે છે. માલ્ટોઝ અનાજ (malt)ની શર્કરા છે.","exam":"હિમાચલ 2018"},{"n":62,"q":"‘દૂધ ઊતરવાની’ (Let down of milk) ક્રિયા કયા અંતઃસ્રાવથી શરૂ થાય છે?","o":["પ્રોલેક્ટિન","લેક્ટોજન","ઓક્સિટોસિન","લેક્ટોપ્રોટીન"],"a":2,"exp":"વાછરડું આંચળ ચૂસે કે આંચળ ધોવાય ત્યારે પીયૂષિકામાંથી ઓક્સિટોસિન છૂટે છે અને દૂધની કોથળીઓ ફરતેના સ્નાયુ સંકોચી દૂધ બહાર ધકેલે છે; તેની અસર ફક્ત 5–7 મિનિટ રહે છે. પ્રોલેક્ટિન દૂધ બનાવે છે, ઉતારતું નથી.","exam":"હિમાચલ 2018"},{"n":63,"q":"ફોસ્ફેટેઝ કસોટી (Phosphatase test) કોના વિશ્લેષણમાં વપરાય છે?","o":["પાણી","ચા","દૂધ","આ બધાં"],"a":2,"exp":"ફોસ્ફેટેઝ કસોટી દૂધના વિશ્લેષણમાં વપરાય છે. આલ્કલાઇન ફોસ્ફેટેઝ (ALP) દૂધનો કુદરતી ઉત્સેચક છે, જે યોગ્ય પાશ્ચરાઇઝેશન (63°C/30 મિનિટ કે 72°C/15 સેકન્ડ)થી પૂરો નાશ પામે છે, અને Coxiella burnetii તથા M. tuberculosis કરતાં થોડી વધુ ગરમી સહે છે. એટલે પાશ્ચરાઇઝ્ડ દૂધમાં ALP સક્રિય મળે તો કાં પાશ્ચરાઇઝેશન અધૂરું, કાં કાચું દૂધ ભળ્યું છે. ટૂંકમાં: ALP નેગેટિવ = પાશ્ચરાઇઝેશન બરાબર.","exam":"ઝારખંડ 2016 પેપર-I"},{"n":64,"q":"દૂધમાં ન્યુટ્રલાઇઝર (neutralizers) શોધવા નીચેનામાંથી કઈ કસોટી વપરાય છે?","o":["Kreis test","Rosalic acid test","Halphen test","Foam test"],"a":1,"exp":"ન્યુટ્રલાઇઝર રોઝાલિક એસિડ કસોટીથી પકડાય છે. ખાટા થયેલા દૂધની એસિડિટી છુપાવવા સોડા (સોડિયમ કાર્બોનેટ/બાયકાર્બોનેટ) કે કોસ્ટિક સોડા નખાય છે; આવા દૂધમાં રોઝાલિક એસિડથી ગુલાબી-લાલ રંગ આવે, જ્યારે શુદ્ધ દૂધમાં ભૂરો રંગ રહે. Halphen કસોટી કપાસિયા તેલ માટે અને Kreis કસોટી તેલ-ચરબીની ખોરાશ (rancidity) માટે છે.","exam":"ઝારખંડ 2016 પેપર-I"},{"n":65,"q":"નીચેનામાંથી કોના કારણે દૂધ ખાટું થાય છે?","o":["Bacillus bulgaricus","Bacillus alkalesence","Bacillus coli","Sarcina ﬂava"],"a":0,"exp":"દૂધ ખાટું થવાનું કારણ Bacillus bulgaricus છે, જે ખરેખર Lactobacillus bulgaricus (હવે L. delbrueckii subsp. bulgaricus) છે. આ જીવાણુ લેક્ટોઝમાંથી ઝડપથી લેક્ટિક એસિડ બનાવે છે અને દહીં-યોગર્ટમાં વપરાય છે. ‘Bacillus coli’ (E. coli) ખટાશ સાથે ગેસ પણ કરે, અને Alcaligenes જેવા જીવાણુ તો દૂધને ઊલટું આલ્કલાઇન બનાવે. સામાન્ય તાપમાને ખટાશ લાવનાર મુખ્ય જીવાણુ Lactococcus lactis છે.","exam":"ઝારખંડ 2016 પેપર-I"},{"n":66,"q":"દૂધની ગુણવત્તા નીચેનામાંથી કઈ કસોટીથી જાણી શકાય છે?","o":["Urate test","Biuret test","MBRT test","ઉપરનામાંથી એક પણ નહીં"],"a":2,"exp":"દૂધની ગુણવત્તા MBRT (Methylene Blue Reduction Test)થી જાણી શકાય. દૂધમાં મિથિલીન બ્લૂ નાખી 37°C પર રખાય; બેક્ટેરિયા ઓક્સિજન વાપરી રંગ ઉડાડે, એટલે રંગ જેટલો જલદી જાય તેટલા જીવાણુ વધુ અને દૂધ નબળું. 5 કલાકથી વધુ = ખૂબ સારું, 30 મિનિટથી ઓછું = ખૂબ ખરાબ દૂધ. બાયુરેટ પ્રોટીનની સામાન્ય રાસાયણિક કસોટી છે, દૂધની ગુણવત્તાની નહીં.","exam":"ઝારખંડ 2016 પેપર-I"},{"n":67,"q":"ગાયના દૂધમાં પાણીનું આશરે પ્રમાણ કેટલું છે?","o":["80%","90%","87%","50%"],"a":2,"exp":"ગાયના દૂધમાં પાણી આશરે 86.5–87.5% છે; બાકીના આશરે 13% કુલ ઘન પદાર્થ છે. ભેંસના દૂધમાં પાણી ઓછું (82.5–84%) છે.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":68,"q":"દૂધમાં કઈ શર્કરા હોય છે?","o":["સુક્રોઝ","લેક્ટોઝ","ગ્લુકોઝ","માલ્ટોઝ"],"a":1,"exp":"દૂધની મુખ્ય અને લગભગ એકમાત્ર શર્કરા લેક્ટોઝ (ગ્લુકોઝ + ગેલેક્ટોઝ, β -1,4) છે. દૂધમાં સુક્રોઝ મળે તો તે ભેળસેળ છે, અને રિસોર્સિનોલ કસોટીથી પકડાય છે.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":69,"q":"દૂધ અને દૂધની બનાવટો પ્રોટીનનો સારો સ્રોત છે.","o":["સાચું","ખોટું","દૂધમાં પ્રોટીન નથી","ઉપરનામાંથી એક પણ નહીં"],"a":0,"exp":"વિધાન સાચું છે. દૂધનું પ્રોટીન (કેસીન અને છાશ પ્રોટીન) સંપૂર્ણ પ્રોટીન છે, એટલે તેમાં બધા આવશ્યક એમિનો એસિડ સારા પ્રમાણમાં છે; દૂધ અને પનીર-દહીં પ્રોટીનનો સારો સ્રોત છે.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":70,"q":"દૂધની કઈ ખામીમાં સ્વાદ કાગળ જેવો (papery) લાગે છે?","o":["Bitter","Flat","Oxidized","Salty"],"a":2,"exp":"કાગળ જેવો સ્વાદ ઓક્સિડાઇઝ્ડ ખામીમાં આવે છે. ચરબી ગોળાના પટલ (MFGM)ના ફોસ્ફોલિપિડ ઓક્સિડેશન પામે ત્યારે સ્વાદ કાગળ, કાર્ડબોર્ડ કે ધાતુ જેવો લાગે; તાંબા-લોખંડનાં વાસણ અને પ્રકાશથી તે વધે છે. Flat સ્વાદ પાણી ઉમેરેલા કે ઓછા ઘન પદાર્થવાળા દૂધનો, ખારો સ્વાદ મેસ્ટાઇટિસ કે દૂધ આપવાના છેલ્લા તબક્કાનો અને કડવો સ્વાદ પ્રોટીન તૂટવાનો હોય છે.","exam":"મણિપુર 2014"},{"n":71,"q":"દૂધાળાં ઢોરમાં મેસ્ટાઇટિસ (mastitis) કરતા બેક્ટેરિયાના વર્ગનું સામાન્ય નામ શું છે?","o":["Lactobacillus","E. coli","Staphylococcus","Lactococcus"],"a":2,"exp":"સામાન્ય જવાબ Staphylococcus છે; ચેપી મેસ્ટાઇટિસનો સૌથી સામાન્ય કારક Staphylococcus aureus છે, અને Streptococcus agalactiae પણ મુખ્ય છે. E. coli વાતાવરણથી થતો મેસ્ટાઇટિસ કરી શકે, પણ વર્ગ તરીકે અપેક્ષિત જવાબ સ્ટેફિલોકોકસ છે. મેસ્ટાઇટિસવાળા દૂધમાં સોમેટિક કોષ, ક્લોરાઇડ અને pH વધે અને લેક્ટોઝ ઘટે; તે CMT (California Mastitis Test)થી પકડાય. Lactobacillus અને Lactococcus તો ઉપયોગી લેક્ટિક એસિડ બેક્ટેરિયા છે.","exam":"મણિપુર 2014"}]},"26":{"title":"ડેરી પ્રક્રિયાઓ અને દૂધની બનાવટો","questions":[{"n":1,"q":"નીચેનામાંથી કયું પાણી-ઇન-તેલ (W/O) ઇમલ્શનનું સારું ઉદાહરણ છે?","o":["દૂધ","ચીઝ","ક્રીમ","માખણ"],"a":3,"exp":"માખણ પાણી-ઇન-તેલ (W/O) ઇમલ્શન છે. તેમાં ચરબી સતત માધ્યમ છે અને પાણીનાં ઝીણાં ટીપાં તેમાં ફસાયેલાં રહે છે. ક્રીમ વલોવતાં (churning) તબક્કો ઊલટાય (phase inversion) ત્યારે માખણ બને. દૂધ અને ક્રીમ ઊલટાં, એટલે O/W ઇમલ્શન છે.","exam":"GMC 2024"},{"n":2,"q":"FSSR, 2011 મુજબ માખણમાં વધુમાં વધુ કેટલો ભેજ માન્ય છે?","o":["10%","16%","20%","18%"],"a":1,"exp":"માખણમાં ભેજ વધુમાં વધુ 16% ચાલે. FSSR મુજબ ટેબલ બટરમાં દૂધની ચરબી ઓછામાં ઓછી 80% અને મીઠું વધુમાં વધુ 3% હોય. 80% ચરબી જોઈને બાકીનો 20% ભેજ માની લેવાની ભૂલ ઘણા કરે છે; બાકીના ભાગમાં મીઠું અને દૂધના ઘન પદાર્થ પણ આવે.","exam":"GMC 2024"},{"n":3,"q":"FSSR, 2011 મુજબ માખણ-તેલ (butter oil)માં મહત્તમ માન્ય પેરોક્સાઇડ મૂલ્ય કેટલું છે?","o":["0.3 મિલી-ઇક્વિવેલન્ટ ઓક્સિજન/કિ.ગ્રા. ચરબી","0.6 મિલી-ઇક્વિવેલન્ટ ઓક્સિજન/કિ.ગ્રા. ચરબી","0.9 મિલી-ઇક્વિવેલન્ટ ઓક્સિજન/કિ.ગ્રા. ચરબી","1.2 મિલી-ઇક્વિવેલન્ટ ઓક્સિજન/કિ.ગ્રા. ચરબી"],"a":1,"exp":"માખણ-તેલ (Milk fat/Butter oil)માં પેરોક્સાઇડ મૂલ્ય વધુમાં વધુ 0.6 meq O₂/kg ચરબી છે. નિર્જળ માખણ-તેલ (AMF)માં આ મર્યાદા 0.3 છે, એટલે બંનેને ભેળવશો નહીં.","exam":"GMC 2024"},{"n":4,"q":"FSSR, 2011 મુજબ ઘીમાં ઓલિક એસિડનું સામાન્ય પ્રમાણ કયા ગાળામાં હોય છે?","o":["5% – 10%","10% – 15%","19% – 32%","30% – 35%"],"a":2,"exp":"ઘીમાં ઓલિક એસિડ 19–32% હોય છે, જે GLCથી ફેટી એસિડ રચના જોઈને નક્કી થાય. આ ફેટી એસિડ રચનાનું કોષ્ટક 2011ના મૂળ ધોરણમાં નહોતું; 2021ના સુધારાથી ઉમેરાયું અને ડિસેમ્બર 2023થી ફરજિયાત બન્યું.","exam":"GMC 2024"},{"n":5,"q":"ખોયા માટે ઓછામાં ઓછું કેટલું કુલ ઘન પદાર્થ (TS) પ્રમાણ જરૂરી છે?","o":["55%","65%","45%","60%"],"a":0,"exp":"ખોયામાં કુલ ઘન પદાર્થ ઓછામાં ઓછા 55% જોઈએ. FSSAI ધોરણ પિંડી, દાણેદાર, ધાપ કે માવા, કોઈ પણ નામે વેચાતા ખોયાને લાગુ પડે છે. તેમાં સ્ટાર્ચ, ખાંડ કે રંગ ઉમેરી શકાય નહીં.","exam":"GMC 2024"},{"n":6,"q":"નીચેનામાંથી કયું સંયુક્ત (composite) દૂધ બનાવટનું ઉદાહરણ નથી?","o":["ફળવાળો શ્રીખંડ","ફળવાળો આઇસક્રીમ","સ્વાદવાળું (ﬂavoured) આથવણયુક્ત દૂધ","ક્રીમ"],"a":3,"exp":"ક્રીમ સંયુક્ત દૂધ બનાવટ નથી, કારણ કે તે ફક્ત દૂધનો જ ભાગ છે. સંયુક્ત બનાવટમાં દૂધ મુખ્ય ઘટક હોય અને સાથે ફળ, સૂકો મેવો કે અનાજ જેવો બીજો ખાદ્ય ઘટક ઉમેરાય. ફળવાળો શ્રીખંડ, ફળ-આઇસક્રીમ અને ફ્લેવર્ડ આથવણયુક્ત દૂધ આ પ્રકારનાં છે.","exam":"GMC 2024"},{"n":7,"q":"ઘીનું બ્યુટિરો-રિફ્રેક્ટોમીટર (BR) રીડિંગ કયા તાપમાને મપાય છે?","o":["25°C","30°C","35°C","40°C"],"a":3,"exp":"ઘીનું BR રીડિંગ 40°C પર લેવાય, કારણ કે એ તાપમાને ઘી પૂરું પ્રવાહી હોય. પહેલાં ઘી માટે રાજ્યવાર BR શ્રેણી હતી; જેમ કે ગુજરાતમાં 40.0– 43.5 અને કપાસ વિસ્તારમાં 41.5–45.0. હવેના નિયમ મુજબ (1-7- 2022થી) બધે એક જ શ્રેણી 40.0–44.0 છે.","exam":"GMC 2021"},{"n":8,"q":"ફ્રીઝિંગ દરમિયાન આઇસક્રીમ મિશ્રણમાં હવા ભેળવવાથી કદમાં થતા વધારાને શું કહે છે?","o":["હોમોજિનાઇઝેશન","એજિંગ","ઓવરરન","હાર્ડનિંગ"],"a":2,"exp":"આ વધારાને ઓવરરન કહે છે. ફ્રીઝરમાં મિશ્રણ હલાવતી વખતે હવા ભળે અને કદ વધે, એટલે આઇસક્રીમ હળવો અને નરમ બને. એજિંગ એટલે ફ્રીઝિંગ પહેલાં મિશ્રણને 2–5 °C પર રાખવું, અને હાર્ડનિંગ એટલે ફ્રીઝિંગ પછી −25 થી −30 °C પર સખત કરવું.","exam":"GSSSB 2018"},{"n":9,"q":"નીચેનામાંથી કઈ દૂધ પ્રક્રિયાની ક્રિયાઓ છે?","o":["ક્લેરિફિકેશન","પાશ્ચરાઇઝેશન","હોમોજિનાઇઝેશન","ઉપરની બધી"],"a":3,"exp":"ત્રણેય દૂધ પ્રક્રિયાની ક્રિયાઓ છે, તેથી ‘ઉપરની બધી’. ક્લેરિફિકેશન કચરો અને કોષો દૂર કરે, પાશ્ચરાઇઝેશન રોગકારક જીવાણુ મારે, અને હોમોજિનાઇઝેશન ચરબીના ગોળા નાના કરે.","exam":"GSSSB 2018"},{"n":10,"q":"છાશ (Whey) કોના ઉત્પાદનમાં ઉપ-ઉત્પાદન છે?","o":["સ્કિમ દૂધ","માખણ","ચીઝ","યોગર્ટ"],"a":2,"exp":"વ્હે (Whey) ચીઝનું ઉપ-ઉત્પાદન છે. ચીઝ બનાવતાં રેનેટથી દૂધ જમાવાય, અને દહીં જેવા ગઠ્ઠામાંથી જે પીળાશ પડતું પાણી નીતરે તે વ્હે. ધ્યાન રાખજો: ગુજરાતીમાં ‘છાશ’ શબ્દ buttermilk માટે પણ વપરાય, જે માખણનું ઉપ-ઉત્પાદન છે; અહીં અંગ્રેજી શબ્દ Whey પરથી જવાબ નક્કી થાય.","exam":"GSSSB 2018"},{"n":11,"q":"બાષ્પીકૃત (evaporated) દૂધ સામાન્ય આખા દૂધના ઘન પદાર્થ કરતાં આશરે કેટલા ગણું સાંદ્ર કરાય છે?","o":["2.25 ગણું","6.25 ગણું","7 ગણું","8.5 ગણું"],"a":0,"exp":"બાષ્પીકૃત દૂધ આશરે 2–2.25 ગણું સાંદ્ર કરાય છે. વેક્યુમમાં પાણી ઉડાડીને દૂધ ઘટ્ટ કરાય, પછી હોમોજિનાઇઝ કરીને ડબ્બામાં સ્ટરિલાઇઝ કરાય. તેમાં ખાંડ ઉમેરાતી નથી, એ તેને કન્ડેન્સ્ડ દૂધથી જુદું પાડે છે.","exam":"GSSSB 2018"},{"n":12,"q":"ગરમીથી પાણી બાષ્પીભવન કરી બનાવાતી (heat desiccated) દૂધની બનાવટનું નામ આપો.","o":["પનીર","ખોયા (માવો)","બાસુંદી","શ્રીખંડ"],"a":1,"exp":"ખોયા (માવો) ગરમીથી પાણી ઉડાડીને બનતી બનાવટ છે. ખુલ્લી કઢાઈમાં દૂધ સતત હલાવતાં ઉકાળીને પાણી ઉડાડાય છે; ઘરે માવો બનાવતા હોઈએ એ જ રીત. પનીર એસિડ અને ગરમીથી જમાવેલી બનાવટ છે, અને શ્રીખંડ ચક્કા પર આધારિત આથવણવાળી બનાવટ છે. બાસુંદી પણ ઘટ્ટ કરેલી છે, પણ ખોયા જેટલી અર્ધ-ઘન સુધી સૂકવાતી નથી.","exam":"FSSAI CFSO 01-10-2022"},{"n":13,"q":"ચીઝ બનાવવામાં નીચેનામાંથી કયાં ઉમેરણ વપરાય છે? 1. પ્રોપિયોનિક એસિડ 2. કેલ્શિયમ ક્લોરાઇડ 3. સોડિયમ સાઇટ્રેટ 4. પોટેશિયમ મેટાબાયસલ્ફાઇટ","o":["બધા વિકલ્પ (1, 2, 3 અને 4) ખોટા છે","વિકલ્પ 1, 2 અને 3 સાચા છે","બધા વિકલ્પ (1, 2, 3 અને 4) સાચા છે","વિકલ્પ 1 અને 2 સાચા છે"],"a":1,"exp":"1, 2 અને 3 સાચાં છે. કેલ્શિયમ ક્લોરાઇડ પાશ્ચરાઇઝ્ડ દૂધમાં ઘટેલું કેલ્શિયમ પૂરું કરે છે, એટલે રેનેટથી જમાવ મજબૂત થાય. સોડિયમ સાઇટ્રેટ પ્રોસેસ્ડ ચીઝમાં ઇમલ્સિફાઇંગ સોલ્ટ તરીકે, અને પ્રોપિયોનિક એસિડ કે તેના ક્ષાર ફૂગ રોકવા સંરક્ષક તરીકે માન્ય છે. પોટેશિયમ મેટાબાયસલ્ફાઇટ ફળ-શાકની બનાવટોનો સંરક્ષક છે, ચીઝમાં માન્ય નથી. અહીં પ્રોસેસ્ડ અને કુદરતી ચીઝ, બંનેના ઉમેરણ સાથે ગણ્યા છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":14,"q":"ચીઝ બનાવવામાં દૂધ જમાવવા અને પકવવા (ripening) માટે ______ અને ______ ઉત્સેચકો વપરાય છે (બંને ખાલી જગ્યા સાચી હોવી જોઈએ).","o":["રેનેટ, લિપેઝ (Rennet, Lipase)","કેટાલેઝ, રેનેટ (Catalase, Rennet)","લિપેઝ, ઇન્વર્ટેઝ (Lipase, Invertase)","ઇન્વર્ટેઝ, કેટાલેઝ (Invertase, Catalase)"],"a":0,"exp":"જવાબ રેનેટ અને લિપેઝ છે. રેનેટ (કાઇમોસિન) κ -કેસીન તોડીને દૂધ જમાવે છે, અને લિપેઝ પકવણી દરમિયાન ચરબીમાંથી ટૂંકી સાંકળના ફેટી એસિડ છૂટા કરીને તીખો ચીઝ સ્વાદ આપે છે (ખાસ કરીને ઇટાલિયન ચીઝમાં). ક્રમ પણ જુઓ: પહેલો ઉત્સેચક જમાવ માટે, બીજો પકવણી માટે. કેટાલેઝ H₂O₂ દૂર કરવા અને ઇન્વર્ટેઝ સુક્રોઝ તોડવા વપરાય છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":15,"q":"કોઈ પણ બિન-ડેરી પદાર્થ ઉમેર્યા વિના દૂધમાંથી આંશિક પાણી દૂર કરી બનાવાતી, ઓછામાં ઓછા 55% કુલ ઘન પદાર્થ ધરાવતી બનાવટ કઈ છે?","o":["ગળ્યું કન્ડેન્સ્ડ દૂધ (Sweetened Condensed milk)","ફ્લેવર્ડ દૂધ","દૂધ પાવડર","ખોયા"],"a":3,"exp":"આ ખોયાની FSSAI વ્યાખ્યા છે. ગાય, ભેંસ કે બીજા દૂધને ખુલ્લી કઢાઈમાં ઝડપથી ઉકાળીને આંશિક પાણી ઉડાડાય; તેમાં કોઈ બિન-ડેરી ઘટક ન હોય, દૂધના ઘન પદાર્થ ઓછામાં ઓછા 55% હોય. પરીક્ષા વખતે ચરબી સૂકા ભારના 30%થી ઓછી ન હોવી જોઈએ એવો નિયમ હતો; હવેના નિયમ મુજબ (1-5-2025થી) આ મર્યાદા 27% છે. જવાબ ખોયા જ રહે છે. ગળ્યા કન્ડેન્સ્ડ દૂધમાં ખાંડ ઉમેરાય છે, અને દૂધ પાવડરમાં ભેજ ફક્ત આશરે 4–5% રહે છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":16,"q":"Vacreation એટલે શું?","o":["વેક્યૂમ પેકેજિંગ","વેક્યૂમ બનાવવું","વેક્યૂમ સ્ટરિલાઇઝેશન","વેક્યૂમ પાશ્ચરાઇઝેશન"],"a":3,"exp":"Vacreation એટલે વેક્યૂમ પાશ્ચરાઇઝેશન. ન્યૂઝીલેન્ડમાં વિકસાવાયેલા Vacreatorમાં ક્રીમમાં સીધી વરાળ નાખીને પાશ્ચરાઇઝ કરાય, પછી વેક્યૂમમાં ઘાસચારા જેવી અણગમતી ગંધ (feed ﬂavours) અને વરાળથી ઉમેરાયેલું પાણી ખેંચી લેવાય. તે મુખ્યત્વે માખણ બનાવવાની ક્રીમ માટે વપરાય છે. શબ્દ સાંભળીને ‘વેક્યૂમ બનાવવું’ પસંદ કરવાની ભૂલ ન કરશો.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":17,"q":"દૂધના HTST પાશ્ચરાઇઝેશન માટે 71.1°C/15 સેકન્ડનું સમય- તાપમાન સંયોજન કયા સૂક્ષ્મજીવના આધારે પસંદ કરાયું છે?","o":["Coxiella burnetii","E. coli","B. subtilis","C. botulinum"],"a":0,"exp":"આ શરત Coxiella burnetiiના આધારે પસંદ થઈ છે. Q-ફીવર કરતો આ જીવાણુ દૂધમાં મળતા, બીજાણુ ન બનાવતા રોગકારકોમાં સૌથી વધુ ગરમી સહન કરે છે; એ મરે તો બાકીના પણ મરી જાય. પહેલાં Mycobacterium tuberculosis આધાર હતો, પણ 1956 પછી Coxiella અપનાવાયો. હાલ FSSAI અને Codex HTST માટે સામાન્ય રીતે 72°C (161°F = 71.7°C) પર 15 સેકન્ડ લખે છે. C. botulinum બીજાણુ બનાવે છે, જે પાશ્ચરાઇઝેશનથી મરતા નથી.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":18,"q":"દૂધની ચરબી માટે 40°C પર બ્યુટિરો-રિફ્રેક્ટોમીટર (BR) રીડિંગ હંમેશાં કઈ શ્રેણીમાં હોય છે?","o":["44-46","30-34","40-44","34-36"],"a":2,"exp":"શુદ્ધ દૂધની ચરબી (ઘી, માખણ ચરબી)નું BR રીડિંગ 40°C પર આશરે 40–44 આવે. પરીક્ષા વખતે પણ સાચો જવાબ 40–44 જ હતો, પણ ત્યારે ઘીનાં ધોરણમાં રાજ્યવાર શ્રેણી હતી (જેમ કે 40.0–43.0, કપાસિયા વિસ્તારમાં 41.5–45.0). હવેના નિયમ મુજબ (1-7-2022થી) ઘી, દૂધ- ચરબી અને બટર-ઓઇલ, બધાં માટે 40°C પર BR 40.0–44.0 એક જ શ્રેણી છે. વનસ્પતિ તેલ કે ચરબી ભળે તો રીડિંગ વધે, એટલે ઊંચું BR ભેળસેળનો સંકેત છે. ઘીની ભેળસેળ પકડવા BR, RM મૂલ્ય, Polenske મૂલ્ય અને Baudouin કસોટી સાથે યાદ રાખો.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-I"},{"n":19,"q":"લિપેઝ ઉત્સેચક ચરબી ગોળા પર ક્યારે હુમલો કરે તેવી સંભાવના વધુ છે?","o":["હોમોજિનાઇઝેશન પહેલાં","હોમોજિનાઇઝેશન પછી","ક્રીમ સેપરેશન પહેલાં","પાશ્ચરાઇઝેશન પછી"],"a":1,"exp":"હોમોજિનાઇઝેશન પછી લિપેઝ હુમલો કરે તેવી સંભાવના વધુ છે. હોમોજિનાઇઝેશનમાં ચરબી ગોળાનું કુદરતી રક્ષણ કરતું પડ (MFGM) તૂટે અને સપાટી ઘણી વધી જાય, એટલે કાચા દૂધનો લિપેઝ ચરબી સુધી સહેલાઈથી પહોંચીને ખોરાશ (rancidity) લાવે. તેથી હોમોજિનાઇઝેશન પાશ્ચરાઇઝેશન સાથે કે તરત પહેલાં કરાય, જેથી લિપેઝ તરત નિષ્ક્રિય થાય. પાશ્ચરાઇઝેશન પછી તો લિપેઝ લગભગ નાશ પામ્યો હોય, એટલે D ખોટું.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-II · તમિલનાડુ 2022 શિફ્ટ-1"},{"n":20,"q":"કેસીનનું પેરાકેસીનમાં રૂપાંતર થવા માટે શું જરૂરી છે?","o":["પ્રોટીએઝ અને રેનિન","પેપેઇન અને રેનિન","મેગ્નેશિયમ આયન અને રેનિન","કેલ્શિયમ આયન અને રેનિન"],"a":3,"exp":"રેનિન અને કેલ્શિયમ આયન, બંને જરૂરી છે. રેનિન (કાઇમોસિન) κ - કેસીનને તોડીને કેસીનને પેરાકેસીનમાં ફેરવે, પછી Ca² ⁺ પેરાકેસીનના અણુઓ વચ્ચે પુલ બાંધીને તેને અદ્રાવ્ય કેલ્શિયમ પેરાકેસીનેટ તરીકે જમાવે. કેલ્શિયમ ઓછું હોય તો જમાવ ઢીલો પડે, એટલે જ ચીઝમાં CaCl₂ ઉમેરાય છે. મેગ્નેશિયમ આ કામ કરતું નથી.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":21,"q":"હળવા મીઠાવાળા માખણમાં Pseudomonas nigrifaciens શું કરી શકે?","o":["કાળા ડાઘ (Black smudge)","લીલાશ પડતા ભાગ","ગુલાબી રંગ","આમાંથી એક પણ નહીં"],"a":0,"exp":"Pseudomonas nigrifaciens કાળા ડાઘ (black smudge) કરે છે. આ જીવાણુ (હાલ Pseudoalteromonas nigrifaciens) હળવા મીઠાવાળા માખણમાં કાળો-ભૂરો રંગદ્રવ્ય બનાવે. લીલાશ Pseudomonas ﬂuorescens જેવા જીવાણુથી, અને ગુલાબી-લાલ રંગ Serratia કે કેટલાક યીસ્ટથી થાય. યાદ રાખો: nigri = કાળો.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":22,"q":"પાશ્ચરાઇઝેશનનો સમય અને તાપમાન નક્કી કરવા માટે કયો સૂચક સૂક્ષ્મજીવ ધ્યાનમાં લેવાય છે?","o":["Coxiella burnetii","E. coli","B. subtilis","C. botulinum"],"a":0,"exp":"સૂચક જીવાણુ Coxiella burnetii છે. Q-ફીવર કરતો આ જીવાણુ દૂધમાં મળતા, બીજાણુ ન બનાવતા રોગકારકોમાં સૌથી વધુ ગરમી સહન કરે છે, તેથી 63°C/30 મિનિટ અને 72°C/15 સેકન્ડની શરત તેના પૂરા નાશ માટે નક્કી થઈ. પહેલાં M. tuberculosis આધાર હતો. E. coli ઓછી ગરમીમાં જ મરે છે, અને B. subtilis તથા C. botulinum બીજાણુ બનાવે છે, જે પાશ્ચરાઇઝેશનથી મરતા નથી.","exam":"કેરળ 2025"},{"n":23,"q":"કાનૂની ધોરણોને ધ્યાનમાં લેતાં માખણમાં મહત્તમ કેટલો ઓવરરન (overrun) મળી શકે?","o":["15%","25%","35%","50%"],"a":1,"exp":"માખણમાં મહત્તમ ઓવરરન આશરે 25% મળે. અહીં ઓવરરન એટલે ક્રીમમાંની ચરબીના વજન કરતાં મળેલા માખણના વજનમાં વધારો, જે માખણમાંના પાણી, મીઠા અને દહીં (curd) ઘટકોને કારણે આવે. કાયદા મુજબ માખણમાં ઓછામાં ઓછી 80% ચરબી જોઈએ, એટલે 100 kg ચરબીમાંથી વધુમાં વધુ 100 ÷ 0.80 = 125 kg માખણ બને. વ્યવહારમાં ચરબીના થોડા નુકસાનને લીધે તે 20–24% રહે.","exam":"કેરળ 2025"},{"n":24,"q":"હોમોજિનાઇઝેશનની કાર્યક્ષમતા શેના દ્વારા મૂલવી શકાય છે? 1. i. ક્રીમિંગ દર (Creaming rate) 2. ii. NIZO પદ્ધતિ 3. iii. કદ વિતરણ પદ્ધતિ (Size distribution method)","o":["ફક્ત i","ફક્ત i અને ii","ફક્ત i અને iii","ઉપરનાં બધાં i, ii અને iii"],"a":3,"exp":"ત્રણેય પદ્ધતિ માન્ય છે. હોમોજિનાઇઝેશન સારું થયું હોય તો ક્રીમ ઓછી ઉપર ચઢે; USPH કસોટીમાં 48 કલાક પછી ઉપરના 10% ભાગ અને બાકીના ભાગની ચરબીમાં 10%થી વધુ ફેર ન હોવો જોઈએ (ક્રીમિંગ દર). NIZO પદ્ધતિમાં નમૂનો નિયત રીતે સેન્ટ્રિફ્યુજ કરીને નીચેના ભાગની ચરબી મપાય. લેસર કે માઇક્રોસ્કોપથી ચરબી ગોળાના કદનું વિતરણ સીધું પણ માપી શકાય.","exam":"કેરળ 2025"},{"n":25,"q":"આઇસક્રીમમાં 'ફ્લફી' (ﬂuffy) ખામી કોના કારણે થાય છે? 1. i. વધુ પડતો ઓવરરન 2. ii. ઓછું ઘન પદાર્થ પ્રમાણ 3. iii. વધુ પડતો સ્ટેબિલાઇઝર","o":["ફક્ત i","ફક્ત i અને ii","ફક્ત i અને iii","ઉપરનાં બધાં i, ii અને iii"],"a":1,"exp":"ફક્ત i અને ii સાચાં છે. ફ્લફી ખામીમાં આઇસક્રીમ બહુ હલકો, ફીણ જેવો અને મોટા પરપોટાવાળો લાગે; ઓવરરન વધુ પડતો હોય અને ઘન પદાર્થ ઓછા હોય ત્યારે હવાને પકડી રાખતું માળખું નબળું પડે છે. વધુ પડતો સ્ટેબિલાઇઝર તો ઊલટું ભારે, ચીકણું અને ‘gummy/soggy’ પોત આપે, એટલે iii ખોટું.","exam":"કેરળ 2025"},{"n":26,"q":"કયો જમાવક (coagulant) છેનામાં વધુ ભેજ આપે છે?","o":["કેલ્શિયમ લેક્ટેટ","સાઇટ્રિક એસિડ","લેક્ટિક એસિડ","એસિટિક એસિડ"],"a":0,"exp":"કેલ્શિયમ લેક્ટેટ છેનામાં વધુ ભેજ આપે છે. તેનાથી બનતું છેના નરમ, વધુ ભેજવાળું અને સુંવાળું હોય, જે રસગુલ્લા જેવી મીઠાઈ માટે સારું ગણાય; કેલ્શિયમ આયન પાણી પકડી રાખતું ઢીલું માળખું બનાવે છે. સાઇટ્રિક, લેક્ટિક કે એસિટિક એસિડથી બનેલું છેના પ્રમાણમાં વધુ કઠણ અને ઓછા ભેજવાળું રહે. FSSAI મુજબ છેનામાં ભેજ મહત્તમ 65% અને પનીરમાં મહત્તમ 60% છે; લો-ફેટ છેના અને લો-ફેટ પનીરમાં આ મર્યાદા 70% છે.","exam":"કેરળ 2025"},{"n":27,"q":"સેન્ટ્રિફ્યુગલ સેપરેશન દરમિયાન ચરબી ગોળાનો વેગ કોના સીધા પ્રમાણમાં હોય છે? 1. i. સેન્ટ્રિફ્યુગલ પ્રવેગ 2. ii. દૂધની સ્નિગ્ધતા 3. iii. ચરબી ગોળાની ત્રિજ્યા 4. iv. સેપરેટર સ્લજ (sludge)","o":["ફક્ત i","ફક્ત i અને ii","ફક્ત i અને iii","ફક્ત i અને iv"],"a":2,"exp":"ફક્ત i અને iii સાચાં છે. સ્ટોક્સના નિયમ મુજબ v = 2r²( ρ p − ρ f)a / 9 η ; એટલે વેગ સેન્ટ્રિફ્યુગલ પ્રવેગ (a) અને ત્રિજ્યાના વર્ગ (r²)ના સીધા પ્રમાણમાં, અને ઘનતાના તફાવતના પ્રમાણમાં છે. દૂધની સ્નિગ્ધતા ( η ) સાથે વ્યસ્ત પ્રમાણ છે, તેથી ii ખોટું; એટલે જ દૂધ ગરમ (આશરે 40– 45°C) હોય ત્યારે ક્રીમ સારી છૂટી પડે. સ્લજ તો બહાર કાઢેલો કચરો છે, તેને વેગ સાથે સીધો સંબંધ નથી.","exam":"કેરળ 2025"},{"n":28,"q":"નીચેનામાંથી કયું/કયાં તેલ-ઇન-પાણી (oil-in-water) ઇમલ્શન છે? 1. i. 25% ચરબીવાળી ટેબલ ક્રીમ 2. ii. 85% ચરબીવાળી પ્લાસ્ટિક ક્રીમ 3. iii. ટેબલ બટર 4. iv. માર્જરિન","o":["ફક્ત i","ફક્ત i અને ii","ફક્ત i અને iii","ફક્ત iii અને iv"],"a":1,"exp":"ફક્ત i અને ii તેલ-ઇન-પાણી ઇમલ્શન છે. દરેક ક્રીમમાં, 80–85% ચરબીવાળી પ્લાસ્ટિક ક્રીમમાં પણ, ચરબી ગોળા પોતાના પડ (MFGM) સાથે આખા રહે છે અને સતત તબક્કો પાણી જ હોય. વલોવતાં તબક્કો ઊલટાય ત્યારે માખણ બને, એટલે માખણ અને માર્જરિન W/O છે. ફક્ત ચરબીનું ઊંચું પ્રમાણ જોઈને પ્લાસ્ટિક ક્રીમને W/O ન માની લેશો.","exam":"કેરળ 2025"},{"n":29,"q":"ઘી ઉત્પાદનની કઈ પદ્ધતિમાં ઘી-શેષ (ghee residue) સૌથી ઓછું બને છે?","o":["પ્રી-સ્ટ્રેટિફિકેશન પદ્ધતિ","ડાયરેક્ટ ક્રીમ પદ્ધતિ","ક્રીમરી બટર પદ્ધતિ","દેશી પદ્ધતિ"],"a":0,"exp":"પ્રી-સ્ટ્રેટિફિકેશન પદ્ધતિમાં ઘી-શેષ સૌથી ઓછું બને. ઓગાળેલા માખણનું તળિયાનું છાશ જેવું પડ (મોટા ભાગના SNF અને પાણી સાથે) ગરમ કરતાં પહેલાં જ કાઢી નખાય છે, એટલે ગરમ થવા માટે દૂધના ઘન પદાર્થ ઓછા બચે. ડાયરેક્ટ ક્રીમ પદ્ધતિમાં ક્રીમના બધા SNF શેષમાં જાય, તેથી ત્યાં શેષ અને ચરબીનું નુકસાન સૌથી વધુ થાય.","exam":"કેરળ 2025"},{"n":30,"q":"દૂધ પાવડરમાં ગઠ્ઠા (lumpy) ખામી શેના કારણે થઈ શકે? 1. i. અપૂરતું સૂકવણ 2. ii. ભેજનું શોષણ 3. iii. પ્રેશર નોઝલમાંથી ટપકવું","o":["ફક્ત i","ફક્ત i અને ii","ફક્ત i અને iii","ઉપરનાં બધાં i, ii અને iii"],"a":3,"exp":"ત્રણેય કારણ સાચાં છે. દૂધ પાવડર ભેજ ખેંચે (hygroscopic) છે, અને તેમાંનો એમોર્ફસ લેક્ટોઝ ભેજ મળતાં ચીકણો બનીને કણોને જોડી દે. અપૂરતું સૂકવણ, ખરાબ પેકિંગથી ભેજ શોષાવો અને સ્પ્રે ડ્રાયરના નોઝલમાંથી ભીનાં ટીપાં ટપકવાં, ત્રણેયથી ગઠ્ઠા બને. તેથી પાવડરમાં ભેજ આશરે 4–5%થી ઓછો રાખીને હવાચુસ્ત, ભેજરોધી પેકમાં રખાય.","exam":"કેરળ 2025"},{"n":31,"q":"ચીઝની પકવણી (ripening) ઝડપી કેવી રીતે કરી શકાય? 1. i. પકવણીનું તાપમાન વધારીને 2. ii. બહારથી ઉત્સેચક (exogenous enzyme) ઉમેરીને 3. iii. છાશ પ્રોટીન ઉમેરીને 4. iv. અલ્ટ્રાફિલ્ટ્રેશન દ્વારા","o":["ફક્ત i","ફક્ત i અને ii","ફક્ત i, ii અને iii","ઉપરનાં બધાં i, ii, iii અને iv"],"a":1,"exp":"ફક્ત i અને ii સાચાં છે. પકવણી ઉત્સેચક અને સૂક્ષ્મજીવોનું કામ છે, એટલે તાપમાન (કાબૂમાં રાખીને) વધારવાથી અને પ્રોટીએઝ-લિપેઝ જેવા બહારના ઉત્સેચક કે સુધારેલા સ્ટાર્ટર ઉમેરવાથી તે ઝડપી થાય. છાશ પ્રોટીન ઉમેરવાથી ચીઝની ઉપજ વધે, પકવણી નહીં. અલ્ટ્રાફિલ્ટ્રેશન દૂધ ઘટ્ટ કરીને ચીઝ બનાવવાની રીત છે, અને તેમાં છાશ પ્રોટીન રહી જતું હોવાથી પકવણી ઊલટી ધીમી પડે.","exam":"કેરળ 2025"},{"n":32,"q":"કેસીન શેમાંથી બનાવી શકાય છે? 1. i. સ્કિમ દૂધ 2. ii. ઘી-શેષ (Ghee residue) 3. iii. છાશ (Buttermilk) 4. iv. અલ્ટ્રાફિલ્ટર કરેલી છાશ-પાણી (whey)","o":["ફક્ત i","ફક્ત i અને iv","ફક્ત i અને iii","ઉપરનાં બધાં i, ii, iii અને iv"],"a":2,"exp":"કેસીન સ્કિમ દૂધ અને છાશ (buttermilk)માંથી બનાવી શકાય, તેથી i અને iii. ઉદ્યોગમાં સ્કિમ દૂધને એસિડ (HCl, લેક્ટિક એસિડ) કે રેનેટથી જમાવીને કેસીન કઢાય, અને માખણ પછીની છાશમાં પણ કેસીન હોય છે. Whey તો કેસીન જમાવ્યા પછી બચેલું પ્રવાહી છે, તેમાં કેસીન નથી; અલ્ટ્રાફિલ્ટ્રેશનથી તેમાંથી WPC બને. ઘી-શેષમાં પ્રોટીન ગરમીથી બદલાઈ ગયું હોય છે.","exam":"કેરળ 2025"},{"n":33,"q":"UHT હીટ એક્સચેન્જરમાં કયા પ્રકારના જમાવ (deposits) બને છે? 1. i. Type – A 2. ii. Type – B","o":["ફક્ત i","ફક્ત ii","i અને ii બંને","ઉપરનામાંથી એક પણ નહીં"],"a":2,"exp":"બંને પ્રકારના જમાવ બને છે. Type A (આશરે 75–110°C) મોટે ભાગે ગરમીથી બદલાયેલા છાશ પ્રોટીન ( β -લેક્ટોગ્લોબ્યુલિન)નો નરમ, સફેદ, સ્પંજ જેવો જમાવ છે. Type B (110°Cથી ઉપર) મોટે ભાગે કેલ્શિયમ ફોસ્ફેટ જેવાં ખનિજનો સખત, દાણાદાર જમાવ છે. UHTમાં પ્રીહીટિંગથી 140°C સુધીના બંને વિસ્તાર આવે, એટલે CIP સફાઈમાં આલ્કલી અને એસિડ, બંનેથી ધોવું પડે.","exam":"કેરળ 2025"},{"n":34,"q":"માખણમાં ચીકણી-ચરબીવાળી (greasy) ખામી શેના કારણે થઈ શકે? 1. i. વધુ પડતું વર્કિંગ (Overworking) 2. ii. ઓછું વર્કિંગ (Underworking) 3. iii. ઊંચા ગલનબિંદુવાળી ચરબી 4. iv. વધુ પડતું ચર્નિંગ (Overchurning)","o":["ફક્ત i","ફક્ત ii","ફક્ત i અને iii","ઉપરનાં બધાં"],"a":0,"exp":"ચીકણી ખામી ફક્ત વધુ પડતા વર્કિંગથી થાય. માખણને વધુ ગૂંદવાથી ચરબીના સ્ફટિક તૂટે અને છૂટી પ્રવાહી ચરબી વધે, એટલે માખણ ચીકણું- તેલિયું (greasy, salvy) લાગે. ઓછું વર્કિંગ પાણીનાં ટીપાં અસમાન રાખીને ‘leaky’ ખામી કરે, ઊંચા ગલનબિંદુવાળી ચરબી માખણને કઠણ અને ભૂકા જેવું (crumbly) બનાવે, અને overchurning મોટા દાણા તથા ચરબીનું નુકસાન કરે.","exam":"કેરળ 2025"},{"n":35,"q":"નીચેનામાંથી કઈ શેકીને (baked) બનાવાતી પરંપરાગત ભારતીય દૂધની બનાવટ છે? 1. i. શ્રીખંડ વડી 2. ii. છેના પોડો 3. iii. છેના મુરકી 4. iv. ખુરચન","o":["ફક્ત i","ફક્ત ii","ફક્ત ii અને iii","ફક્ત i અને iv"],"a":1,"exp":"ફક્ત છેના પોડો શેકીને બને છે. ઓડિશાની આ મીઠાઈમાં છેના, ખાંડ અને રવાનું મિશ્રણ સાલનાં પાંદડાંમાં લપેટીને ધીમા તાપે કલાકો સુધી શેકાય છે; ‘પોડો’ શબ્દનો અર્થ જ શેકેલું. છેના મુરકી ચાસણીમાં લપેટેલા છેનાના ટુકડા છે, ખુરચન કઢાઈમાં દૂધની મલાઈ ઉખેડીને બને છે, અને શ્રીખંડ વડી શ્રીખંડ-ખાંડ સૂકવીને બને છે.","exam":"કેરળ 2025"},{"n":36,"q":"દહીંનો મુખ્ય સ્વાદ ઘટક કયો છે?","o":["એસિટાલ્ડિહાઇડ (Acetaldehyde)","ઇથાઇલ એસ્ટર (Ethyl ester)","ડાયએસિટાઇલ (Diacetyl)","લેક્ટોન (Lactones)"],"a":2,"exp":"દહીંનો મુખ્ય સ્વાદ ઘટક ડાયએસિટાઇલ છે. ઘરનું દહીં Lactococcus lactis, L. lactis biovar diacetylactis અને Leuconostoc જેવા મેસોફિલિક જીવાણુથી જામે છે, જે સાઇટ્રેટમાંથી ડાયએસિટાઇલ બનાવી માખણ જેવી સુગંધ આપે. એસિટાલ્ડિહાઇડ થર્મોફિલિક કલ્ચરવાળા યોગર્ટનો મુખ્ય ઘટક છે. યાદ રાખો: દહીં = ડાયએસિટાઇલ, યોગર્ટ = એસિટાલ્ડિહાઇડ.","exam":"કેરળ 2025"},{"n":37,"q":"ફોસ્ફેટેઝ કસોટીનો ઉપયોગ શેની અસરકારકતા જાણવા થાય છે?","o":["ઠંડક (Chilling)","સ્ટરિલાઇઝેશન (Sterilization)","પાશ્ચરાઇઝેશન (Pasteurization)","સ્ટાર્ટર પ્રવૃત્તિ (Starter activity)"],"a":2,"exp":"ફોસ્ફેટેઝ કસોટી પાશ્ચરાઇઝેશન બરાબર થયું કે નહીં તે બતાવે છે. આલ્કલાઇન ફોસ્ફેટેઝ (ALP) પાશ્ચરાઇઝેશનની શરત (63°C/30 મિનિટ કે 72°C/15 સેકન્ડ)એ નાશ પામે છે, અને તે Coxiella burnetii કરતાં થોડો વધુ ગરમી સહે છે. એટલે ALP નેગેટિવ આવે તો માની શકાય કે રોગકારકો પણ મરી ગયા. ધ્યાન રાખજો: ગરમ કર્યા પછી ALP ફરી સક્રિય (reactivation) થઈ ખોટું પોઝિટિવ પરિણામ આપી શકે.","exam":"કેરળ 2025"},{"n":38,"q":"પાશ્ચરાઇઝેશન માટે વપરાતું સમય-તાપમાન સંયોજન કોના thermal death time પર આધારિત છે?","o":["Brucella abortus","Mycobacterium tuberculosis","Coxiella burnetii","Mycobacterium paratuberculosis"],"a":2,"exp":"આ શરત Coxiella burnetii (Q-ફીવર)ના thermal death time પર આધારિત છે, કારણ કે દૂધમાં મળતા બીજાણુ ન બનાવતા રોગકારકોમાં તે સૌથી વધુ ગરમી સહે છે. શરૂઆતનાં ધોરણો M. tuberculosis પર હતાં; Coxiella વધુ સહનશીલ જણાતાં LTLTનું તાપમાન 61.7°Cથી વધારીને 62.8°C (145°F) કરાયું. Brucella abortus તો પાશ્ચરાઇઝેશનમાં સહેલાઈથી મરી જાય છે.","exam":"કેરળ 2025"},{"n":39,"q":"જાણીતી રચના ધરાવતું મિશ્રણ બનાવવા બે પદાર્થનું સાપેક્ષ પ્રમાણ ગણવાની સાદી રીત કઈ છે?","o":["Red square","Blue square","Pearson square","Redyson square"],"a":2,"exp":"આ રીત પિયર્સન ચોરસ (Pearson square) છે. ચોરસની વચ્ચે ઇચ્છિત મૂલ્ય અને ડાબી બાજુ બંને પદાર્થનાં મૂલ્ય લખીને ત્રાંસી બાદબાકી કરો, એટલે દરેકના ભાગ મળી જાય. ડેરીમાં દૂધની ચરબી અને SNF સ્ટાન્ડર્ડાઇઝ કરવા આ જ રીત વપરાય છે.","exam":"મેઘાલય 2023"},{"n":40,"q":"તમે બજારમાંથી હોમોજિનાઇઝ્ડ ટોન્ડ દૂધનું પેકેટ ખરીદો છો. હોમોજિનાઇઝેશન કઈ પ્રક્રિયા છે?","o":["ગાળણ (ﬁltration)","મિશ્રણ (mixing)","નિષ્કર્ષણ (extraction)","ઉપરની બધી"],"a":1,"exp":"આપેલા વિકલ્પોમાં હોમોજિનાઇઝેશન મિશ્રણ (mixing) પ્રકારની ક્રિયા છે. તે ચરબીના ગોળા તોડીને આખા દૂધમાં સરખા ફેલાવી દે છે, એટલે પેકેટ ખોલો ત્યારે ઉપર મલાઈનું પડ નથી દેખાતું. તેમાં કંઈ ગળાતું કે કાઢી લેવાતું નથી, તેથી તે ગાળણ કે નિષ્કર્ષણ નથી.","exam":"મેઘાલય 2023"},{"n":41,"q":"FSS નિયમનો મુજબ ક્રીમમાં ચરબીની લઘુતમ ટકાવારી કેટલી હોવી જોઈએ?","o":["15","25","35","45"],"a":1,"exp":"પરીક્ષા વખતે સાચો જવાબ 25% હતો, કારણ કે જૂના ધોરણ મુજબ ક્રીમમાં ઓછામાં ઓછી 25% દૂધની ચરબી જોઈતી હતી. હવેના નિયમ મુજબ (FSSR 2.1.7) ક્રીમમાં ઓછામાં ઓછી 10% દૂધ-ચરબી જોઈએ, અને 10% આપેલા વિકલ્પોમાં નથી, એટલે આજે કોઈ વિકલ્પ સાચો નથી. હવે ચરબી પ્રમાણે લો-ફેટ ક્રીમ 10%થી 40%થી ઓછી, મીડિયમ-ફેટ 40%થી 60%થી ઓછી અને હાઇ-ફેટ 60% કે વધુ ગણાય; ક્રીમનો પ્રકાર લેબલ પર લખવો પડે. યાદ રાખો: ક્રીમ ≥ 10% (પહેલાં 25%), માખણ ≥ 80%, ઘી ≥ 99.5% ચરબી.","exam":"ઝારખંડ 2024 પેપર-I"},{"n":42,"q":"ઓછી ચરબીવાળી ડેરી બનાવટ બનાવવા દૂધમાંથી ચરબી અલગ કરવાની પ્રક્રિયા કઈ છે?","o":["ફોર્ટિફિકેશન","કન્ડેન્સેશન","આથવણ","સ્કિમિંગ"],"a":3,"exp":"દૂધમાંથી ચરબી અલગ કરવી એ સ્કિમિંગ છે, જે ક્રીમ સેપરેટરથી થાય. સ્કિમિંગ ચરબી કાઢી નાખે, જ્યારે સ્ટાન્ડર્ડાઇઝેશન ચરબીને ચોક્કસ સ્તરે ગોઠવે છે. ફોર્ટિફિકેશન એટલે પોષક તત્ત્વ ઉમેરવાં, અને કન્ડેન્સેશન એટલે દૂધ ઘટ્ટ કરવું.","exam":"ઝારખંડ 2024 પેપર-II"},{"n":43,"q":"ક્રીમ અને માખણની સ્વાદ ખામીઓ (યાદી I)ને તેના કારક સૂક્ષ્મજીવો (યાદી II) સાથે જોડો. યાદી-I યાદી-II P. માખણમાં surface taint / rabbito 1. ફૂગ (Molds) Q. ક્રીમમાં cheesiness (ચીઝ જેવો સ્વાદ) 2. Enterobacterની જાતિઓ R. ક્રીમમાં barny ﬂavour (ગમાણ જેવો સ્વાદ) 3. Lactobacilli S. માખણમાં Roquefort જેવો સ્વાદ 4. Pseudomonas putrefaciens","o":["P-1, Q-2, R-3, S-4","P-2, Q-1, R-4, S-3","P-4, Q-3, R-2, S-1","P-3, Q-4, R-1, S-2"],"a":2,"exp":"સાચું જોડાણ P-4, Q-3, R-2, S-1 છે. Surface taint/rabbito P. putrefaciens પ્રોટીન તોડે ત્યારે થાય (P-4), ક્રીમમાં ચીઝ જેવો સ્વાદ લેક્ટોબેસિલાઈના પ્રોટીન ભંજનથી (Q-3), અને ગમાણ જેવો barny સ્વાદ Enterobacter જેવા કોલિફોર્મથી (R-2). Roquefort જેવો સ્વાદ Penicillium roqueforti જેવી ફૂગ ચરબી તોડીને મિથાઇલ કીટોન બનાવે ત્યારે આવે (S-1); Roquefort ચીઝ પોતે જ ફૂગથી પાકતું ચીઝ છે.","exam":"આંધ્રપ્રદેશ 2023"},{"n":44,"q":"નીચે એક વિધાન અને તેના બે વિકલ્પ 1 અને 2 આપેલા છે. તેના આધારે સાચો વિકલ્પ પસંદ કરો. 1. વિધાન: હોમોજિનાઇઝેશન ખોરાકના કાર્યાત્મક ગુણ કે ખાવાની ગુણવત્તા બદલવા વપરાય છે; પોષણમૂલ્ય કે સંગ્રહ-આયુ પર તેની અસર ઓછી કે નહીંવત્ છે. 2. વિકલ્પ 1: હોમોજિનાઇઝ્ડ દૂધમાં ગોળાની ઓછી સંખ્યાને કારણે પ્રકાશનું પરાવર્તન અને પ્રકીર્ણન ઓછું થાય છે. 3. વિકલ્પ 2: દૂધમાં હોમોજિનાઇઝેશન ચરબી ગોળાનું સરેરાશ કદ 4 µmથી ઘટાડી 1 µmથી ઓછું કરે છે, જેથી દૂધનું પોત વધુ ક્રીમી બને છે.","o":["ફક્ત વિકલ્પ 1 સાચો હોય તો","ફક્ત વિકલ્પ 2 સાચો હોય તો","1 અને 2 બંને સાચા હોય તો","1 અને 2 બંને ખોટા હોય તો"],"a":1,"exp":"ફક્ત વિકલ્પ 2 સાચો છે. હોમોજિનાઇઝેશનથી ચરબી ગોળા નાના થાય, પણ તેમની સંખ્યા અનેક ગણી વધે; વધુ ગોળા વધુ પ્રકાશ પાછો ફેંકે અને વિખેરે, એટલે દૂધ વધુ સફેદ દેખાય. વિકલ્પ 1માં ‘ઓછી સંખ્યા’ અને ‘ઓછું પરાવર્તન’ બંને ઊલટું લખ્યું છે. સરેરાશ કદ આશરે 4 µmથી ઘટીને 1 µmથી ઓછું થાય અને પોત ક્રીમી બને, તેથી વિકલ્પ 2 સાચો.","exam":"આંધ્રપ્રદેશ 2023"},{"n":45,"q":"ક્રીમ માટે ભલામણ કરેલું ઠંડકનું તાપમાન કેટલું છે?","o":["-1°C થી +1°C","0°C થી +5°C","0°C થી 8°C","5°C થી 10°C"],"a":1,"exp":"ક્રીમને 0–5°C પર ઠંડી રાખવી જોઈએ. સેપરેશન અને પાશ્ચરાઇઝેશન પછી તરત આટલી ઠંડી કરવાથી જીવાણુ અને લિપેઝ ધીમા પડે, અને માખણ બનાવવા ચરબીનું યોગ્ય સ્ફટિકીકરણ (ageing) થાય. 5–10°C પર બગાડ ઝડપી થાય, અને 0°Cથી નીચે ઠારવાથી ઇમલ્શન તૂટી શકે.","exam":"આંધ્રપ્રદેશ 2023"},{"n":46,"q":"સંગ્રહ દરમિયાન ક્રીમ અલગ ન પડે તે માટે ઇમલ્શનની સ્થિરતા કઈ ક્રિયા વધારે છે?","o":["સ્ટરિલાઇઝેશન","પાશ્ચરાઇઝેશન","હોમોજિનાઇઝેશન","સંરક્ષણ (Preservation)"],"a":2,"exp":"હોમોજિનાઇઝેશન ઇમલ્શનને સ્થિર કરે છે. તે ચરબીના ગોળા 1–2 µm જેટલા નાના કરીને તેમના પર પ્રોટીનનું નવું આવરણ ચડાવે; સ્ટોક્સના નિયમ મુજબ નાના ગોળાનો ઉપર તરવાનો વેગ ઘણો ઓછો હોય, એટલે ક્રીમ છૂટી પડતી નથી. પાશ્ચરાઇઝેશન કે સ્ટરિલાઇઝેશન જીવાણુ મારે છે, ઇમલ્શન સ્થિર કરતાં નથી.","exam":"રાજસ્થાન 2022"},{"n":47,"q":"FSSA (2006) મુજબ આખા દૂધના પાવડર (whole milk powder)માં ચરબીનું ઓક્સિડેશન અટકાવવા તૈયાર ઉત્પાદનના વજનના કેટલા પ્રમાણમાં BHA (Butylated Hydroxy Anisole) ઉમેરવાની મંજૂરી હતી?","o":["0.05%","0.02%","1.5%","0.01%"],"a":3,"exp":"જવાબ 0.01% છે, જે જૂના નિયમ (PFA અને મૂળ FSSR) પર આધારિત છે; તેમાં આખા દૂધના પાવડરમાં BHA 0.01% સુધી માન્ય હતું. હવે WMPને ઓક્સિડેશનથી બચાવવા મુખ્યત્વે નાઇટ્રોજન ભરેલા ડબ્બામાં પેકિંગ થાય છે. ઉમેરણની હાલની મંજૂરી FSS (ખાદ્ય ઉત્પાદન ધોરણો અને ખાદ્ય ઉમેરણદ્રવ્યો) નિયમનો, 2011ના પરિશિષ્ટ A મુજબ જોવાય.","exam":"રાજસ્થાન 2022"},{"n":48,"q":"નીચેનામાંથી કઈ ખોયા આધારિત દૂધ બનાવટ નથી?","o":["કલાકંદ","બરફી","ગુલાબજાંબુ","સંદેશ"],"a":3,"exp":"સંદેશ ખોયા આધારિત નથી; તે છેનામાંથી બને છે. છેના એસિડ અને ગરમીથી દૂધ ફાડીને બને, અને તેને ખાંડ સાથે ધીમે શેકીને સંદેશ તૈયાર થાય. કલાકંદ દાણેદાર ખોયાથી, બરફી પિંડી ખોયાથી અને ગુલાબજાંબુ ધાપ ખોયાથી બને છે.","exam":"રાજસ્થાન 2022"},{"n":49,"q":"દૂધના હોમોજિનાઇઝેશનની અસર અંગે નીચેનામાંથી કયું વિધાન ખોટું છે?","o":["રંગ વધુ સફેદ બને છે","ચરબી ગોળા એકબીજા સાથે ઝૂમખું બનાવવાની ક્ષમતા ગુમાવે છે","ક્રીમ પ્લગ (cream plug) બનવાની સંભાવના રહે છે","હોમોજિનાઇઝેશન પછી ચરબી ફરી મેળવવી (fat recovery) મુશ્કેલ બને છે"],"a":2,"exp":"વિધાન C ખોટું છે. હોમોજિનાઇઝેશનથી ચરબી ગોળા નાના થઈ કેસીનના પડથી ઢંકાય છે, એટલે ઝૂમખાં બનાવીને ઉપર તરતા નથી; તેથી ક્રીમ લાઇન કે બોટલના ગળામાં ક્રીમ પ્લગ બનતો જ નથી. વધુ ગોળા પ્રકાશ વધુ વિખેરે, એટલે દૂધ વધુ સફેદ લાગે, અને સેપરેટરથી ક્રીમ પાછી કાઢવી મુશ્કેલ બને. ટૂંકમાં: હોમોજિનાઇઝેશન = ક્રીમ ચઢવાનું બંધ.","exam":"કેરળ 2022"},{"n":50,"q":"ઘી બનાવવાની સુધારેલી પદ્ધતિ, જેમાં ઘી ત્રણ સ્તરમાં અલગ પડે છે, કઈ છે?","o":["ક્રીમરી બટર પદ્ધતિ","ડાયરેક્ટ ક્રીમ પદ્ધતિ","દેશી પદ્ધતિ","પ્રી-સ્ટ્રેટિફિકેશન પદ્ધતિ (Pre-stratiﬁcation method)"],"a":3,"exp":"આ પ્રી-સ્ટ્રેટિફિકેશન પદ્ધતિ છે. માખણને 80–85°C પર ઓગાળીને 30 મિનિટ સ્થિર રાખો એટલે ત્રણ સ્તર બને: ઉપર ફીણ અને કણનું પડ, વચ્ચે શુદ્ધ ચરબી, અને તળિયે છાશ જેવું પાણીવાળું પડ (આશરે 80% ભેજ અને SNF). તળિયાનું પડ કાઢી નાખીને વચ્ચેની ચરબીને ગરમ કરી ઘી બનાવાય. તેથી ઇંધણ બચે, ઘી-શેષ ઓછું બને અને એસિડિટી પણ ઓછી રહે.","exam":"કેરળ 2022"},{"n":51,"q":"દૂધને સ્પ્રે ડ્રાઇંગ (spray drying)થી સૂકવવામાં નીચેનામાંથી કયું પગલું સામેલ નથી?","o":["દૂધનું ઘટ્ટીકરણ (Concentration)","ઘટ્ટ દૂધનું સૂક્ષ્મ ફુવારામાં રૂપાંતર (Atomizing)","સૂક્ષ્મ ફુવારાને ઠંડી હવા સાથે મિશ્ર કરવું","પાવડર અને હવાને અલગ કરવાં"],"a":2,"exp":"સૂક્ષ્મ ફુવારાને ઠંડી હવા સાથે મિશ્ર કરવું, એ પગલું સામેલ નથી. સ્પ્રે ડ્રાઇંગમાં દૂધ પહેલાં evaporatorમાં આશરે 40–50% ઘન સુધી ઘટ્ટ થાય, પછી નોઝલ કે ઘૂમતી ડિસ્કથી ઝીણાં ટીપાં બને અને 150–220°Cની ગરમ હવા સાથે ચેમ્બરમાં ભળે. છેલ્લે સાયક્લોન કે બેગ ફિલ્ટરથી પાવડર અને હવા અલગ થાય. ઠંડી હવા સૂકવવા નહીં, પછીથી પાવડર ઠંડો કરવા જ વપરાય.","exam":"કેરળ 2022"},{"n":52,"q":"મિક્સર, હોમોજિનાઇઝર, કોલોઇડ મિલ અને અલ્ટ્રાસોનિક ઉપકરણ શેના માટે વપરાય છે?","o":["ટેન્ડરાઇઝેશન","ક્યોરિંગ","ટેક્સ્ચરાઇઝેશન","ઇમલ્સિફિકેશન"],"a":3,"exp":"આ ચારેય સાધન ઇમલ્સિફિકેશન માટે છે. મિક્સર, હોમોજિનાઇઝર, કોલોઇડ મિલ અને અલ્ટ્રાસોનિક ઉપકરણ ટીપાંનું કદ ઘટાડીને તેલ અને પાણીને એકરૂપ ઇમલ્શનમાં ફેરવે છે. મેયોનીઝ કે સોસ બનાવતા ઉદ્યોગમાં આ જ સાધનો વપરાય.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":53,"q":"ફ્રોઝન ડેઝર્ટની બનાવટમાં કઈ ચરબી વપરાય છે?","o":["પ્રાણીજ ચરબી","કૃત્રિમ ચરબી","વનસ્પતિ ચરબી/તેલ","દૂધની ચરબી"],"a":2,"exp":"ફ્રોઝન ડેઝર્ટમાં વનસ્પતિ ચરબી/તેલ વપરાય છે. FSSAI મુજબ ફ્રોઝન ડેઝર્ટ કે ફ્રોઝન કન્ફેક્શનમાં 37 °Cથી વધુ ન હોય તેવા ગલનબિંદુવાળું વનસ્પતિ તેલ કે ચરબી, એકલું કે દૂધની ચરબી સાથે, વપરાય. જેમાં ફક્ત દૂધની ચરબી હોય તે જ ‘આઇસક્રીમ’ કહેવાય.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":54,"q":"આઇસક્રીમ મિક્સ માટે પાશ્ચરાઇઝેશનનું સાચું તાપમાન અને સમય પસંદ કરો.","o":["તાપમાન: 31.3°C, સમય: 30 મિનિટ","તાપમાન: 31.7°C, સમય: 30 મિનિટ","તાપમાન: 71.1°C, સમય: 30 મિનિટ","તાપમાન: 62.8°C, સમય: 30 મિનિટ"],"a":2,"exp":"આઇસક્રીમ મિક્સ માટે 71.1°C પર 30 મિનિટ સાચી શરત છે. મિક્સમાં ખાંડ, ઘન પદાર્થ અને ઘટ્ટપણું વધુ હોય છે, જે જીવાણુને ગરમીથી બચાવે; એટલે તેને દૂધ કરતાં ઊંચી શરતે ગરમ કરાય: બેચમાં આશરે 68.5–71°C પર 30 મિનિટ, અને HTSTમાં આશરે 80°C પર 25 સેકન્ડ. 62.8°C/30 મિનિટ તો સામાન્ય દૂધની LTLT શરત (145°F) છે, અને 31°C પાશ્ચરાઇઝેશન જ નથી.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":55,"q":"યોગર્ટ (Yoghurt)નો મુખ્ય બાષ્પશીલ સ્વાદ ઘટક કયો છે?","o":["Acetoin","Diacetyl","Biacetyl","Acetaldehyde"],"a":3,"exp":"યોગર્ટનો મુખ્ય બાષ્પશીલ સ્વાદ ઘટક એસિટાલ્ડિહાઇડ છે. Lactobacillus delbrueckii subsp. bulgaricus થ્રિઓનિનમાંથી તે બનાવે, જે ‘લીલા સફરજન’ જેવો તીખો સ્વાદ આપે. ડાયએસિટાઇલ (biacetyl તેનું જ બીજું નામ) માખણ અને દહીંની સુગંધ છે, જે Lactococcus lactis biovar diacetylactis અને Leuconostoc સાઇટ્રેટમાંથી બનાવે; એસિટોઇન તેનું લગભગ ગંધહીન રિડ્યુસ્ડ રૂપ છે. યાદ રાખો: યોગર્ટ = એસિટાલ્ડિહાઇડ, માખણ-દહીં = ડાયએસિટાઇલ.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":56,"q":"દૂધના પાશ્ચરાઇઝેશન (pasteurization) દરમિયાન નીચેનામાંથી કયા સૂક્ષ્મજીવો નાશ પામે છે?","o":["યીસ્ટ, ફૂગ અને બેક્ટેરિયાના મોટા ભાગના વાનસ્પતિક કોષ","Streptococcus thermophilus અને Bacillus cereus","Lactobacillus bulgaricus અને Lactobacillus lactis","Microbacterium અને Micrococcusની જાતિઓ"],"a":0,"exp":"પાશ્ચરાઇઝેશનમાં યીસ્ટ, ફૂગ અને મોટા ભાગના બેક્ટેરિયાના વાનસ્પતિક કોષ મરે છે. 63°C/30 મિનિટ કે 72°C/15 સેકન્ડથી બધા રોગકારક પણ મરે, પણ બીજાણુ અને વધુ ગરમી સહી શકતા (thermoduric) જીવાણુ બચી જાય. Streptococcus thermophilus, Microbacterium, Micrococcus અને Bacillus cereusના બીજાણુ આવા જ છે, એટલે પાશ્ચરાઇઝ્ડ દૂધમાં પણ મળે. પાશ્ચરાઇઝેશન સ્ટરિલાઇઝેશન નથી, એ ભૂલશો નહીં.","exam":"આંધ્રપ્રદેશ 2022"},{"n":57,"q":"Pseudomonas putrefaciens માખણમાં વધીને 'પરસેવાવાળા પગ જેવી ગંધ' (sweaty feet odour) ઉત્પન્ન કરી તેને બગાડે છે; આ ખામીને શું કહે છે?","o":["Rabbito","Barny odour","Tallowiness","Fishiness"],"a":0,"exp":"આ ખામીને Rabbito કહે છે. Pseudomonas putrefaciens (હાલ Shewanella putrefaciens) માખણની સપાટી પર પ્રોટીન તોડીને આઇસોવેલેરિક એસિડ જેવાં સંયોજન બનાવે, જેથી સડેલી, પરસેવા જેવી ગંધ આવે; તેને ‘surface taint’ પણ કહે છે. Tallowiness ચરબીના ઓક્સિડેશનથી, ﬁshiness ટ્રાઇમિથાઇલએમાઇન (લેસિથિન તૂટવાથી)થી, અને barny odour Enterobacter જેવા કોલિફોર્મથી થાય.","exam":"આંધ્રપ્રદેશ 2022"},{"n":58,"q":"દૂધનું હોમોજિનાઇઝેશન (homogenization) નીચેનામાંથી કયા એકમ પ્રક્રિયા (Unit Operation)નું ઉદાહરણ છે?","o":["અલગ કરવું (Separating)","વિઘટન કરવું / નાના કણમાં તોડવું (Disintegrating)","મિશ્રણ કરવું (Mixing)","આકાર આપવો (Forming)"],"a":1,"exp":"હોમોજિનાઇઝેશન વિઘટન કરવું, એટલે નાના કણમાં તોડવું (disintegrating), એ એકમ પ્રક્રિયાનું ઉદાહરણ છે. દૂધને આશરે 2000–2500 psi દબાણે સાંકડા વાલ્વમાંથી પસાર કરતાં મોટા ચરબી ગોળા નાના ગોળામાં તૂટી જાય; આ કદ ઘટાડો (size reduction) છે. પરિણામે દૂધ એકરૂપ દેખાય, પણ ક્રિયાનું મૂળ કામ ગોળા તોડવાનું છે. ક્રીમ સેપરેશન separating છે.","exam":"આંધ્રપ્રદેશ 2022"},{"n":59,"q":"ચીઝ બનાવવા માટે દૂધના પાશ્ચરાઇઝેશન અંગે નીચેનામાંથી કયું વિધાન ખોટું છે?","o":["પાશ્ચરાઇઝેશન રોગકારકોને મારીને તેમના ફેલાવાને અટકાવે છે","તે દૂધની સંગ્રહ ગુણવત્તા સુધારે છે","તે દૂધને વ્યાપારી રીતે જંતુરહિત (commercially sterile) બનાવે છે","તે સ્ટાર્ટર કલ્ચરના ઇચ્છનીય સૂક્ષ્મજીવોની પ્રવૃત્તિમાં દખલ કરી શકે તેવા સૂક્ષ્મજીવોનો નાશ કરે છે"],"a":2,"exp":"વિધાન C ખોટું છે. પાશ્ચરાઇઝેશન રોગકારકો અને મોટા ભાગના બગાડ કરતા જીવાણુ મારે છે, સંગ્રહ ગુણવત્તા સુધારે છે અને સ્ટાર્ટર સાથે હરીફાઈ કરતા જીવાણુ દૂર કરે છે; તેથી A, B, D સાચાં. પણ બીજાણુ અને thermoduric જીવાણુ બચી જાય, એટલે દૂધ વ્યાપારી રીતે જંતુરહિત બનતું નથી; એ તો UHT કે ડબ્બામાં સ્ટરિલાઇઝેશનથી જ થાય. ચીઝમાં Clostridium tyrobutyricumના બચેલા બીજાણુ પછીથી ગેસ બનાવીને ચીઝ ફુલાવી (late blowing) શકે છે.","exam":"આંધ્રપ્રદેશ 2022"},{"n":60,"q":"હોમોજિનાઇઝ્ડ દૂધનું પોત વધુ ક્રીમી અને સ્નિગ્ધતા વધુ હોય છે, કારણ કે તેમાં ચરબી ગોળાનું કદ કેટલાથી ઓછું હોય છે?","o":["10 µm","1 µm","1 mµ","10 mµ"],"a":1,"exp":"હોમોજિનાઇઝ્ડ દૂધમાં ચરબી ગોળા 1 µmથી નાના હોય છે. કાચા દૂધમાં સરેરાશ વ્યાસ આશરે 3–4 µm (0.1–15 µm સુધી) હોય, જે હોમોજિનાઇઝેશન પછી 1 µm આસપાસ કે તેથી ઓછો થાય; એટલે ક્રીમ ઉપર ચઢતી નથી અને દૂધ વધુ સફેદ અને ક્રીમી લાગે. 10 µm તો મોટા ગોળાનું કદ છે, અને mµ (નેનોમીટર) સ્તર ચરબી ગોળા માટે બહુ જ નાનું છે.","exam":"આંધ્રપ્રદેશ 2022"},{"n":61,"q":"UHT (UHTS) દૂધનાં પેકેટ અંગે સાચું શું છે?","o":["તેને 'Use by date' સુધી સૂકા ખાદ્ય ભંડારમાં રાખી શકાય છે","'Use by date' વધારવા માટે પેકેટ રેફ્રિજરેટ કરવાં જોઈએ","એક વાર ખોલ્યા પછી તે 15 દિવસમાં વાપરી નાખવાં જોઈએ","રેફ્રિજરેટ કરવાથી તેમની સપાટી પર ક્રીમનું સ્તર બને છે"],"a":0,"exp":"વિકલ્પ A સાચો છે: ન ખોલેલું UHT પેક ‘Use by date’ સુધી સૂકા ભંડારમાં રાખી શકાય. UHT દૂધ 135–150°C પર 2–4 સેકન્ડ ગરમ કરીને જંતુરહિત રીતે (aseptic) બહુસ્તરીય ટેટ્રા પેકમાં ભરાય છે. ફ્રિજમાં રાખવાથી તારીખ લંબાતી નથી. પેક ખોલ્યા પછી તે સામાન્ય દૂધ જેવું થઈ જાય, એટલે ફ્રિજમાં રાખીને 2–3 દિવસમાં વાપરવું; અને હોમોજિનાઇઝ્ડ હોવાથી તેમાં ક્રીમનું પડ બનતું નથી.","exam":"આંધ્રપ્રદેશ 2022"},{"n":62,"q":"આઇસક્રીમ અને ફ્રોઝન ડેઝર્ટ (frozen dessert) વચ્ચે શો તફાવત છે?","o":["આઇસક્રીમ અને ફ્રોઝન ડેઝર્ટના ઓગળવાના ગુણધર્મ અલગ છે","આઇસક્રીમ અને ફ્રોઝન ડેઝર્ટમાં કુલ ઘન પદાર્થનું પ્રમાણ સરખું છે","આઇસક્રીમ અને ફ્રોઝન ડેઝર્ટમાં ચરબીના ઘટકોના સ્રોત અલગ છે","આઇસક્રીમ અને ફ્રોઝન ડેઝર્ટ માટે તૈયાર કરેલું મિક્સ પાશ્ચરાઇઝ્ડ હોય છે અને તૈયાર ઉત્પાદનમાં સારી રીતે હવા ભળેલી હોય છે"],"a":2,"exp":"મુખ્ય તફાવત ચરબીના સ્રોતનો છે. FSSAI ધોરણ મુજબ આઇસક્રીમમાં ફક્ત દૂધની ચરબી હોય, જ્યારે ફ્રોઝન ડેઝર્ટ કે ફ્રોઝન કન્ફેક્શનમાં ખાદ્ય વનસ્પતિ તેલ-ચરબી વપરાય; તેથી તેના લેબલ પર ‘Frozen Dessert’ લખવું ફરજિયાત છે. વિકલ્પ D બંનેને સરખું લાગુ પડે છે, એટલે તે તફાવત નથી. વનસ્પતિ ચરબીવાળી બનાવટને ‘આઇસક્રીમ’ નામે વેચવી ભ્રામક લેબલિંગ ગણાય.","exam":"ગોવા 2022"},{"n":63,"q":"આઇસક્રીમમાં લેક્ટોઝના મોટા સ્ફટિકથી નીચેનામાંથી કઈ ખામી થાય છે?","o":["ગઠ્ઠાદારપણું (Lumpiness)","રેતાળપણું (Sandiness)","દાણાદારપણું (Graininess)","ઉપરનાં બધાં"],"a":1,"exp":"લેક્ટોઝના મોટા સ્ફટિકથી રેતાળપણું (sandiness) આવે છે. લેક્ટોઝ પાણીમાં ઓછું ઓગળે છે, એટલે સંગ્રહમાં તેના મોટા સ્ફટિક બને અને જીભ પર રેતી જેવા લાગે. મોટા બરફ સ્ફટિકથી થતી બરફીલી કે ખરબચડી ખામી આનાથી જુદી છે.","exam":"આસામ 2022"},{"n":64,"q":"દૂધમાંથી બેક્ટેરિયા અને ખાસ કરીને અમુક બેક્ટેરિયાના બીજાણુ (spores) અલગ કરવા ખાસ બનાવેલું હર્મેટિક સેન્ટ્રિફ્યુજ વપરાય તે પ્રક્રિયાને શું કહે છે?","o":["સ્ટરિલાઇઝેશન","પાશ્ચરાઇઝેશન","એસેપ્ટિક પેકેજિંગ","બેક્ટોફ્યુગેશન"],"a":3,"exp":"આ પ્રક્રિયાને બેક્ટોફ્યુગેશન કહે છે. ખાસ હર્મેટિક સેન્ટ્રિફ્યુજ (બેક્ટોફ્યુજ) કેન્દ્રત્યાગી બળથી ભારે જીવાણુ અને બીજાણુના 90%થી વધુ ભાગ દૂર કરે છે. ચીઝ માટેના દૂધમાંથી Clostridium tyrobutyricumના બીજાણુ કાઢવા તે ખાસ વપરાય.","exam":"કેરળ 2020"},{"n":65,"q":"UHT પ્રક્રિયા કરેલું દૂધ કયા તાપમાને એસેપ્ટિક રીતે પેક થાય છે?","o":["5 °C","10 °C","20 °C","40 °C"],"a":2,"exp":"UHT દૂધ આશરે 20 °C પર એસેપ્ટિક રીતે પેક થાય છે. UHT (135–150 °C, 2–5 સેકન્ડ) પછી દૂધ હોમોજિનાઇઝ કરીને આશરે 20 °C સુધી ઠંડું કરાય અને જીવાણુમુક્ત ટેટ્રા પેકમાં ભરાય. 5 °C જેવી ઠંડક પાશ્ચરાઇઝ્ડ દૂધ માટે હોય છે.","exam":"કેરળ 2020"},{"n":66,"q":"સંગ્રહ દરમિયાન UHT દૂધમાં થતી મુખ્ય ખામી કઈ છે?","o":["રંગ ઘેરો થવો","એજ જિલેશન","રાંધેલો સ્વાદ","ઉપયોગી બેક્ટેરિયાની ગેરહાજરી"],"a":1,"exp":"UHT દૂધની મુખ્ય સંગ્રહ ખામી એજ જિલેશન છે. કાચા દૂધમાં ઠંડીમાં પણ વધતા જીવાણુ (psychrotrophs) એવા પ્રોટીએઝ બનાવે છે જે UHTની ગરમીમાં પણ ટકી જાય; મહિનાઓ પડ્યા પછી તે κ -કેસીન તોડીને દૂધને જેલ જેવું ઘટ્ટ કરે. રાંધેલો સ્વાદ તો પ્રક્રિયા પછી તરત જ હોય છે, સંગ્રહની ખામી નથી.","exam":"કેરળ 2020"},{"n":67,"q":"ઘી બનાવવાની સૌથી ઊર્જા કાર્યક્ષમ પદ્ધતિ કઈ છે?","o":["દેશી પદ્ધતિ","ક્રીમરી બટર પદ્ધતિ","ડાયરેક્ટ ક્રીમ પદ્ધતિ","પ્રી-સ્ટ્રેટિફિકેશન પદ્ધતિ"],"a":3,"exp":"સૌથી ઊર્જા કાર્યક્ષમ પદ્ધતિ પ્રી-સ્ટ્રેટિફિકેશન છે. માખણને 80–85 °C પર સ્થિર રાખતાં નીચે 70–80% પાણી અને SNFનું પડ બને, જે છેલ્લી ગરમી પહેલાં જ કાઢી નખાય છે; એટલે ઉડાડવાનું પાણી ઓછું રહે અને ગરમીનો સમય બચે. દેશી પદ્ધતિ સુગંધ સારી આપે, પણ ઊર્જા વધુ ખાય.","exam":"કેરળ 2020"},{"n":68,"q":"400 લિટર મિશ્રણમાંથી 740 લિટર આઇસક્રીમ બને તો ઓવરરન કેટલું થાય?","o":["60%","85%","30%","100%"],"a":1,"exp":"ઓવરરન 85% છે: (740 − 400) ÷ 400 × 100 = 85%. ભાગાકાર હંમેશાં મિશ્રણના કદ (400)થી કરવો; આઇસક્રીમના કદ (740)થી ભાગશો તો આશરે 46% જેવો ખોટો જવાબ આવશે.","exam":"કેરળ 2020"},{"n":69,"q":"ભારતમાં સૌથી વધુ દૂધનો ઉપયોગ શેમાં થાય છે?","o":["ઘી બનાવવામાં","ખોયા બનાવવામાં","પ્રવાહી દૂધ તરીકે","પાવડર બનાવવામાં"],"a":2,"exp":"ભારતમાં સૌથી વધુ દૂધ પ્રવાહી દૂધ તરીકે જ પિવાય છે. દૂધની બનાવટોમાં સૌથી વધુ દૂધ ઘી અને દહીં બનાવવામાં જાય છે, એટલે ‘ઘી’ વિકલ્પ લલચાવે, પણ તે બીજા નંબરે આવે.","exam":"રાજસ્થાન 2019"},{"n":70,"q":"વ્હિપિંગ ક્રીમમાં ચરબીનું પ્રમાણ કેટલું હોય છે?","o":["10–20%","15–20%","30–40%","40–50%"],"a":2,"exp":"વ્હિપિંગ ક્રીમમાં 30–40% ચરબી હોય છે. ફીણાવતી વખતે ચરબીના ગોળા હવાના પરપોટા પકડી રાખે, એટલે ફીણ ટકે; ચરબી ઓછી હોય તો ફીણ બેસી જાય. ટેબલ કે કોફી ક્રીમમાં 18–25% ચરબી હોય.","exam":"રાજસ્થાન 2019"},{"n":71,"q":"પાશ્ચરાઇઝેશન એટલે દૂધને કયા તાપમાને ગરમ કરવાની પ્રક્રિયા?","o":["121°Cથી ઉપર","ઉત્કલનબિંદુથી ઉપર","ઉત્કલનબિંદુથી નીચે","150°Cથી ઉપર"],"a":2,"exp":"પાશ્ચરાઇઝેશનમાં દૂધ ઉત્કલનબિંદુથી નીચે ગરમ કરાય છે: 63°C પર 30 મિનિટ (LTLT) કે 72°C પર 15 સેકન્ડ (HTST), અને પછી તરત ઠંડું. તેથી રોગકારકો મરે પણ સ્વાદ અને પોષણ ઓછાં બદલાય. 121°C ડબ્બામાં સ્ટરિલાઇઝેશનનું અને 135–150°C UHTનું તાપમાન છે. ટૂંકમાં: પાશ્ચરાઇઝેશન 100°Cથી નીચે.","exam":"ઝારખંડ 2016 પેપર-I"},{"n":72,"q":"માખણનો સ્વાદ આપતો ઘટક કયો છે?","o":["એસિટાઇલ મિથાઇલ કાર્બિનોલ (Acetyl methyl carbinol)","ડાયએસિટાઇલ (Diacetyl)","લેક્ટિક એસિડ (Lactic acid)","પ્રોટીન"],"a":1,"exp":"માખણની સુગંધ ડાયએસિટાઇલથી આવે છે, ખાસ કરીને આથવેલી ક્રીમમાંથી બનેલા cultured butterમાં. Lactococcus lactis biovar diacetylactis અને Leuconostoc સાઇટ્રેટમાંથી તે બનાવે છે. એસિટાઇલ મિથાઇલ કાર્બિનોલ એટલે એસિટોઇન, જે ડાયએસિટાઇલનું લગભગ ગંધહીન રિડ્યુસ્ડ રૂપ છે. લેક્ટિક એસિડ ખટાશ આપે, સુગંધ નહીં.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":73,"q":"હાઇ ટેમ્પરેચર શોર્ટ ટાઇમ (HTST) પાશ્ચરાઇઝેશનમાં દૂધને કયા તાપમાને ગરમ કરાય છે?","o":["72°C પર 15 સેકન્ડ","62°C પર 15 સેકન્ડ","72°C પર 30 મિનિટ","62°C પર 30 મિનિટ"],"a":0,"exp":"HTSTમાં દૂધ 72°C પર 15 સેકન્ડ ગરમ કરાય. પ્લેટ હીટ એક્સચેન્જરમાં ઓછામાં ઓછું 72°C (161°F) સુધી ગરમ કરીને તરત 4–5°C સુધી ઠંડું કરાય છે. 62–63°C પર 30 મિનિટ LTLT (બેચ/હોલ્ડર) પદ્ધતિ છે; 72°C પર 30 મિનિટ જરૂર કરતાં વધુ, અને 62°C પર 15 સેકન્ડ ઓછી ગરમી છે. યાદ રાખો: LTLT = 63/30 મિનિટ, HTST = 72/15 સેકન્ડ, UHT = 135– 150/2–4 સેકન્ડ.","exam":"મણિપુર 2014"},{"n":74,"q":"મોટા ભાગના UHT પ્રક્રિયા કરેલા દૂધની સંગ્રહ-આયુ (shelf life) કેટલા દિવસ હોય છે?","o":["10","120","180","50"],"a":2,"exp":"મોટા ભાગના UHT દૂધની સંગ્રહ-આયુ આશરે 180 દિવસ (6 મહિના) હોય છે. 135–150°C પર થોડી સેકન્ડ ગરમ કરીને જંતુરહિત રીતે બહુસ્તરીય ટેટ્રા પેકમાં ભરાય, એટલે ન ખોલેલું પેક સામાન્ય તાપમાને આટલું ટકે; કેટલાંક ઉત્પાદનો પર 90–120 દિવસ પણ લખેલું હોય. સામાન્ય પાશ્ચરાઇઝ્ડ દૂધ તો ફ્રિજમાં પણ થોડા દિવસ જ ચાલે.","exam":"મણિપુર 2014"},{"n":75,"q":"ચીઝ ઉત્પન્ન કરવા દૂધની આથવણ શરૂઆતમાં કોનો ઇનોક્યુલેશન (inoculation) કરીને થાય છે?","o":["Saccharomyces cerevisiae","Streptococcus lactis અને Lactobacillus spp.","Acetobacter અને Gluconobacter","Lactobacillus bulgaricus અને Streptococcus thermophilus"],"a":1,"exp":"ચીઝ માટે શરૂઆતમાં Streptococcus lactis (હાલ Lactococcus lactis) અને Lactobacillus જાતિઓ ઉમેરાય. ચેડાર, ગૌડા જેવાં ચીઝમાં આ સ્ટાર્ટર લેક્ટિક એસિડ બનાવીને pH ઘટાડે, રેનેટને કામ કરવામાં અને વ્હે છૂટું પડવામાં મદદ કરે, અને પકવણીમાં સ્વાદ આપે. L. bulgaricus અને S. thermophilus યોગર્ટ (અને મોઝેરેલા જેવાં કેટલાંક ચીઝ)ના સ્ટાર્ટર છે. Acetobacter સરકો બનાવે છે, અને Saccharomyces બ્રેડ- દારૂનું યીસ્ટ છે.","exam":"મણિપુર 2014"}]}}};
+
+const $ = id => document.getElementById(id);
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtClock(sec){
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+}
+function fmtQClock(ms){
+  const sec = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function fmtDuration(ms){
+  const sec = ms / 1000;
+  if (sec < 60) return `${sec.toFixed(1)}s`;
+  const m = Math.floor(sec / 60);
+  const r = Math.round(sec % 60);
+  return `${m}m ${String(r).padStart(2,'0')}s`;
+}
+
+let selectedUnitId = null;
+let selectedBatch = 'ALL'; // 'ALL' or index 0,1,2... for 50-question slice
+let activePool = [];       // questions in active test
+let activeUnitObj = null;
+let answers = {};          // idx -> option index (0..3)
+let marked = {};           // idx -> bool
+let qTimesMs = [];         // accumulated ms per question idx
+let pos = 0;
+let submitted = false;
+let testStartMs = 0;
+let qEnterMs = 0;
+let pausedAtMs = null;
+let totalPausedMs = 0;
+let timerHandle = null;
+let reviewResults = [];    // computed result items for filtering
+let activeFilter = 'all';  // 'all' | 'wrong' | 'correct' | 'unattempted'
+let paletteFilter = 'all'; // 'all' | 'unanswered' | 'marked'
+let paletteOpen = false;
+let autoNextTimer = null;
+
+function getUnitQuestions(unitId, chapterFilter){
+  const u = DB.units.find(x => x.id === unitId);
+  if (!u) return [];
+  const chIds = chapterFilter === 'ALL' ? u.chapters : [parseInt(chapterFilter, 10)];
+  const list = [];
+  for (const chId of chIds){
+    const ch = DB.chapters[String(chId)];
+    if (!ch) continue;
+    for (const q of ch.questions){
+      list.push({
+        ch: chId,
+        chTitle: ch.title,
+        origN: q.n,
+        q: q.q,
+        o: q.o,
+        a: q.a,
+        exp: q.exp,
+        exam: q.exam
+      });
+    }
+  }
+  return list;
+}
+
+function showView(name){
+  ['home', 'setup', 'exam', 'result'].forEach(v => $(v).classList.toggle('hidden', v !== name));
+  if (document.body && document.body.classList){
+    document.body.classList.toggle('in-exam', name === 'exam');
+  }
+}
+
+function initHome(){
+  $('subjGrid').innerHTML = DB.units.map(u => {
+    const qs = getUnitQuestions(u.id, 'ALL');
+    const chRange = u.chapters.length === 1
+      ? `પ્રકરણ ${u.chapters[0]}`
+      : `પ્રકરણ ${u.chapters[0]}–${u.chapters[u.chapters.length - 1]}`;
+    return `
+      <button class="subjcard" onclick="openSetup(${u.id})">
+        <span class="utag">${esc(chRange)} · ${u.chapters.length} પ્રકરણ</span>
+        <span class="utitle">${esc(u.title)}</span>
+        <span class="umeta">કુલ ${qs.length} પ્રશ્નો (PYQs)</span>
+      </button>`;
+  }).join('');
+  if (DB.units.length === 1){
+    // Single-subject build opens straight to setup (still keeps back link optional)
+    $('backFromSetup').classList.add('hidden');
+    $('backHome').classList.add('hidden');
+    openSetup(DB.units[0].id);
+  }
+}
+
+function openSetup(unitId){
+  selectedUnitId = unitId;
+  activeUnitObj = DB.units.find(x => x.id === unitId);
+  selectedBatch = 'ALL';
+  $('setupUnitTag').textContent = activeUnitObj.chapters.length === 1
+    ? `પ્રકરણ ${activeUnitObj.chapters[0]}`
+    : `પ્રકરણ ${activeUnitObj.chapters[0]} થી ${activeUnitObj.chapters[activeUnitObj.chapters.length - 1]}`;
+  $('setupTitle').textContent = activeUnitObj.title;
+
+  const chSelect = $('chapterSelect');
+  const fullCount = getUnitQuestions(unitId, 'ALL').length;
+  let optsHtml = `<option value="ALL">બધા પ્રકરણો (${fullCount} પ્રશ્નો)</option>`;
+  for (const cid of activeUnitObj.chapters){
+    const ch = DB.chapters[String(cid)];
+    optsHtml += `<option value="${cid}">પ્રકરણ ${cid}: ${esc(ch.title)} (${ch.questions.length} પ્રશ્નો)</option>`;
+  }
+  chSelect.innerHTML = optsHtml;
+  chSelect.onchange = () => { selectedBatch = 'ALL'; refreshBatchGrid(); };
+
+  refreshBatchGrid();
+  showView('setup');
+  window.scrollTo(0, 0);
+}
+
+function refreshBatchGrid(){
+  const chVal = $('chapterSelect').value;
+  const pool = getUnitQuestions(selectedUnitId, chVal);
+  const total = pool.length;
+  $('setupMeta').textContent = `પસંદ કરેલ વિભાગમાં કુલ ${total} પ્રશ્નો છે.`;
+
+  let html = `<button type="button" class="chip-btn ${selectedBatch==='ALL'?'active':''}" onclick="selectBatch('ALL')">Full Test (${total} પ્રશ્નો)</button>`;
+  if (total > 50){
+    const numBatches = Math.ceil(total / 50);
+    for (let b = 0; b < numBatches; b++){
+      const start = b * 50 + 1;
+      const end = Math.min((b + 1) * 50, total);
+      html += `<button type="button" class="chip-btn ${selectedBatch===b?'active':''}" onclick="selectBatch(${b})">Set ${b + 1}: Q ${start}–${end}</button>`;
+    }
+  }
+  $('batchGrid').innerHTML = html;
+}
+
+function selectBatch(b){
+  selectedBatch = b;
+  refreshBatchGrid();
+}
+
+function shuffleArray(arr){
+  for (let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function flushActiveQuestionTime(){
+  if (submitted || qEnterMs === 0 || pausedAtMs !== null) return;
+  const now = Date.now();
+  qTimesMs[pos] = (qTimesMs[pos] || 0) + Math.max(0, now - qEnterMs);
+  qEnterMs = now;
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!timerHandle || submitted) return;
+  const now = Date.now();
+  if (document.hidden){
+    flushActiveQuestionTime();
+    pausedAtMs = now;
+  } else if (pausedAtMs !== null){
+    totalPausedMs += (now - pausedAtMs);
+    pausedAtMs = null;
+    qEnterMs = now;
+  }
+});
+
+$('startTestBtn').onclick = () => {
+  const chVal = $('chapterSelect').value;
+  let pool = getUnitQuestions(selectedUnitId, chVal);
+  let rangeLabel = `Full Test (${pool.length} પ્રશ્નો)`;
+  if (selectedBatch !== 'ALL' && pool.length > 50){
+    const s = selectedBatch * 50;
+    const e = Math.min(s + 50, pool.length);
+    pool = pool.slice(s, e);
+    rangeLabel = `Set ${selectedBatch + 1} (${s + 1}–${e})`;
+  }
+  if ($('optRandom').checked){
+    pool = shuffleArray([...pool]);
+    rangeLabel += ' · Randomized';
+  }
+  if (!pool.length) return;
+
+  activePool = pool;
+  answers = {};
+  marked = {};
+  qTimesMs = new Array(pool.length).fill(0);
+  pos = 0;
+  submitted = false;
+  pausedAtMs = null;
+  totalPausedMs = 0;
+  testStartMs = Date.now();
+  qEnterMs = testStartMs;
+
+  $('examTitle').textContent = activeUnitObj.title;
+  $('examMeta').textContent = `${pool.length} પ્રશ્નો · ${rangeLabel} · No Time Limit`;
+
+  clearInterval(timerHandle);
+  clearTimeout(autoNextTimer);
+  paletteOpen = false;
+  $('paletteOverlay').classList.add('hidden');
+  updateTimersUI();
+  timerHandle = setInterval(updateTimersUI, 250);
+
+  showView('exam');
+  renderExamQuestion(0, 0);
+  window.scrollTo(0, 0);
+};
+
+function updateTimersUI(){
+  if (submitted) return;
+  const now = pausedAtMs !== null ? pausedAtMs : Date.now();
+  const totalSec = (now - testStartMs - totalPausedMs) / 1000;
+  const curQMs = (qTimesMs[pos] || 0) + (pausedAtMs === null ? Math.max(0, now - qEnterMs) : 0);
+  $('totalTimerDisplay').textContent = fmtClock(totalSec);
+  $('qTimerDisplay').textContent = `⏱ ${fmtQClock(curQMs)}`;
+  $('progress').textContent = `જવાબ: ${Object.keys(answers).length}/${activePool.length}`;
+}
+
+function drawChapterPills(){
+  const curCh = activePool[pos].ch;
+  const seen = [];
+  for (let i = 0; i < activePool.length; i++){
+    if (!seen.some(x => x.ch === activePool[i].ch)){
+      seen.push({ch: activePool[i].ch, firstIdx: i});
+    }
+  }
+  const el = $('sections');
+  if (seen.length <= 1){
+    el.classList.add('hidden');
+    return;
+  }
+  el.classList.remove('hidden');
+  el.innerHTML = seen.map(s =>
+    `<button class="sec ${s.ch===curCh?'active':''}" onclick="jumpTo(${s.firstIdx})">પ્રકરણ ${s.ch}</button>`
+  ).join('');
+  const act = el.querySelector('.sec.active');
+  if (act && act.scrollIntoView) act.scrollIntoView({inline:'center', block:'nearest'});
+}
+
+function drawQStrip(){
+  const strip = $('qStrip');
+  if (!strip) return;
+  const total = activePool.length;
+  // Render a fast window of up to 41 pills centered around pos (instant even for 818 Qs on phone)
+  const half = 20;
+  let start = Math.max(0, pos - half);
+  let end = Math.min(total - 1, start + 40);
+  if (end - start < 40) start = Math.max(0, end - 40);
+
+  let html = '';
+  if (start > 0) html += `<button class="qp" onclick="openPalette()">1…</button>`;
+  for (let i = start; i <= end; i++){
+    const cls = ['qp'];
+    if (answers[i] !== undefined) cls.push('ans');
+    else if (marked[i]) cls.push('mark');
+    if (i === pos) cls.push('cur');
+    html += `<button class="${cls.join(' ')}" data-idx="${i}" onclick="jumpTo(${i})">${i + 1}</button>`;
+  }
+  if (end < total - 1) html += `<button class="qp" onclick="openPalette()">…${total}</button>`;
+  strip.innerHTML = html;
+  const curBtn = strip.querySelector('.qp.cur');
+  if (curBtn && curBtn.scrollIntoView) curBtn.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
+}
+
+function setPaletteFilter(f){
+  paletteFilter = f;
+  drawPalette();
+}
+
+function openPalette(){
+  paletteOpen = true;
+  paletteFilter = 'all';
+  $('paletteOverlay').classList.remove('hidden');
+  drawPalette();
+}
+
+function closePalette(){
+  paletteOpen = false;
+  $('paletteOverlay').classList.add('hidden');
+}
+
+function jumpFromPalette(i){
+  closePalette();
+  jumpTo(i);
+}
+
+function drawPalette(){
+  if (!paletteOpen) return;
+  const total = activePool.length;
+  const ansCount = Object.keys(answers).length;
+  const markCount = Object.keys(marked).filter(k => marked[k]).length;
+  const unansCount = total - ansCount;
+
+  $('paletteTitle').textContent = `પ્રશ્ન નેવિગેટર (${pos + 1} / ${total})`;
+  $('paletteLegend').innerHTML = `
+    <span><i class="dot" style="background:#dcfce7;border-color:#16a34a"></i>જવાબ આપેલ (${ansCount})</span>
+    <span><i class="dot" style="background:#fef3c7;border-color:#d97706"></i>માર્ક (${markCount})</span>
+    <span><i class="dot" style="background:#fff"></i>બાકી (${unansCount})</span>
+  `;
+  $('paletteFilters').innerHTML = `
+    <button class="fbtn ${paletteFilter==='all'?'active':''}" onclick="setPaletteFilter('all')">બધા (${total})</button>
+    <button class="fbtn f-skip ${paletteFilter==='unanswered'?'active':''}" onclick="setPaletteFilter('unanswered')">બાકી (${unansCount})</button>
+    <button class="fbtn f-wrong ${paletteFilter==='marked'?'active':''}" onclick="setPaletteFilter('marked')">★ માર્ક (${markCount})</button>
+  `;
+
+  // Chapter quick-jump inside drawer
+  const seen = [];
+  for (let i = 0; i < total; i++){
+    if (!seen.some(x => x.ch === activePool[i].ch)) seen.push({ch: activePool[i].ch, firstIdx: i});
+  }
+  const dc = $('drawerChapters');
+  if (seen.length > 1){
+    dc.classList.remove('hidden');
+    dc.innerHTML = seen.map(s => `<button class="sec ${s.ch===activePool[pos].ch?'active':''}" onclick="jumpFromPalette(${s.firstIdx})">પ્ર. ${s.ch}</button>`).join('');
+  } else {
+    dc.classList.add('hidden');
+  }
+
+  const btns = [];
+  for (let i = 0; i < total; i++){
+    if (paletteFilter === 'unanswered' && answers[i] !== undefined) continue;
+    if (paletteFilter === 'marked' && !marked[i]) continue;
+    const cls = ['pbtn'];
+    if (answers[i] !== undefined) cls.push('ans');
+    else if (marked[i]) cls.push('mark');
+    if (i === pos) cls.push('cur');
+    btns.push(`<button class="${cls.join(' ')}" onclick="jumpFromPalette(${i})">${i + 1}</button>`);
+  }
+  $('paletteGrid').innerHTML = btns.length ? btns.join('') : `<div class="muted" style="grid-column:1/-1;text-align:center;padding:12px">આ ફિલ્ટરમાં કોઈ પ્રશ્ન નથી.</div>`;
+}
+
+function jumpTo(newPos){
+  if (newPos < 0 || newPos >= activePool.length || newPos === pos) return;
+  clearTimeout(autoNextTimer);
+  const dir = newPos > pos ? 1 : -1;
+  flushActiveQuestionTime();
+  pos = newPos;
+  renderExamQuestion(pos, dir);
+  if (window.scrollY > 60) window.scrollTo(0, 0);
+}
+
+function renderExamQuestion(idx, dir = 0){
+  pos = idx;
+  const item = activePool[pos];
+  drawChapterPills();
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+
+  $('sectionLabel').innerHTML = `પ્રકરણ ${item.ch}: ${esc(item.chTitle)} (મૂળ #${item.origN})`
+    + (item.exam ? `<span class="exam-pill">${esc(item.exam)}</span>` : '');
+  $('qLabel').textContent = `પ્રશ્ન ${pos + 1} / ${activePool.length}`;
+
+  const stage = $('questionStage');
+  if (stage && stage.classList && dir !== 0){
+    stage.classList.remove('anim-next', 'anim-prev');
+    void stage.offsetWidth; // trigger CSS transition cleanly
+    stage.classList.add(dir > 0 ? 'anim-next' : 'anim-prev');
+  }
+
+  $('question').innerHTML = `<div class="qtitle">${esc(item.q)}</div>` + item.o.map((optText, j) => `
+    <label class="opt ${answers[pos]===j ? 'selected' : ''}">
+      <input type="radio" name="answer" value="${j}" ${answers[pos]===j ? 'checked' : ''}>
+      <span><b>${String.fromCharCode(65 + j)}.</b> ${esc(optText)}</span>
+    </label>
+  `).join('');
+
+  $('question').querySelectorAll('input').forEach(inp => {
+    inp.onchange = () => selectOption(parseInt(inp.value, 10));
+  });
+
+  $('prev').disabled = pos === 0;
+  $('markReview').classList.toggle('is-marked', !!marked[pos]);
+  $('saveNext').textContent = pos === activePool.length - 1 ? 'Save & Finish' : 'Save & Next ›';
+  updateTimersUI();
+}
+
+function selectOption(optIdx){
+  if (submitted) return;
+  clearTimeout(autoNextTimer);
+  answers[pos] = optIdx;
+  delete marked[pos];
+  $('question').querySelectorAll('.opt').forEach((lbl, k) => lbl.classList.toggle('selected', k === optIdx));
+  $('question').querySelectorAll('input').forEach((inp, k) => { inp.checked = (k === optIdx); });
+  $('markReview').classList.remove('is-marked');
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+  updateTimersUI();
+  if ($('optAutoNext') && $('optAutoNext').checked && pos < activePool.length - 1){
+    autoNextTimer = setTimeout(() => { if (!submitted) jumpTo(pos + 1); }, 170);
+  }
+}
+
+$('prev').onclick = () => { if (pos > 0) jumpTo(pos - 1); };
+$('clearAns').onclick = () => {
+  clearTimeout(autoNextTimer);
+  delete answers[pos];
+  $('question').querySelectorAll('input').forEach(inp => inp.checked = false);
+  $('question').querySelectorAll('.opt').forEach(lbl => lbl.classList.remove('selected'));
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+  updateTimersUI();
+};
+$('markReview').onclick = () => {
+  marked[pos] = !marked[pos];
+  $('markReview').classList.toggle('is-marked', !!marked[pos]);
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+};
+$('saveNext').onclick = () => {
+  clearTimeout(autoNextTimer);
+  if (pos < activePool.length - 1){
+    jumpTo(pos + 1);
+  } else {
+    if (confirm('આ છેલ્લો પ્રશ્ન છે. શું તમે પરીક્ષા Submit કરવા માંગો છો?')){
+      finishTest();
+    }
+  }
+};
+$('submit').onclick = () => {
+  if (confirm('શું તમે પરીક્ષા અંતિમ રીતે Submit કરવા માંગો છો?')){
+    finishTest();
+  }
+};
+$('openPaletteBtn').onclick = () => openPalette();
+$('closePaletteBtn').onclick = () => closePalette();
+$('paletteOverlay').onclick = (e) => { if (e.target === $('paletteOverlay')) closePalette(); };
+
+// Smooth horizontal touch swipe for phone question navigation
+let touchStartX = 0, touchStartY = 0;
+if ($('questionStage') && $('questionStage').addEventListener){
+  $('questionStage').addEventListener('touchstart', e => {
+    if (!e.changedTouches || !e.changedTouches.length) return;
+    touchStartX = e.changedTouches[0].clientX;
+    touchStartY = e.changedTouches[0].clientY;
+  }, {passive: true});
+  $('questionStage').addEventListener('touchend', e => {
+    if (submitted || !timerHandle || !e.changedTouches || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.8){
+      if (dx < 0 && pos < activePool.length - 1) jumpTo(pos + 1);
+      else if (dx > 0 && pos > 0) jumpTo(pos - 1);
+    }
+  }, {passive: true});
+}
+
+// Desktop keyboard navigation
+document.addEventListener('keydown', e => {
+  if (!timerHandle || submitted || paletteOpen) return;
+  if (e.key === 'ArrowRight' && pos < activePool.length - 1) jumpTo(pos + 1);
+  else if (e.key === 'ArrowLeft' && pos > 0) jumpTo(pos - 1);
+  else if (['1','2','3','4'].includes(e.key)) selectOption(parseInt(e.key, 10) - 1);
+});
+$('backFromSetup').onclick = () => showView('home');
+$('backHome').onclick = () => {
+  clearInterval(timerHandle);
+  timerHandle = null;
+  showView('home');
+  window.scrollTo(0, 0);
+};
+$('retakeSetup').onclick = () => {
+  clearInterval(timerHandle);
+  timerHandle = null;
+  openSetup(selectedUnitId);
+};
+
+function finishTest(){
+  if (submitted) return;
+  clearTimeout(autoNextTimer);
+  closePalette();
+  flushActiveQuestionTime();
+  submitted = true;
+  clearInterval(timerHandle);
+  timerHandle = null;
+
+  const negPenalty = $('optNeg').checked ? 0.25 : 0;
+  let score = 0, correct = 0, wrong = 0, unattempted = 0;
+  let totalTimeMs = 0, correctTimeMs = 0, wrongTimeMs = 0;
+  const letters = ['A', 'B', 'C', 'D'];
+
+  reviewResults = activePool.map((q, idx) => {
+    const uAns = answers[idx];
+    const tMs = qTimesMs[idx] || 0;
+    totalTimeMs += tMs;
+    let status = 'unattempted';
+    if (uAns === undefined){
+      unattempted++;
+    } else if (uAns === q.a){
+      correct++;
+      score += 1;
+      correctTimeMs += tMs;
+      status = 'correct';
+    } else {
+      wrong++;
+      score -= negPenalty;
+      wrongTimeMs += tMs;
+      status = 'wrong';
+    }
+    return { idx, q, uAns, tMs, status, letters };
+  });
+
+  const avgAllMs = activePool.length ? totalTimeMs / activePool.length : 0;
+  const avgCorrectMs = correct ? correctTimeMs / correct : 0;
+  const avgWrongMs = wrong ? wrongTimeMs / wrong : 0;
+  const pct = activePool.length ? ((correct / activePool.length) * 100).toFixed(1) : '0.0';
+
+  $('scoreBox').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div>
+        <div class="tag">${esc(activeUnitObj.title)}</div>
+        <strong style="font-size:26px;color:#142b4a">${score.toFixed(2)} / ${activePool.length}</strong>
+        <span class="muted" style="margin-left:8px;font-weight:700">(${pct}% ચોકસાઈ · Marking: +1 / ${negPenalty ? '−0.25' : '0'})</span>
+      </div>
+      <div class="time-badge" style="font-size:14px;padding:7px 14px">⏱ કુલ સમય: ${fmtDuration(totalTimeMs)}</div>
+    </div>
+    <div class="stat-cards">
+      <div class="stat-box"><div class="stat-val" style="color:#16a34a">${correct}</div><div class="stat-lbl">સાચા (True)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#dc2626">${wrong}</div><div class="stat-lbl">ખોટા (False)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#d97706">${unattempted}</div><div class="stat-lbl">જવાબ વગર</div></div>
+      <div class="stat-box"><div class="stat-val">${fmtDuration(avgAllMs)}</div><div class="stat-lbl">સરેરાશ સમય / પ્રશ્ન</div></div>
+      <div class="stat-box"><div class="stat-val" style="font-size:15px">${correct?fmtDuration(avgCorrectMs):'—'} / ${wrong?fmtDuration(avgWrongMs):'—'}</div><div class="stat-lbl">Avg સાચો / ખોટો</div></div>
+    </div>
+  `;
+
+  activeFilter = 'all';
+  if ($('exportWrongPdfBtn')) $('exportWrongPdfBtn').textContent = `📥 ખોટા પ્રશ્નો PDF ડાઉનલોડ (Wrong · ${wrong})`;
+  if ($('exportAllPdfBtn')) $('exportAllPdfBtn').textContent = `📥 બધા પ્રશ્નો PDF ડાઉનલોડ (All · ${activePool.length})`;
+  renderFilterBar();
+  renderReviewList();
+  showView('result');
+  window.scrollTo(0, 0);
+}
+
+let lastExportState = null;
+
+function makeDefaultPdfName(kindTag){
+  const rawSubj = (activeUnitObj && activeUnitObj.title) ? activeUnitObj.title : (document.title || 'Mock_Test');
+  const chSel = $('chapterSelect') ? $('chapterSelect').value : 'ALL';
+  const chPart = (chSel && chSel !== 'ALL') ? `_Ch${chSel}` : '';
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const clean = s => String(s || '').replace(/[\\/:*?"<>|·()[\],]+/g, ' ').trim().replace(/\s+/g, '_').slice(0, 48);
+  return `${clean(rawSubj)}${chPart}_${clean(kindTag)}_${y}-${m}-${d}.pdf`;
+}
+
+function pdfRoundedRect(ctx, x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+}
+
+function wrapCanvasText(ctx, text, maxW){
+  const lines = [];
+  const paras = String(text ?? '').split(/\r?\n/);
+  for (const para of paras){
+    if (!para.trim()){
+      lines.push('');
+      continue;
+    }
+    const words = para.split(/\s+/);
+    let cur = '';
+    for (const w of words){
+      const test = cur ? (cur + ' ' + w) : w;
+      if (ctx.measureText(test).width <= maxW){
+        cur = test;
+      } else {
+        if (cur){
+          lines.push(cur);
+          cur = '';
+        }
+        if (ctx.measureText(w).width <= maxW){
+          cur = w;
+        } else {
+          let part = '';
+          for (const ch of Array.from(w)){
+            if (ctx.measureText(part + ch).width <= maxW) part += ch;
+            else { if (part) lines.push(part); part = ch; }
+          }
+          cur = part;
+        }
+      }
+    }
+    if (cur) lines.push(cur);
+  }
+  return lines.length ? lines : [''];
+}
+
+function loadCanvasImage(src){
+  return new Promise(resolve => {
+    if (!src || typeof Image === 'undefined'){ resolve(null); return; }
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = () => resolve(null);
+    im.src = src;
+  });
+}
+
+function dataUrlToUint8(dataUrl){
+  const b64 = dataUrl.split(',')[1] || '';
+  const bin = atob(b64);
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+
+function buildPdfBlobFromJpegs(jpegPages){
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const pushStr = s => { const b = enc.encode(s); chunks.push(b); offset += b.length; };
+  const pushBin = b => { chunks.push(b); offset += b.length; };
+
+  pushStr('%PDF-1.4\n');
+  pushBin(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+  const offsets = [0];
+  const objTotal = 2 + jpegPages.length * 3;
+  const kidsRefs = jpegPages.map((_, i) => `${3 + i * 3} 0 R`).join(' ');
+
+  offsets[1] = offset;
+  pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  offsets[2] = offset;
+  pushStr(`2 0 obj\n<< /Type /Pages /Kids [ ${kidsRefs} ] /Count ${jpegPages.length} >>\nendobj\n`);
+
+  for (let i = 0; i < jpegPages.length; i++){
+    const pObj = 3 + i * 3, cObj = 4 + i * 3, iObj = 5 + i * 3;
+    const pg = jpegPages[i];
+    const cBytes = enc.encode('q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n');
+    offsets[pObj] = offset;
+    pushStr(`${pObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${iObj} 0 R >> >> /Contents ${cObj} 0 R >>\nendobj\n`);
+    offsets[cObj] = offset;
+    pushStr(`${cObj} 0 obj\n<< /Length ${cBytes.length} >>\nstream\n`);
+    pushBin(cBytes);
+    pushStr('\nendstream\nendobj\n');
+    offsets[iObj] = offset;
+    pushStr(`${iObj} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.bytes.length} >>\nstream\n`);
+    pushBin(pg.bytes);
+    pushStr('\nendstream\nendobj\n');
+  }
+
+  const xrefPos = offset;
+  pushStr(`xref\n0 ${objTotal + 1}\n0000000000 65535 f \n`);
+  for (let id = 1; id <= objTotal; id++){
+    pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
+  }
+  pushStr(`trailer\n<< /Size ${objTotal + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`);
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
+function triggerBlobDownload(blob, filename){
+  if (typeof navigator !== 'undefined' && typeof navigator.msSaveOrOpenBlob === 'function'){
+    navigator.msSaveOrOpenBlob(blob, filename);
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    if (a.parentNode) a.parentNode.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 60000);
+}
+
+async function generateAndDownloadPdf(items, title, metaLine, filename, btnEl){
+  const origBtnTxt = btnEl ? btnEl.textContent : '';
+  if (btnEl){ btnEl.disabled = true; btnEl.textContent = `⏳ PDF તૈયાર થઈ રહી છે (0/${items.length})...`; }
+  try {
+    if (typeof document.createElement !== 'function' || typeof Blob === 'undefined' || typeof TextEncoder === 'undefined' || typeof atob !== 'function'){
+      throw new Error('Canvas/Blob API unavailable');
+    }
+    const canvas = document.createElement('canvas');
+    if (!canvas || typeof canvas.getContext !== 'function') throw new Error('Canvas unsupported');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('2D context unsupported');
+
+    const W = 1240, H = 1754, M = 44, CW = W - 2 * M;
+    const FONT_BASE = "'Noto Sans Gujarati','Nirmala UI','Shruti',Arial,sans-serif";
+    canvas.width = W; canvas.height = H;
+
+    const jpegPages = [];
+    let pageNum = 1;
+    let curY = M;
+
+    const startPage = (isFirst) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      if (isFirst){
+        pdfRoundedRect(ctx, M, M, CW, 86, 10);
+        ctx.fillStyle = '#142b4a';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold 24px ${FONT_BASE}`;
+        ctx.fillText(title, M + 18, M + 36, CW - 36);
+        ctx.font = `16px ${FONT_BASE}`;
+        ctx.fillStyle = '#dbeafe';
+        ctx.fillText(metaLine, M + 18, M + 66, CW - 36);
+        curY = M + 102;
+      } else {
+        ctx.fillStyle = '#475569';
+        ctx.font = `bold 15px ${FONT_BASE}`;
+        ctx.fillText(title, M, M + 18, CW - 140);
+        ctx.textAlign = 'right';
+        ctx.fillText(`પાનું ${pageNum}`, W - M, M + 18);
+        ctx.textAlign = 'left';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(M, M + 28); ctx.lineTo(W - M, M + 28); ctx.stroke();
+        curY = M + 42;
+      }
+    };
+
+    const flushPage = () => {
+      jpegPages.push({ w: W, h: H, bytes: dataUrlToUint8(canvas.toDataURL('image/jpeg', 0.88)) });
+      pageNum++;
+      startPage(false);
+    };
+
+    startPage(true);
+
+    for (let idxItem = 0; idxItem < items.length; idxItem++){
+      if (btnEl && idxItem % 4 === 0){
+        btnEl.textContent = `⏳ PDF તૈયાર થઈ રહી છે (${idxItem + 1}/${items.length})...`;
+        await new Promise(r => setTimeout(r, 0));
+      }
+      const it = items[idxItem];
+      const { q, uAns, tMs, status, letters } = it;
+      const numLabel = (typeof it.idx === 'number') ? (it.idx + 1) : (idxItem + 1);
+      const isAnsRight = j => (typeof isCorrectAns === 'function')
+        ? isCorrectAns(q, j)
+        : (Array.isArray(q.a) ? q.a.includes(j) : j === q.a);
+      const corrLbl = (typeof correctLetters === 'function')
+        ? correctLetters(q, letters)
+        : (Array.isArray(q.a) ? q.a : [q.a]).map(i => letters[i]).join(' / ');
+
+      const qImgObj = await loadCanvasImage(q.img);
+      const sImgObj = await loadCanvasImage(q.simg);
+
+      // Measure sections cleanly
+      const pad = 16;
+      const innerW = CW - pad * 2 - 6;
+      const qImgDim = qImgObj ? (() => {
+        const s = Math.min(1.65, (innerW - 24) / qImgObj.naturalWidth, 390 / qImgObj.naturalHeight);
+        return { w: Math.round(qImgObj.naturalWidth * s), h: Math.round(qImgObj.naturalHeight * s) };
+      })() : null;
+      const sImgDim = sImgObj ? (() => {
+        const s = Math.min(1.65, (innerW - 28) / sImgObj.naturalWidth, 400 / sImgObj.naturalHeight);
+        return { w: Math.round(sImgObj.naturalWidth * s), h: Math.round(sImgObj.naturalHeight * s) };
+      })() : null;
+
+      ctx.font = `bold 21px ${FONT_BASE}`;
+      const stemLines = wrapCanvasText(ctx, q.q || '', innerW - 22);
+      const stemBoxH = 14 + stemLines.length * 29 + (qImgDim ? qImgDim.h + 14 : 0) + 10;
+
+      ctx.font = `19px ${FONT_BASE}`;
+      const optLayouts = q.o.map((oText, j) => {
+        const tag = isAnsRight(j) ? '  [✔ સાચો]' : (uAns === j ? '  [✘ તમારો]' : '');
+        const lines = wrapCanvasText(ctx, `${letters[j]}. ${oText}${tag}`, innerW - 24);
+        const h = Math.max(36, 12 + lines.length * 26 + 6);
+        return { lines, h, right: isAnsRight(j), userWrong: (!isAnsRight(j) && uAns === j) };
+      });
+      const optsTotalH = optLayouts.reduce((s, o) => s + o.h + 6, 0);
+
+      ctx.font = `18px ${FONT_BASE}`;
+      const expLines = wrapCanvasText(ctx, q.exp || 'સમજૂતી ઉપલબ્ધ નથી.', innerW - 28);
+      const wrongHdrH = (status === 'wrong') ? 26 : 0;
+      const expBoxH = 38 + wrongHdrH + expLines.length * 25 + (sImgDim ? sImgDim.h + 14 : 0) + 12;
+
+      const hdrRowH = 32;
+      const totalCardH = pad + hdrRowH + 8 + stemBoxH + 10 + optsTotalH + 6 + expBoxH + pad;
+
+      const pageMinY = (pageNum === 1 ? M + 102 : M + 42);
+      if (curY + totalCardH > H - M && curY > pageMinY + 10){
+        flushPage();
+      }
+
+      // Draw card frame & status stripe
+      let stripeCol = '#d97706';
+      let statusTxt = '− Not Attempted';
+      if (status === 'correct'){ stripeCol = '#16a34a'; statusTxt = '✔ True (સાચો)'; }
+      else if (status === 'wrong'){ stripeCol = '#dc2626'; statusTxt = '✘ False (ખોટો)'; }
+      else if (status === 'study'){ stripeCol = '#16a34a'; statusTxt = `✔ સાચો: ${corrLbl}`; }
+
+      const cardTop = curY;
+      pdfRoundedRect(ctx, M, cardTop, CW, totalCardH, 10);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = stripeCol;
+      ctx.fillRect(M, cardTop + 4, 6, totalCardH - 8);
+
+      let y = cardTop + pad;
+      const lx = M + 18;
+      // Top metadata row
+      ctx.fillStyle = '#142b4a';
+      ctx.font = `bold 20px ${FONT_BASE}`;
+      const headLeft = `પ્રશ્ન ${numLabel}  [પ્રકરણ ${q.ch} · #${q.origN}]` + (q.exam ? `  ·  ${q.exam}` : '');
+      ctx.fillText(headLeft, lx, y + 20, innerW - 260);
+      ctx.textAlign = 'right';
+      const tStr = (status !== 'study' && typeof tMs === 'number') ? `⏱ ${fmtDuration(tMs)}   ` : '';
+      ctx.font = `bold 17px ${FONT_BASE}`;
+      ctx.fillStyle = stripeCol;
+      ctx.fillText(`${tStr}${statusTxt}`, M + CW - pad, y + 20);
+      ctx.textAlign = 'left';
+      y += hdrRowH + 8;
+
+      // Stem box
+      pdfRoundedRect(ctx, lx, y, innerW, stemBoxH, 8);
+      ctx.fillStyle = '#f8faff';
+      ctx.fill();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `bold 21px ${FONT_BASE}`;
+      let sy = y + 29;
+      for (const ln of stemLines){ ctx.fillText(ln, lx + 12, sy); sy += 29; }
+      if (qImgObj && qImgDim){
+        const ix = lx + Math.round((innerW - qImgDim.w) / 2);
+        ctx.drawImage(qImgObj, ix, sy - 6, qImgDim.w, qImgDim.h);
+      }
+      y += stemBoxH + 10;
+
+      // Options
+      ctx.font = `19px ${FONT_BASE}`;
+      for (const ol of optLayouts){
+        pdfRoundedRect(ctx, lx, y, innerW, ol.h, 7);
+        if (ol.right){ ctx.fillStyle = '#ecfdf3'; ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2; }
+        else if (ol.userWrong){ ctx.fillStyle = '#fff1f2'; ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2; }
+        else { ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#dbe3ed'; ctx.lineWidth = 1; }
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = ol.right ? '#14532d' : (ol.userWrong ? '#7f1d1d' : '#1e293b');
+        let oy = y + 25;
+        for (const ln of ol.lines){ ctx.fillText(ln, lx + 12, oy); oy += 26; }
+        y += ol.h + 6;
+      }
+      y += 4;
+
+      // Explanation box
+      pdfRoundedRect(ctx, lx, y, innerW, expBoxH, 8);
+      ctx.fillStyle = status === 'wrong' ? '#fff8f8' : '#f8faff';
+      ctx.fill();
+      ctx.fillStyle = status === 'wrong' ? '#dc2626' : '#1d5fa7';
+      ctx.fillRect(lx, y + 3, 5, expBoxH - 6);
+      let ey = y + 24;
+      if (status === 'wrong'){
+        ctx.fillStyle = '#991b1b';
+        ctx.font = `bold 16px ${FONT_BASE}`;
+        ctx.fillText(`તમારો વિકલ્પ: ${letters[uAns]}  ·  સાચો વિકલ્પ: ${corrLbl}`, lx + 14, ey);
+        ey += 26;
+      }
+      ctx.fillStyle = status === 'wrong' ? '#b91c1c' : '#1d5fa7';
+      ctx.font = `bold 18px ${FONT_BASE}`;
+      ctx.fillText(status === 'wrong' ? '💡 ખોટા જવાબની સમજૂતી' : '💡 સમજૂતી (Solution)', lx + 14, ey);
+      ey += 26;
+      ctx.fillStyle = '#1e293b';
+      ctx.font = `18px ${FONT_BASE}`;
+      for (const ln of expLines){ ctx.fillText(ln, lx + 14, ey); ey += 25; }
+      if (sImgObj && sImgDim){
+        const sx = lx + Math.round((innerW - sImgDim.w) / 2);
+        ctx.drawImage(sImgObj, sx, ey - 4, sImgDim.w, sImgDim.h);
+      }
+
+      curY = cardTop + totalCardH + 14;
+      if (curY > H - M && idxItem < items.length - 1){
+        flushPage();
+      }
+    }
+
+    jpegPages.push({ w: W, h: H, bytes: dataUrlToUint8(canvas.toDataURL('image/jpeg', 0.88)) });
+    const pdfBlob = buildPdfBlobFromJpegs(jpegPages);
+    triggerBlobDownload(pdfBlob, filename);
+    if (btnEl){
+      btnEl.textContent = `✔ ડાઉનલોડ થઈ (${filename})`;
+      setTimeout(() => { btnEl.textContent = origBtnTxt; btnEl.disabled = false; }, 3500);
+    }
+    return pdfBlob;
+  } catch (err) {
+    if (btnEl){ btnEl.textContent = origBtnTxt; btnEl.disabled = false; }
+    // Graceful fallback to OS Save-as-PDF Print dialog with default filename pre-set
+    const oldTitle = document.title;
+    document.title = filename.replace(/\.pdf$/i, '');
+    if (typeof window !== 'undefined' && typeof window.print === 'function'){
+      window.print();
+    }
+    setTimeout(() => { document.title = oldTitle; }, 1000);
+    return null;
+  }
+}
+
+function buildPrintCardHtml(item, numLabel){
+  const { q, uAns, tMs, status, letters } = item;
+  const isAnsRight = j => (typeof isCorrectAns === 'function')
+    ? isCorrectAns(q, j)
+    : (Array.isArray(q.a) ? q.a.includes(j) : j === q.a);
+  const corrLbl = (typeof correctLetters === 'function')
+    ? correctLetters(q, letters)
+    : (Array.isArray(q.a) ? q.a : [q.a]).map(i => letters[i]).join(' / ');
+
+  let cardCls = 'card-skip';
+  let badgeHtml = `<span class="solution-status not-attempted">− Not Attempted</span>`;
+  if (status === 'correct'){
+    cardCls = 'card-correct';
+    badgeHtml = `<span class="solution-status correct-answer">✔ True (સાચો)</span>`;
+  } else if (status === 'wrong'){
+    cardCls = 'card-wrong';
+    badgeHtml = `<span class="solution-status wrong-answer">✘ False (ખોટો)</span>`;
+  } else if (status === 'study'){
+    cardCls = 'card-correct';
+    badgeHtml = `<span class="solution-status correct-answer">✔ સાચો જવાબ: ${corrLbl}</span>`;
+  }
+
+  const optsHtml = q.o.map((oText, j) => {
+    let cls = 'solution-option';
+    if (isAnsRight(j)) cls += ' correct';
+    else if (uAns === j) cls += ' user-incorrect';
+    return `<div class="${cls}" data-option="${letters[j]}">${esc(oText)}</div>`;
+  }).join('');
+
+  const wrongCallout = status === 'wrong'
+    ? `<div class="wrong-callout">તમારો પસંદ કરેલ વિકલ્પ: ${letters[uAns]} · સાચો વિકલ્પ: ${corrLbl}</div><br>`
+    : '';
+  const expTitle = status === 'wrong'
+    ? '💡 ખોટા જવાબની સમજૂતી (Why Wrong / Explanation)'
+    : '💡 સમજૂતી (Solution Explanation)';
+  const expClass = status === 'wrong' ? 'solution-explanation wrong-exp' : 'solution-explanation';
+  const timeBadge = (status !== 'study' && typeof tMs === 'number')
+    ? `<span class="time-badge">⏱ ${fmtDuration(tMs)}</span>`
+    : '';
+
+  return `
+    <article class="print-card ${cardCls}">
+      <div class="sol-top">
+        <div>
+          <b>પ્રશ્ન ${numLabel}</b>
+          <span class="muted" style="font-size:11.5px;margin-left:6px">[પ્રકરણ ${q.ch} · મૂળ #${q.origN}]</span>
+          ${q.exam ? `<span class="exam-pill">${esc(q.exam)}</span>` : ''}
+        </div>
+        <div class="sol-badges">
+          ${timeBadge}
+          ${badgeHtml}
+        </div>
+      </div>
+      <div class="solution-question">${esc(q.q)}${q.img ? `<div class="q-img-wrap"><img class="q-img" src="${q.img}" alt="પ્રશ્ન આકૃતિ"></div>` : ''}</div>
+      <div>${optsHtml}</div>
+      <div class="${expClass}">
+        ${wrongCallout}
+        <h6>${expTitle}</h6>
+        <div class="solution-explanation-content">${esc(q.exp || 'સમજૂતી ઉપલબ્ધ નથી.')}</div>
+        ${q.simg ? `<div class="q-img-wrap"><img class="q-img" src="${q.simg}" alt="સમજૂતી આકૃતિ"></div>` : ''}
+      </div>
+    </article>
+  `;
+}
+
+function triggerPrintArea(title, metaText, cardsHtml, defaultFilename){
+  const area = $('printArea');
+  if (!area) return;
+  area.innerHTML = `
+    <div class="print-sheet-hdr">
+      <h2>${esc(title)}</h2>
+      <div class="print-sheet-meta">${esc(metaText)}</div>
+    </div>
+    ${cardsHtml}
+  `;
+  lastExportState = { title, metaText, cardsHtml, filename: defaultFilename || 'Mock_Test_Revision.pdf' };
+}
+
+function runPrintDialog(){
+  if (!lastExportState && reviewResults && reviewResults.length){
+    const html = reviewResults.map(it => buildPrintCardHtml(it, it.idx + 1)).join('');
+    triggerPrintArea('સંપૂર્ણ રિવિઝન PDF', 'Save as PDF દ્વારા સેવ કરો', html, makeDefaultPdfName('Revision'));
+  }
+  const oldTitle = document.title;
+  if (lastExportState && lastExportState.filename){
+    document.title = lastExportState.filename.replace(/\.pdf$/i, '');
+  }
+  if (typeof window !== 'undefined' && typeof window.print === 'function'){
+    window.print();
+  }
+  setTimeout(() => { document.title = oldTitle; }, 1000);
+}
+
+function exportRevisionPDF(mode){
+  if (!reviewResults || !reviewResults.length) return;
+  const items = mode === 'wrong'
+    ? reviewResults.filter(r => r.status === 'wrong')
+    : reviewResults;
+  if (mode === 'wrong' && !items.length){
+    if (typeof alert === 'function'){
+      alert('આ ટેસ્ટમાં એક પણ ખોટો પ્રશ્ન નથી! બધા પ્રશ્નો જોવા માટે "બધા પ્રશ્નો PDF" પસંદ કરો.');
+    }
+    return;
+  }
+  const modeTitle = mode === 'wrong'
+    ? 'ખોટા પ્રશ્નો — રિવિઝન PDF (Wrong Questions Revision)'
+    : 'તમામ પ્રશ્નો અને સમજૂતી — સંપૂર્ણ રિવિઝન PDF (All Questions)';
+  const subjName = activeUnitObj ? activeUnitObj.title : 'Mock Test';
+  const metaLine = `${subjName} · કુલ પ્રશ્નો: ${items.length} · તારીખ: ${new Date().toLocaleDateString()}`;
+  const html = items.map(it => buildPrintCardHtml(it, it.idx + 1)).join('');
+  const fname = makeDefaultPdfName(mode === 'wrong' ? 'Wrong_Revision' : 'All_Revision');
+  triggerPrintArea(modeTitle, metaLine, html, fname);
+  const btn = mode === 'wrong' ? $('exportWrongPdfBtn') : $('exportAllPdfBtn');
+  return generateAndDownloadPdf(items, modeTitle, metaLine, fname, btn);
+}
+
+function exportSetupPDF(){
+  const chVal = $('chapterSelect').value;
+  let pool = getUnitQuestions(selectedUnitId, chVal);
+  let rangeLabel = `Full (${pool.length} પ્રશ્નો)`;
+  let batchTag = 'Full';
+  if (selectedBatch !== 'ALL' && pool.length > 50){
+    const s = selectedBatch * 50;
+    const e = Math.min(s + 50, pool.length);
+    pool = pool.slice(s, e);
+    rangeLabel = `Set ${selectedBatch + 1} (${s + 1}–${e})`;
+    batchTag = `Set${selectedBatch + 1}`;
+  }
+  if ($('optRandom') && $('optRandom').checked){
+    pool = shuffleArray([...pool]);
+    rangeLabel += ' · Randomized';
+  }
+  if (!pool.length) return;
+  const letters = ['A', 'B', 'C', 'D'];
+  const subjName = activeUnitObj ? activeUnitObj.title : 'Mock Test';
+  const metaLine = `${subjName} · ${rangeLabel} · જવાબ અને સમજૂતી સહિત રિવિઝન PDF · તારીખ: ${new Date().toLocaleDateString()}`;
+  const items = pool.map((q, i) => ({ idx: i, q, uAns: undefined, tMs: null, status: 'study', letters }));
+  const html = items.map((it, i) => buildPrintCardHtml(it, i + 1)).join('');
+  const fname = makeDefaultPdfName(`${batchTag}_Revision`);
+  triggerPrintArea(`${subjName} — Revision PDF`, metaLine, html, fname);
+  return generateAndDownloadPdf(items, `${subjName} — Revision PDF`, metaLine, fname, $('exportSetupPdfBtn'));
+}
+
+if ($('exportWrongPdfBtn')) $('exportWrongPdfBtn').onclick = () => exportRevisionPDF('wrong');
+if ($('exportAllPdfBtn')) $('exportAllPdfBtn').onclick = () => exportRevisionPDF('all');
+if ($('exportSetupPdfBtn')) $('exportSetupPdfBtn').onclick = () => exportSetupPDF();
+if ($('printFallbackBtn')) $('printFallbackBtn').onclick = () => runPrintDialog();
+
+function setResultFilter(f){
+  activeFilter = f;
+  renderFilterBar();
+  renderReviewList();
+}
+
+function renderFilterBar(){
+  const cAll = reviewResults.length;
+  const cWrong = reviewResults.filter(r => r.status === 'wrong').length;
+  const cTrue = reviewResults.filter(r => r.status === 'correct').length;
+  const cSkip = reviewResults.filter(r => r.status === 'unattempted').length;
+  $('filterBar').innerHTML = `
+    <button class="fbtn ${activeFilter==='all'?'active':''}" onclick="setResultFilter('all')">બધા (All) · ${cAll}</button>
+    <button class="fbtn f-wrong ${activeFilter==='wrong'?'active':''}" onclick="setResultFilter('wrong')">ખોટા (False) · ${cWrong}</button>
+    <button class="fbtn f-true ${activeFilter==='correct'?'active':''}" onclick="setResultFilter('correct')">સાચા (True) · ${cTrue}</button>
+    <button class="fbtn f-skip ${activeFilter==='unattempted'?'active':''}" onclick="setResultFilter('unattempted')">જવાબ વગર (Not Attempted) · ${cSkip}</button>
+  `;
+}
+
+function renderReviewList(){
+  const items = activeFilter === 'all'
+    ? reviewResults
+    : reviewResults.filter(r => r.status === activeFilter);
+
+  if (!items.length){
+    $('review').innerHTML = `<div class="panel" style="text-align:center;color:#64748b">આ ફિલ્ટરમાં કોઈ પ્રશ્ન નથી.</div>`;
+    return;
+  }
+
+  $('review').innerHTML = items.map(item => {
+    const { idx, q, uAns, tMs, status, letters } = item;
+    let cardCls = 'card-skip';
+    let badgeHtml = `<span class="solution-status not-attempted">− Not Attempted</span>`;
+    if (status === 'correct'){
+      cardCls = 'card-correct';
+      badgeHtml = `<span class="solution-status correct-answer">✔ True (સાચો જવાબ)</span>`;
+    } else if (status === 'wrong'){
+      cardCls = 'card-wrong';
+      badgeHtml = `<span class="solution-status wrong-answer">✘ False (ખોટો જવાબ)</span>`;
+    }
+
+    const optsHtml = q.o.map((oText, j) => {
+      let cls = 'solution-option';
+      if (j === q.a) cls += ' correct';
+      else if (uAns === j && j !== q.a) cls += ' user-incorrect';
+      return `<div class="${cls}" data-option="${letters[j]}">${esc(oText)}</div>`;
+    }).join('');
+
+    const wrongCallout = status === 'wrong'
+      ? `<div class="wrong-callout">તમારો પસંદ કરેલ વિકલ્પ: ${letters[uAns]} · સાચો વિકલ્પ: ${letters[q.a]}</div><br>`
+      : '';
+
+    const expTitle = status === 'wrong'
+      ? '💡 ખોટા જવાબની સમજૂતી (Why Wrong / Explanation)'
+      : '💡 સમજૂતી (Solution Explanation)';
+
+    const expClass = status === 'wrong' ? 'solution-explanation wrong-exp' : 'solution-explanation';
+
+    return `
+      <article class="solution-card ${cardCls}">
+        <div class="sol-top">
+          <div>
+            <b>પ્રશ્ન ${idx + 1}</b>
+            <span class="muted" style="font-size:12px;margin-left:6px">[પ્રકરણ ${q.ch} · મૂળ #${q.origN}]</span>
+            ${q.exam ? `<span class="exam-pill">${esc(q.exam)}</span>` : ''}
+          </div>
+          <div class="sol-badges">
+            <span class="time-badge">⏱ ${fmtDuration(tMs)}</span>
+            ${badgeHtml}
+          </div>
+        </div>
+        <div class="solution-question">${esc(q.q)}</div>
+        <div>${optsHtml}</div>
+        <div class="${expClass}">
+          ${wrongCallout}
+          <h6>${expTitle}</h6>
+          <div class="solution-explanation-content">${esc(q.exp || 'સમજૂતી ઉપલબ્ધ નથી.')}</div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+initHome();
+</script>
+</body>
+</html>

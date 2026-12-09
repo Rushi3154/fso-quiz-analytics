@@ -1,0 +1,1512 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>એકમ 6 · કૃષિ વિજ્ઞાન</title>
+<style>
+:root{
+  --navy:#142b4a;
+  --primary:#1d5fa7;
+  --primary-soft:#eaf2fc;
+  --border:#dce3ec;
+  --bg:#f3f6fa;
+  --text:#172334;
+  --muted:#64748b;
+  --green:#16a34a;
+  --green-bg:#ecfdf3;
+  --red:#dc2626;
+  --red-bg:#fff1f2;
+  --amber:#d97706;
+  --amber-bg:#fffbeb;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,'Noto Sans Gujarati','Nirmala UI',sans-serif;color:var(--text);background:var(--bg);line-height:1.5;-webkit-tap-highlight-color:transparent}
+button,label,select,input{touch-action:manipulation}
+body.in-exam .top{display:none}
+body.in-exam .foot{display:none}
+body.in-exam{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.top{background:var(--navy);color:#fff;padding:15px 18px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.top h1{font-size:20px;margin:0 0 4px;line-height:1.3}
+.top p{font-size:13px;margin:0;opacity:.88}
+.wrap{max-width:1000px;margin:0 auto;padding:12px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 1px 4px rgba(15,23,42,.04)}
+.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+
+/* Home subject grid (GSSSB reference style) */
+.subjgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.subjcard{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:14px;text-align:left;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:6px;min-height:84px}
+.subjcard:hover,.subjcard:active{background:var(--primary-soft);border-color:var(--primary)}
+.subjcard .utag{font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.3px}
+.subjcard .utitle{font-size:15px;font-weight:700;color:#142b4a;line-height:1.4}
+.subjcard .umeta{font-size:12px;color:var(--muted);margin-top:auto}
+
+/* Setup screen */
+.setup-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px}
+.setup-group{margin:14px 0}
+.setup-label{display:block;font-weight:700;font-size:14px;color:#142b4a;margin-bottom:8px}
+.select-box{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;font-family:inherit;background:#fff;color:var(--text)}
+.batch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:6px}
+.chip-btn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:11px 10px;font-size:13px;font-weight:700;color:#1d3554;cursor:pointer;text-align:center;transition:.15s;min-height:44px}
+.chip-btn:hover{background:var(--primary-soft)}
+.chip-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.toggle-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.chk-card{display:flex;align-items:center;gap:10px;border:1px solid #cbd5e1;border-radius:9px;padding:11px 13px;cursor:pointer;background:#fafcff;font-size:14px;font-weight:700;min-height:46px}
+.chk-card input{width:18px;height:18px;accent-color:var(--primary)}
+
+/* Sticky compact Exam Topbar */
+.exam-sticky{position:sticky;top:0;z-index:40;background:#142b4a;color:#fff;margin:-12px -12px 10px;padding:10px 14px;box-shadow:0 2px 10px rgba(15,23,42,.18)}
+.exam-top-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.exam-top-left{min-width:0;flex:1}
+.exam-top-title{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exam-top-sub{font-size:11px;opacity:.85;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.exam-top-right{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.timer{font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);padding:5px 9px;border-radius:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qtimer{font-size:12px;font-weight:800;color:#bbf7d0;background:rgba(22,163,74,.25);border:1px solid rgba(134,239,172,.35);padding:5px 8px;border-radius:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top-icon-btn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:7px 11px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px;white-space:nowrap}
+.top-submit-btn{border:0;background:#dc2626;color:#fff;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:800;cursor:pointer;min-height:36px;white-space:nowrap}
+
+/* Horizontal quick question strip + chapter pills */
+.qstrip-bar{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}
+.qstrip{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;flex:1;padding:2px 0}
+.qstrip::-webkit-scrollbar{display:none}
+.qp{flex:0 0 auto;min-width:34px;height:32px;padding:0 8px;border-radius:7px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#e2e8f0;font-size:12px;font-weight:700;cursor:pointer}
+.qp.ans{background:#16a34a;border-color:#22c55e;color:#fff}
+.qp.mark{background:#d97706;border-color:#f59e0b;color:#fff}
+.qp.cur{background:#fff;color:#142b4a;border-color:#fff;box-shadow:0 0 0 2px #60a5fa}
+
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sections{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
+.sec{white-space:nowrap;border:1px solid #cbd5e1;border-radius:20px;background:#fff;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;color:#1d3554}
+.sec.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* Question card + seamless transition */
+.q-stage{position:relative;overflow:hidden}
+@keyframes qSlideNext{from{opacity:.35;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes qSlidePrev{from{opacity:.35;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+.anim-next{animation:qSlideNext .16s cubic-bezier(.2,.8,.2,1)}
+.anim-prev{animation:qSlidePrev .16s cubic-bezier(.2,.8,.2,1)}
+
+.tag{font-size:12px;color:#475569;font-weight:700}
+.exam-pill{display:inline-block;background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;margin-left:6px}
+.qtitle{font-size:17px;font-weight:700;line-height:1.6;white-space:pre-wrap;margin:10px 0 14px;color:#0f172a}
+.opt{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1.5px solid #dbe3ed;border-radius:10px;margin:9px 0;line-height:1.5;cursor:pointer;transition:background .1s,border-color .1s,transform .08s;min-height:50px;background:#fff}
+.opt:hover{background:#f8fbff;border-color:#93c5fd}
+.opt:active{transform:scale(.992)}
+.opt.selected{border-color:var(--primary);background:#edf5ff;box-shadow:inset 4px 0 0 var(--primary)}
+.opt input{margin-top:4px;width:17px;height:17px;accent-color:var(--primary);flex-shrink:0}
+.swipe-hint{font-size:11px;color:#94a3b8;text-align:center;margin-top:8px}
+
+/* Sticky Bottom Action Bar for thumb-first phone control */
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;z-index:45;background:#fff;border-top:1px solid #cbd5e1;box-shadow:0 -3px 14px rgba(15,23,42,.08);padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+.bottom-inner{max-width:1000px;margin:0 auto;display:flex;gap:7px;align-items:center}
+.bbtn{border:0;border-radius:9px;padding:12px 12px;font-weight:800;font-size:14px;cursor:pointer;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;transition:transform .08s}
+.bbtn:active{transform:scale(.97)}
+.bbtn:disabled{opacity:.42;cursor:not-allowed}
+.bbtn-prev{background:#e7edf5;color:#1d3554;flex:1}
+.bbtn-clear{background:#f1f5f9;color:#475569;padding:12px 11px}
+.bbtn-mark{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:12px 11px}
+.bbtn-mark.is-marked{background:#d97706;color:#fff;border-color:#d97706}
+.bbtn-next{background:var(--primary);color:#fff;flex:1.7}
+
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;border-radius:8px;padding:11px 16px;font-weight:700;font-size:14px;background:var(--primary);color:#fff;cursor:pointer;min-height:44px}
+.btn:hover{filter:brightness(.95)}
+.btn.secondary{background:#e7edf5;color:#1d3554}
+.btn.warn{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.btn.danger{background:#b42318;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Slide-up Question Palette Drawer */
+.drawer-backdrop{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.52);backdrop-filter:blur(2px);display:flex;align-items:flex-end;justify-content:center}
+.drawer-sheet{background:#fff;width:100%;max-width:720px;max-height:82vh;border-radius:16px 16px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -8px 30px rgba(0,0,0,.22)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:8px}
+.drawer-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#475569;font-weight:700}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:middle;margin-right:4px;border:1px solid #cbd5e1}
+.drawer-filters{display:flex;gap:6px;flex-wrap:wrap}
+.palette-scroll{overflow-y:auto;padding:2px 2px 8px}
+.palette-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:7px}
+.pbtn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;height:40px;font-size:13px;font-weight:700;cursor:pointer;color:#334155}
+.pbtn.ans{background:#dcfce7;border-color:#16a34a;color:#14532d}
+.pbtn.mark{background:#fef3c7;border-color:#d97706;color:#78350f}
+.pbtn.cur{outline:2.5px solid var(--primary);outline-offset:1px;background:#eff6ff}
+@media(min-width:720px){
+  .drawer-backdrop{align-items:center;padding:16px}
+  .drawer-sheet{border-radius:14px;max-height:78vh}
+}
+
+/* Result & STEREOCHEMISTRY-style explanation cards */
+.score-hero{background:#eff6ff;border:1px solid #bfdbfe;padding:16px;border-radius:12px;margin-bottom:14px}
+.stat-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.stat-box{background:#fff;border:1px solid #dbeafe;border-radius:9px;padding:10px 8px;text-align:center}
+.stat-val{font-size:20px;font-weight:800;color:#142b4a;font-variant-numeric:tabular-nums}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:2px;font-weight:700}
+
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.fbtn{border:1px solid #cbd5e1;background:#fff;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;color:#334155}
+.fbtn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.fbtn.f-wrong.active{background:#dc2626;border-color:#dc2626}
+.fbtn.f-true.active{background:#16a34a;border-color:#16a34a}
+.fbtn.f-skip.active{background:#d97706;border-color:#d97706}
+
+/* Solution Card (STEREOCHEMISTRY.html style) */
+.solution-card{background:#fff;border:1px solid #dce3ec;border-radius:12px;padding:16px;margin:14px 0;box-shadow:0 3px 10px rgba(15,23,42,.04)}
+.solution-card.card-wrong{border-left:4px solid #dc2626}
+.solution-card.card-correct{border-left:4px solid #16a34a}
+.solution-card.card-skip{border-left:4px solid #d97706}
+.sol-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sol-badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.time-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#eef2ff;color:#1e3a8a;font-variant-numeric:tabular-nums}
+.solution-status{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:700}
+.solution-status.correct-answer{background:#e8f5e9;color:#2e7d32}
+.solution-status.wrong-answer{background:#ffebee;color:#c62828}
+.solution-status.not-attempted{background:#fff3e0;color:#e65100}
+.solution-question{background:#f8faff;border:1px solid #e2e8f0;border-radius:9px;padding:12px;margin-bottom:10px;font-size:15px;font-weight:700;color:#1e293b;line-height:1.55}
+
+.solution-option{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:9px 10px 9px 44px;margin-bottom:6px;position:relative;font-size:14px;color:#334155}
+.solution-option::before{content:attr(data-option);position:absolute;left:0;top:0;width:34px;height:100%;background:#f8faff;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--primary);border-right:1px solid #e2e8f0;border-radius:7px 0 0 7px}
+.solution-option.correct{background:#e8f5e9;border-color:#16a34a;border-width:2px;font-weight:700;color:#14532d}
+.solution-option.correct::before{background:#16a34a;color:#fff;border-right-color:#16a34a}
+.solution-option.user-incorrect{background:#ffebee;border-color:#dc2626;border-width:2px;color:#7f1d1d}
+.solution-option.user-incorrect::before{background:#dc2626;color:#fff;border-right-color:#dc2626}
+
+.solution-explanation{margin-top:12px;padding:13px 14px;background:#f8faff;border-radius:9px;border-left:4px solid var(--primary)}
+.solution-explanation.wrong-exp{background:#fff8f8;border-left-color:#dc2626}
+.solution-explanation h6{margin:0 0 6px;font-size:14px;font-weight:800;color:var(--primary);display:flex;align-items:center;gap:6px}
+.solution-explanation.wrong-exp h6{color:#b91c1c}
+.solution-explanation-content{color:#1e293b;font-size:14px;line-height:1.6}
+.wrong-callout{font-size:12px;font-weight:700;color:#991b1b;background:#fee2e2;padding:5px 9px;border-radius:6px;margin-bottom:8px;display:inline-block}
+
+.foot{font-size:12px;color:var(--muted);padding:10px 4px 24px;text-align:center}
+
+@media(max-width:640px){
+  .subjgrid{grid-template-columns:1fr}
+  .stat-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wrap{padding:8px}
+  .panel{padding:12px}
+  .qtitle{font-size:16px}
+  .btn{flex:1;min-width:110px}
+  .exam-sticky{margin:-8px -8px 8px;padding:8px 10px}
+  .exam-top-title{font-size:13px}
+  .qtimer,.timer{font-size:11px;padding:4px 7px}
+  .top-icon-btn,.top-submit-btn{font-size:12px;padding:6px 9px}
+  .opt{padding:12px;font-size:15px}
+  .bbtn{padding:11px 8px;font-size:13px}
+}
+/* Export / Print PDF Bar */
+.pdf-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px;padding:10px 12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px}
+.pdf-bar-lbl{font-size:12px;font-weight:800;color:#334155;margin-right:4px}
+.pdf-btn{border:1px solid #1d5fa7;background:#fff;color:#1d5fa7;border-radius:8px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:38px}
+.pdf-btn:hover{background:#eff6ff}
+.pdf-btn.pdf-wrong{border-color:#dc2626;color:#b91c1c;background:#fff5f5}
+.pdf-btn.pdf-wrong:hover{background:#fee2e2}
+.pdf-btn.pdf-all{background:#142b4a;border-color:#142b4a;color:#fff}
+.pdf-btn.pdf-all:hover{background:#1e3a5f}
+
+/* Print / Save-as-PDF Revision Sheet */
+#printArea{display:none}
+.print-sheet-hdr{border-bottom:2px solid #142b4a;padding-bottom:8px;margin-bottom:12px}
+.print-sheet-hdr h2{margin:0 0 4px;font-size:17px;color:#142b4a}
+.print-sheet-meta{font-size:12px;color:#334155;line-height:1.5}
+.print-card{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:0 0 10px;background:#fff;break-inside:avoid;page-break-inside:avoid}
+.print-card.card-wrong{border-left:4px solid #dc2626}
+.print-card.card-correct{border-left:4px solid #16a34a}
+.print-card.card-skip{border-left:4px solid #d97706}
+@media print{
+  @page{margin:10mm 11mm}
+  body,html{background:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;padding:0!important;margin:0!important}
+  header.top,#home,#setup,#exam,#result,.foot,.bottom-bar,.drawer-backdrop{display:none!important}
+  .wrap{max-width:none!important;padding:0!important;margin:0!important}
+  #printArea{display:block!important}
+  .print-card .solution-question{background:#f8faff!important;padding:8px 10px;margin-bottom:7px;font-size:13.5px}
+  .print-card .solution-option{padding:6px 8px 6px 38px;margin-bottom:4px;font-size:12.5px}
+  .print-card .solution-option.correct::after{content:' ✔ સાચો';font-weight:800;color:#15803d}
+  .print-card .solution-option.user-incorrect::after{content:' ✘ તમારો જવાબ';font-weight:800;color:#b91c1c}
+  .print-card .solution-explanation{margin-top:8px;padding:8px 10px;font-size:12.5px}
+  .print-card .solution-explanation-content{font-size:12.5px;white-space:pre-line}
+  .print-card .q-img{max-height:310px;width:auto;max-width:100%;display:block;margin:4px auto}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>એકમ 6 · કૃષિ વિજ્ઞાન</h1>
+  <p>1 પ્રકરણ · 74 પ્રશ્નો · No Time Limit + પ્રશ્ન મુજબ સમય + ખોટા જવાબની સમજૂતી</p>
+</header>
+
+<main class="wrap">
+  <!-- HOME: Subject Selection -->
+  <section id="home" class="panel">
+    <b>પરીક્ષા શરૂ કરવા વિષય (Subject / એકમ) પસંદ કરો</b>
+    <p class="muted">કોઈ સમય મર્યાદા નથી · દરેક પ્રશ્નનો સમય અલગથી નોંધાશે · Full Test અથવા 50-50 MCQ ના સેટ અને Randomize વિકલ્પ ઉપલબ્ધ છે.</p>
+    <div id="subjGrid" class="subjgrid"></div>
+  </section>
+
+  <!-- SETUP: Range (Full vs 50 MCQ), Chapter & Randomize -->
+  <section id="setup" class="panel hidden">
+    <div class="setup-head">
+      <div>
+        <div class="tag" id="setupUnitTag"></div>
+        <h2 id="setupTitle" style="margin:4px 0;font-size:19px;color:#142b4a"></h2>
+        <div class="muted" id="setupMeta"></div>
+      </div>
+      <button class="btn secondary" id="backFromSetup">← બધા વિષયો</button>
+    </div>
+
+    <div class="setup-group">
+      <label class="setup-label" for="chapterSelect">પ્રકરણ પસંદ કરો (Chapter Filter):</label>
+      <select id="chapterSelect" class="select-box"></select>
+    </div>
+
+    <div class="setup-group">
+      <span class="setup-label">પ્રશ્નોની સંખ્યા / મોડ પસંદ કરો (Full Test અથવા 50 MCQ ના ક્રમિક સેટ):</span>
+      <div id="batchGrid" class="batch-grid"></div>
+    </div>
+
+    <div class="setup-group">
+      <span class="setup-label">વધારાના વિકલ્પો (Test Options):</span>
+      <div class="toggle-row">
+        <label class="chk-card"><input type="checkbox" id="optRandom"> પ્રશ્નોનો ક્રમ રેન્ડમ કરો (Randomize MCQs)</label>
+        <label class="chk-card"><input type="checkbox" id="optNeg" checked> નેગેટિવ માર્કિંગ (+1 / −0.25)</label>
+        <label class="chk-card"><input type="checkbox" id="optAutoNext"> વિકલ્પ પસંદ કરતા જ આગળનો પ્રશ્ન (Auto Next)</label>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="startTestBtn" style="font-size:15px;padding:12px 24px">પરીક્ષા શરૂ કરો (Start Test) →</button>
+      <button type="button" class="pdf-btn" id="exportSetupPdfBtn">📥 પસંદ કરેલ પ્રશ્નો PDF ડાઉનલોડ</button>
+    </div>
+  </section>
+
+  <!-- EXAM -->
+  <section id="exam" class="hidden">
+    <div class="exam-sticky">
+      <div class="exam-top-row">
+        <div class="exam-top-left">
+          <div class="exam-top-title" id="examTitle">Test</div>
+          <div class="exam-top-sub">
+            <span id="examMeta"></span>
+            <span id="progress"></span>
+          </div>
+        </div>
+        <div class="exam-top-right">
+          <div class="qtimer" id="qTimerDisplay">00:00</div>
+          <div class="timer" id="totalTimerDisplay">00:00:00</div>
+          <button class="top-icon-btn" id="openPaletteBtn" title="બધા પ્રશ્નો">☰ Grid</button>
+          <button class="top-submit-btn" id="submit">Submit</button>
+        </div>
+      </div>
+      <div class="qstrip-bar">
+        <div id="qStrip" class="qstrip"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:8px">
+      <div id="sections" class="sections"></div>
+      <div class="bar">
+        <span class="tag" id="sectionLabel"></span>
+        <span class="tag" id="qLabel" style="color:var(--primary);font-size:13px"></span>
+      </div>
+      <div id="questionStage" class="q-stage">
+        <div id="question"></div>
+      </div>
+      <div class="swipe-hint">ટિપ: ફોનમાં ડાબે/જમણે Swipe કરીને અથવા નીચેના બટનથી સરળતાથી પ્રશ્ન બદલી શકો છો</div>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="bottom-inner">
+        <button class="bbtn bbtn-prev" id="prev">‹ પાછળ</button>
+        <button class="bbtn bbtn-clear" id="clearAns" title="જવાબ સાફ કરો">Clear</button>
+        <button class="bbtn bbtn-mark" id="markReview" title="બાદમાં જોવા માટે માર્ક કરો">★</button>
+        <button class="bbtn bbtn-next" id="saveNext">Save &amp; Next ›</button>
+      </div>
+    </div>
+
+    <!-- Slide-up Palette Drawer -->
+    <div id="paletteOverlay" class="drawer-backdrop hidden">
+      <div class="drawer-sheet" role="dialog" aria-label="Question Palette">
+        <div class="drawer-head">
+          <b style="font-size:15px;color:#142b4a" id="paletteTitle">પ્રશ્ન નેવિગેટર</b>
+          <button class="btn secondary" id="closePaletteBtn" style="min-height:36px;padding:6px 12px;font-size:13px">✕ બંધ કરો</button>
+        </div>
+        <div class="drawer-legend" id="paletteLegend"></div>
+        <div class="drawer-filters" id="paletteFilters"></div>
+        <div class="sections" id="drawerChapters" style="padding:2px 0"></div>
+        <div class="palette-scroll">
+          <div id="paletteGrid" class="palette-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT & REVIEW -->
+  <section id="result" class="panel hidden">
+    <div id="scoreBox" class="score-hero"></div>
+    <div class="actions">
+      <button class="btn secondary" id="backHome">બધા વિષયો પર પાછા જાઓ</button>
+      <button class="btn" id="retakeSetup">ફરીથી આ વિષય સેટ કરો</button>
+    </div>
+    <div id="pdfBar" class="pdf-bar">
+      <span class="pdf-bar-lbl">📥 Direct PDF Download:</span>
+      <button type="button" class="pdf-btn pdf-wrong" id="exportWrongPdfBtn">📥 ખોટા પ્રશ્નો PDF ડાઉનલોડ (Wrong Revision)</button>
+      <button type="button" class="pdf-btn pdf-all" id="exportAllPdfBtn">📥 બધા પ્રશ્નો PDF ડાઉનલોડ (All + Solutions)</button>
+      <button type="button" class="pdf-btn" id="printFallbackBtn" title="બ્રાઉઝર Print ડાયલોગ દ્વારા Save as PDF">🖨 Print / Save PDF</button>
+    </div>
+    <div id="filterBar" class="filter-bar"></div>
+    <div id="review"></div>
+  </section>
+
+  <!-- DEDICATED PRINT / PDF SHEET -->
+  <section id="printArea" aria-hidden="true"></section>
+
+  <div class="foot">FSO All PYQs (ગુજરાત + FSSAI + અન્ય રાજ્યો) · કોઈ સમય મર્યાદા નથી · દરેક પ્રશ્નનો સમય અને ખોટા જવાબની સમજૂતી Submit પછી જોવા મળશે.</div>
+</main>
+
+<script>
+const DB = {"units":[{"id":6,"title":"એકમ 6 · કૃષિ વિજ્ઞાન","chapters":[18]}],"chapters":{"18":{"title":"ખેતરથી કાચા માલ સુધી: કૃષિ અને સંકલિત ખેતી","questions":[{"n":1,"q":"નીચેનાં વિધાનો ચકાસો: 1. ભારતને સ્વતંત્રતા મળી ત્યારે ખેતીની ઉત્પાદકતા ઘણી ઓછી હતી અને વધુ મૂડી રોકાણ તથા વધુ ઉત્પાદકતાવાળા ઉદ્યોગો નહીવત હતા. 2. બ્રિટિશરોની નીતિઓને કારણે ભારતમાંથી મોટા પ્રમાણમાં કાચો માલ નિકાસ થતો અને તે તૈયાર માલમાં રૂપાંતરિત થઈને પાછો ભારતમાં આવતો.","o":["માત્ર 1 વિધાન યોગ્ય છે.","માત્ર 2 વિધાન યોગ્ય છે.","1 અને 2 બંને વિધાનો યોગ્ય છે.","1 અને 2 બંને વિધાનો યોગ્ય નથી."],"a":2,"exp":"બંને વિધાનો સાચાં છે. આઝાદી વખતે ખેતીની ઉત્પાદકતા ઓછી હતી અને વધુ મૂડીવાળા ઉદ્યોગ લગભગ નહોતા. અંગ્રેજોની નીતિથી કપાસ, ગળી જેવો કાચો માલ બહાર જતો અને તૈયાર કાપડ-માલ બનીને પાછો ભારતમાં વેચાવા આવતો.","exam":"GMC 2024"},{"n":2,"q":"નીચેનાં વિધાનો ચકાસો: 1. નેશનલ એગ્રિકલ્ચર ઇન્ફ્રા ફાઇનાન્સિંગ ફેસિલિટી (National Agriculture Infra Financing Facility) કેન્દ્ર સરકારની યોજના છે. 2. આ યોજના 2032-33 સુધી કાર્યરત છે. 3. આ યોજનામાં ધિરાણ દર ઉપર મર્યાદા મૂકવામાં આવી છે, જેથી વ્યાજ સહાયનો લાભ ખેડૂત સુધી પહોંચી શકે.","o":["1 અને 2 યોગ્ય છે.","2 અને 3 યોગ્ય છે.","1 અને 3 યોગ્ય છે.","1, 2 અને 3 યોગ્ય છે."],"a":3,"exp":"ત્રણેય વિધાન સાચાં છે. AIF (National Agriculture Infra Financing Facility) કેન્દ્રીય ક્ષેત્રની યોજના છે અને 2020-21થી 2032-33 સુધી ચાલે છે. ધિરાણ દર પર ઉપલી મર્યાદા છે, જેથી 3% વ્યાજ સહાયનો લાભ ખરેખર ખેડૂત સુધી પહોંચે. ફેબ્રુઆરી 2026માં લોનનું લક્ષ્ય ₹1 લાખ કરોડથી વધારી ₹2 લાખ કરોડ કરાયું.","exam":"GMC 2024"},{"n":3,"q":"નીચેનાં વિધાનોમાંથી કયાં યોગ્ય નથી? 1. પ્રધાનમંત્રી કિસાન સન્માન નિધિ રાજ્ય સરકારની યોજના છે. 2. યોજના હેઠળ વર્ષમાં ત્રણ વખત ₹6,000 આપવામાં આવે છે. 3. આ રકમ લાભાર્થીના ખાતામાં સીધી જમા થાય છે.","o":["2 અને 3 યોગ્ય નથી.","1 અને 3 યોગ્ય નથી.","1 અને 2 યોગ્ય નથી.","1, 2 અને 3 બધાં જ યોગ્ય નથી."],"a":2,"exp":"1 અને 2 યોગ્ય નથી. PM-KISAN પૂરેપૂરી કેન્દ્રના ભંડોળવાળી કેન્દ્રીય યોજના છે, રાજ્યની નહીં. ₹6,000 આખા વર્ષમાં મળે છે, ₹2,000ના ત્રણ હપ્તામાં; દરેક વખતે ₹6,000 નહીં. રકમ DBTથી સીધી ખાતામાં આવે છે, એટલે વિધાન 3 સાચું છે.","exam":"GMC 2024"},{"n":4,"q":"સરકારે કિસાન ક્રેડિટ કાર્ડ યોજના ક્યારે રજૂ કરી?","o":["એપ્રિલ 1993","ઓગસ્ટ 1998","જુલાઈ 1991","નવેમ્બર 1995"],"a":1,"exp":"કિસાન ક્રેડિટ કાર્ડ યોજના ઓગસ્ટ 1998માં NABARD અને બેંકો મારફતે શરૂ થઈ. તેનાથી ખેડૂતને બિયારણ-ખાતર જેવા ખેતી ખર્ચ માટે સહેલાઈથી અને સમયસર ધિરાણ મળે છે. 2018-19થી પશુપાલકો અને માછીમારોને પણ તેનો લાભ મળે છે.","exam":"GSSSB 2018"},{"n":5,"q":"ભારતીય અર્થતંત્રની કરોડરજ્જુ કયું ક્ષેત્ર છે?","o":["સેવા ક્ષેત્ર","નાણાકીય ક્ષેત્ર","પ્રવાસન ક્ષેત્ર","કૃષિ ક્ષેત્ર"],"a":3,"exp":"ભારતીય અર્થતંત્રની કરોડરજ્જુ કૃષિ ક્ષેત્ર છે. રાષ્ટ્રીય આવકમાં તેનો ફાળો લગભગ પાંચમો ભાગ જ છે, પણ 46.1% કામદારોને રોજગાર તે આપે છે. ઉદ્યોગોને કાચો માલ અને દેશને અનાજની સલામતી પણ ખેતીથી જ મળે છે.","exam":"GSSSB 2018"},{"n":6,"q":"સંકલિત બાગાયત વિકાસ મિશન (MIDH) કયા પ્રકારની યોજના છે?","o":["કેન્દ્ર પુરસ્કૃત યોજના","રાજ્ય પુરસ્કૃત યોજના","જાહેર-ખાનગી ભાગીદારી (PPP) યોજના","ઉપરનામાંથી એક પણ નહીં"],"a":0,"exp":"MIDH કેન્દ્ર પુરસ્કૃત યોજના છે. કૃષિ મંત્રાલયે 2014-15માં તે શરૂ કરી, અને તેમાં ખર્ચ કેન્દ્ર તથા રાજ્ય બંને વહેંચે છે. રાષ્ટ્રીય બાગાયત મિશન અને રાષ્ટ્રીય બાગાયત બોર્ડ જેવા ઘટકો તેમાં સમાયેલા છે.","exam":"મેઘાલય 2023"},{"n":7,"q":"નીચેનામાંથી કઈ કૃષિ સાથે સંબંધિત નથી?","o":["હરિયાળી ક્રાંતિ","શ્વેત ક્રાંતિ","ફ્રેન્ચ ક્રાંતિ","નીલી ક્રાંતિ"],"a":2,"exp":"ફ્રેન્ચ ક્રાંતિને ખેતી સાથે કંઈ લેવાદેવા નથી; તે 1789માં ફ્રાન્સમાં થયેલી રાજકીય ઘટના છે. હરિયાળી ક્રાંતિ અનાજ, શ્વેત ક્રાંતિ દૂધ અને નીલી ક્રાંતિ માછલી ઉછેર સાથે જોડાયેલી છે.","exam":"મેઘાલય 2023"},{"n":8,"q":"એમ. એસ. સ્વામીનાથન ભારતીય ______ હતા.","o":["કૃષિ વૈજ્ઞાનિક","અવકાશ વૈજ્ઞાનિક","ભૌતિકશાસ્ત્રી","રસાયણશાસ્ત્રી"],"a":0,"exp":"એમ. એસ. સ્વામીનાથન કૃષિ વૈજ્ઞાનિક હતા. તેમને ભારતની હરિયાળી ક્રાંતિના શિલ્પી ગણવામાં આવે છે, અને 2024માં તેમને મરણોત્તર ભારત રત્ન મળ્યો.","exam":"મેઘાલય 2023"},{"n":9,"q":"કૃષિ ક્ષેત્રમાં ડ્રોનનો ઉપયોગ શેમાં થાય છે?","o":["પાકનો નકશો (crop mapping)","જીવાત વ્યવસ્થાપન","જમીન વિશ્લેષણ, સિંચાઈ","ઉપરના બધા"],"a":3,"exp":"સાચો જવાબ 'ઉપરના બધા' છે. ડ્રોનથી પાકનો નકશો બને, દવા અને નેનો યુરિયાનો છંટકાવ થાય, જમીન અને સિંચાઈ પર નજર રખાય અને પાક નુકસાનનો સર્વે પણ થાય. ધ્યાન રાખજો કે ડ્રોનથી ફક્ત CIB&RC માન્ય દવા જ SOP મુજબ છાંટી શકાય.","exam":"મેઘાલય 2023"},{"n":10,"q":"ફૂગના બીજાણુનું અંકુરણ અટકાવવા શું વપરાય છે?","o":["ફૂગનાશક (Fungicides)","કીટનાશક (Insecticides)","કૃમિનાશક (Nematicides)","કથીરીનાશક (Acaricides)"],"a":0,"exp":"ફૂગના બીજાણુ ઊગતા અટકાવવા ફૂગનાશક (Fungicide) વપરાય છે. કીટનાશક જીવાત માટે, કૃમિનાશક જમીનના ગોળકૃમિ માટે અને કથીરીનાશક કથીરી-ઇતરડી માટે છે.","exam":"મેઘાલય 2023"},{"n":11,"q":"સંતરાની ખેતી માટે જમીનનું pH કેટલું હોવું જોઈએ?","o":["6.5 થી 7.5","7.5થી વધુ","6.5થી ઓછું","10થી વધુ"],"a":0,"exp":"સંતરાં માટે જમીનનો pH 6.5થી 7.5 યોગ્ય છે, એટલે સહેજ એસિડિકથી તટસ્થ. મોટા ભાગના પાક આ જ ગાળામાં સારા થાય છે. pH 7.5થી ઉપર જાય તો જમીન ક્ષારીય ગણાય.","exam":"મેઘાલય 2023"},{"n":12,"q":"ગેસ્ટ્રો-સોમેટિક ઇન્ડેક્સ ગણીને નક્કી થતી માછલીની ખોરાક લેવાની તીવ્રતા (feeding intensity) શેના બરાબર છે?","o":["(જઠરમાંના ખોરાકનું વજન / માછલીનું વજન) × 100","માછલીની વૃદ્ધિનો દર","માછલીનું ઘટેલું વજન","ઉપરનામાંથી એક પણ નહીં"],"a":0,"exp":"ખોરાક લેવાની તીવ્રતા = (જઠરમાંના ખોરાકનું વજન ÷ માછલીનું વજન) × 100. આ ગેસ્ટ્રો-સોમેટિક ઇન્ડેક્સ જેટલો ઊંચો, તેટલું માછલી વધુ ખાય છે. પ્રજનન ઋતુમાં માછલી ઓછું ખાય, એટલે ત્યારે આ ઇન્ડેક્સ ઘટે છે.","exam":"મેઘાલય 2023"},{"n":13,"q":"ખોરાક કે સુશોભન માટે ઉગાડાતી વનસ્પતિના અભ્યાસ સાથે સૌથી વધુ જોડાયેલું વિજ્ઞાન કયું છે?","o":["એગ્રોનોમી","વનવિજ્ઞાન (Forestry)","બાગાયત (Horticulture)","ભૌતિકશાસ્ત્ર"],"a":2,"exp":"આ વિજ્ઞાન બાગાયત (Horticulture) છે. ફળ, શાકભાજી, ફૂલ અને બગીચાના છોડ જેવા, ઓછી જગ્યામાં વધુ કાળજીથી ઉગાડાતા છોડનો અભ્યાસ તેમાં થાય છે. ઘઉં-ચણા જેવા ખેતરના પાકનું વિજ્ઞાન એગ્રોનોમી અને જંગલનું વિજ્ઞાન વનવિજ્ઞાન છે.","exam":"મેઘાલય 2023"},{"n":14,"q":"જમીનના કયા કણ સૌથી નાના હોય છે?","o":["ચીકણી માટી (Clay)","ખડક (Rock)","રેતી (Sand)","કાંપ (Silt)"],"a":0,"exp":"સૌથી નાના કણ ચીકણી માટી (Clay)ના છે, 0.002 મિ.મી.થી પણ નાના. કાંપના કણ 0.002–0.05 મિ.મી. અને રેતીના 0.05–2 મિ.મી. હોય છે. ખડક જમીનનો કણ નથી; જમીન તો ખડક તૂટીને બને છે.","exam":"મેઘાલય 2023"},{"n":15,"q":"નીચેનામાંથી કયું નોન-ક્લાઇમેક્ટેરિક ફળ છે?","o":["અનાનસ","લીચી","દ્રાક્ષ","ઉપરના બધા"],"a":3,"exp":"સાચો જવાબ 'ઉપરના બધા' છે. અનાનસ, લીચી અને દ્રાક્ષ ત્રણેય નોન- ક્લાઇમેક્ટેરિક છે, એટલે ઝાડ કે વેલા પર પૂરાં પાકે પછી જ તોડાય; તોડ્યા પછી તેમની મીઠાશ વધતી નથી. કેરી-કેળાંની જેમ તેમને ઇથિલીનથી પકવી શકાતાં નથી. (કેલ્શિયમ કાર્બાઇડથી કોઈ પણ ફળ પકવવું FSSR હેઠળ પ્રતિબંધિત છે.)","exam":"ઝારખંડ 2024 પેપર-II"},{"n":16,"q":"ભારતમાં રાષ્ટ્રીય ગોકુળ મિશનનો મુખ્ય હેતુ શું છે?","o":["દેશી ગોવંશમાં રોગ નિયંત્રણ","ભારતમાં ડેરી ફાર્મનું વ્યવસ્થાપન","ભારતમાં ડેરી ફાર્મનાં મકાનોનું બાંધકામ","દેશી ગોવંશની ઓલાદોનો વૈજ્ઞાનિક રીતે વિકાસ અને સંરક્ષણ"],"a":3,"exp":"મુખ્ય હેતુ દેશી ગોવંશની ઓલાદોનો વૈજ્ઞાનિક વિકાસ અને સંરક્ષણ છે. ડિસેમ્બર 2014માં શરૂ થયેલા આ મિશનમાં ગીર, સાહીવાલ, કાંકરેજ જેવી ઓલાદો સુધારવાનું કામ થાય છે. રોગ નિયંત્રણ કે ડેરીના બાંધકામ માટે અલગ યોજનાઓ છે.","exam":"રાજસ્થાન 2022"},{"n":17,"q":"RMG-62 કયા પાકની જાત છે?","o":["ચોળી","મઠ","અડદ","મગ"],"a":3,"exp":"RMG-62 મગની જાત છે, જે રાજસ્થાનમાં વિકસાવાઈ છે. 'MG' અક્ષરો પરથી પણ મગ (Moong Gram) યાદ રહી જાય.","exam":"રાજસ્થાન 2022"},{"n":18,"q":"મગમાં કયા પ્રકારનું અંકુરણ થાય છે?","o":["એપિજીયલ (Epigeal)","હાઇપોજીયલ (Hypogeal)","હાઇપો-એપિજીયલ","એપિ-હાઇપોજીયલ"],"a":0,"exp":"મગમાં એપિજીયલ અંકુરણ થાય છે, એટલે ઊગતી વખતે બીજપત્રો જમીનની ઉપર આવે. ઘરે મગ ફણગાવીએ ત્યારે બે લીલાં પાન જેવાં બીજપત્રો ઉપર દેખાય તે આ જ છે. વટાણા, ચણા અને મકાઈમાં બીજપત્રો જમીનમાં જ રહે છે (હાઇપોજીયલ).","exam":"રાજસ્થાન 2022"},{"n":19,"q":"રાઈ-સરસવ સાથે સંકળાયેલું પરોપજીવી નીંદણ કયું છે?","o":["ઓરોબેન્કી (Orobanche)","સ્ટ્રાઇગા (Striga)","કસ્કુટા (Cuscuta)","લોરેન્થસ (Loranthus)"],"a":0,"exp":"રાઈ-સરસવનું પરોપજીવી નીંદણ ઓરોબેન્કી (વાકુંબો) છે. તે મૂળ પર ચોંટીને પૂરેપૂરું પરોપજીવી જીવન જીવે છે, અને તમાકુ તથા ટામેટાંમાં પણ આવે છે. સ્ટ્રાઇગા જુવાર-મકાઈમાં, કસ્કુટા (અમરવેલ) રજકો-કઠોળમાં અને લોરેન્થસ ફળઝાડ પર જોવા મળે છે.","exam":"રાજસ્થાન 2022"},{"n":20,"q":"કેરીનાં બહુગર્ભી બીજમાંથી ઊગતા ન્યુસેલર રોપા કેવા મૂળકાંડ ગણાય છે?","o":["જોમદાર મૂળકાંડ","ક્લોનલ (એકસરખા) મૂળકાંડ","બીજ-રોપ મૂળકાંડ","ઠીંગણા બનાવતા મૂળકાંડ"],"a":1,"exp":"ન્યુસેલર રોપા ક્લોનલ (એકસરખા) મૂળકાંડ ગણાય છે. બહુગર્ભી ગોટલામાંથી નીકળતા આ રોપા માતાના છોડ જેવા જ હોય છે, તેથી બધા મૂળકાંડ એકસરખા મળે. ઓલૂર અને બાપ્પાકાઈ બહુગર્ભી જાતો છે, જ્યારે કેસર અને હાફૂસ એકગર્ભી છે.","exam":"રાજસ્થાન 2022"},{"n":21,"q":"કયો પાક વધુ ક્ષાર સહનશીલ છે?","o":["ટામેટાં","સુગર બીટ","બીન્સ (કઠોળ)","મરચાં"],"a":1,"exp":"વધુ ક્ષાર સહનશીલ પાક સુગર બીટ છે. જવ, કપાસ અને ખજૂર પણ ખારી જમીનમાં લઈ શકાય છે. ટામેટાં, મરચાં અને બીન્સ ક્ષાર સામે નબળાં છે.","exam":"રાજસ્થાન 2022"},{"n":22,"q":"કૃષિ પેદાશોના ટેકાના ભાવની ભલામણ કોણ કરે છે?","o":["NAFED","ભારતીય કૃષિ સંશોધન પરિષદ (ICAR)","રાજ્ય કૃષિ યુનિવર્સિટીઓ","કૃષિ ખર્ચ અને ભાવ પંચ (CACP)"],"a":3,"exp":"ટેકાના ભાવ (MSP)ની ભલામણ કૃષિ ખર્ચ અને ભાવ પંચ (CACP, 1965) કરે છે, અને પછી કેન્દ્ર સરકાર ભાવ જાહેર કરે છે. NAFED અને FCI ટેકાના ભાવે ખરીદી કરે છે, ભલામણ નહીં.","exam":"રાજસ્થાન 2022"},{"n":23,"q":"બીજને કયા હેઠળ આવશ્યક ચીજવસ્તુ જાહેર કરવામાં આવ્યું છે?","o":["બીજ અધિનિયમ, 1966","બીજ (નિયંત્રણ) હુકમ, 1983","નવી બીજ નીતિ, 1988","બીજ ખરડો, 2004"],"a":1,"exp":"બીજને બીજ (નિયંત્રણ) હુકમ, 1983 હેઠળ આવશ્યક ચીજવસ્તુ જાહેર કરાયું. આ હુકમ આવશ્યક ચીજવસ્તુ અધિનિયમ, 1955 હેઠળ બહાર પડ્યો અને તેનાથી બીજ વેચનાર માટે લાઇસન્સ ફરજિયાત બન્યું. બીજ અધિનિયમ, 1966 બીજની ગુણવત્તાનું નિયમન કરે છે.","exam":"રાજસ્થાન 2022"},{"n":24,"q":"કાળું મોઢું કઈ ઘેટાંની ઓલાદની લાક્ષણિકતા છે?","o":["મગરા","સોનાડી","નાલી","મારવાડી"],"a":3,"exp":"કાળું મોઢું મારવાડી ઘેટાંની ઓળખ છે. તે રાજસ્થાનની ઓલાદ છે અને તેનું ઊન ગાલીચા બનાવવા વપરાય છે.","exam":"રાજસ્થાન 2022"},{"n":25,"q":"ગાય અને ભેંસમાં બ્રુસેલોસિસ વિશે કયું વિધાન સાચું છે?","o":["તે ગાય-ભેંસનો પ્રજનન સંબંધી રોગ છે.","તે ગાય-ભેંસનો ચયાપચયનો રોગ છે.","તે ગાય-ભેંસનો વાયરસજન્ય રોગ છે.","તે ગાય-ભેંસનો ચામડીનો રોગ છે."],"a":0,"exp":"સાચું વિધાન એ છે કે બ્રુસેલોસિસ ગાય-ભેંસનો પ્રજનન સંબંધી રોગ છે. તે Brucella abortus બેક્ટેરિયાથી થાય છે, અને છેલ્લા ત્રણ મહિનામાં ગર્ભપાત તથા વંધ્યતા લાવે છે. તે વાયરસજન્ય નથી. કાચું દૂધ પીવાથી માણસને પણ લાગી શકે (zoonotic), એટલે દૂધ ઉકાળીને જ પીવું.","exam":"રાજસ્થાન 2022"},{"n":26,"q":"સંવર્ધન માટેના નર ઘેટાના એક વખતના વીર્યસ્ખલનની લાક્ષણિકતા વિશે નીચેનામાંથી કયું સાચું નથી?","o":["વીર્યનું કદ (મિ.લિ.) = 5-8","શુક્રાણુ સાંદ્રતા = 2000-3000 (મિલિયન પ્રતિ મિ.લિ.)","સ્ખલન દીઠ શુક્રાણુ (અબજ) = 1.6-3.6","ગતિશીલ શુક્રાણુ (%) = 60-80"],"a":0,"exp":"ખોટો વિકલ્પ વીર્યનું કદ 5-8 મિ.લિ. છે. નર ઘેટાના એક સ્ખલનમાં વીર્ય આશરે 0.5–2 મિ.લિ. (સરેરાશ લગભગ 1 મિ.લિ.) જ હોય છે; 5-8 મિ.લિ. તો સાંઢનો ગાળો છે. ઘેટામાં વીર્ય ઓછું હોય, પણ શુક્રાણુની સાંદ્રતા ઘણી વધુ (2000-3000 મિલિયન/મિ.લિ.) હોય છે.","exam":"રાજસ્થાન 2022"},{"n":27,"q":"પૂરા દિવસોવાળી (advance pregnant) ગાય માટે સૌથી મહત્ત્વનું સંચાલન કાર્ય કયું છે?","o":["ગાયને વિયાણ વાડા (calving pen)માં અલગ રાખવી","ગાયને પાણીથી સાફ કરવી","ગાયને ટોળામાં રાખવી","ગાયને ફક્ત દાણ આપવું"],"a":0,"exp":"સૌથી મહત્ત્વનું કામ ગાયને વિયાણ વાડામાં અલગ રાખવાનું છે. ટોળાથી દૂર, સ્વચ્છ અને સૂકી પથારીવાળી જગ્યામાં રાખવાથી વિયાણ સલામત થાય અને ગાય-વાછરડાને ચેપ કે ઈજા થતી નથી.","exam":"રાજસ્થાન 2022"},{"n":28,"q":"ભારતના 2021-22ના ઉત્પાદન આંકડા સંદર્ભે નીચેનામાંથી કયું સાચું નથી?","o":["દૂધ ઉત્પાદન = 221.06 મિલિયન ટન","માંસ ઉત્પાદન = 19.29 મિલિયન કિ.ગ્રા.","ઈંડાં ઉત્પાદન = 129.60 અબજ","ઊન ઉત્પાદન = 33.04 મિલિયન કિ.ગ્રા."],"a":1,"exp":"ખોટો વિકલ્પ માંસ ઉત્પાદન છે. 2021-22માં માંસ આશરે 9.29 મિલિયન ટન હતું, '19.29 મિલિયન કિ.ગ્રા.' નહીં; દૂધ 221.06 મિલિયન ટન અને ઈંડાં 129.60 અબજ સાચાં છે. હાલના 2024-25ના આંકડા: દૂધ 247.87 મિલિયન ટન, ઈંડાં 149.11 અબજ, માંસ 10.50 મિલિયન ટન અને ઊન 34.57 મિલિયન કિ.ગ્રા.","exam":"રાજસ્થાન 2022"},{"n":29,"q":"આઉનો સોજો (Mastitis) મુખ્યત્વે કોનાથી થાય છે?","o":["Clostridium spores","Staphylococcus aureus","Micrococcus","Enterococcus"],"a":1,"exp":"આઉનો સોજો મુખ્યત્વે Staphylococcus aureusથી થાય છે; Streptococcus agalactiae અને E. coli પણ કારણ બને. આ રોગમાં દૂધમાં સોમેટિક કોષ વધી જાય છે. સારવાર પછી દૂધમાં એન્ટિબાયોટિકના અવશેષ રહી જાય, એ ખાદ્ય સલામતીનો પ્રશ્ન છે.","exam":"તેલંગાણા 2022"},{"n":30,"q":"નીચેનામાંથી કયું ‘ગુણાત્મક ખાદ્ય બગાડ (qualitative food waste)’ દર્શાવતું નથી?","o":["ખોરાકના પોષણ મૂલ્યમાં ઘટાડો","‘Sell by’ તારીખે પહોંચેલો ખોરાક","ખોરાકના કેલરી મૂલ્યમાં ઘટાડો","પાકની ખાવાલાયકતામાં ઘટાડો"],"a":1,"exp":"'Sell by' તારીખે પહોંચેલો ખોરાક ગુણાત્મક બગાડ નથી, કારણ કે તે ફક્ત વેચાણની તારીખની વાત છે; ખોરાકની ગુણવત્તા હજુ ઘટી નથી. પોષણ મૂલ્ય, કેલરી મૂલ્ય કે ખાવાલાયકપણું ઘટે, તે ગુણાત્મક બગાડ કહેવાય.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":31,"q":"ઠોકતાં બોદો (dull hollow) અવાજ આવવો એ કયા પાકની પરિપક્વતાનું ચિહ્ન છે?","o":["પપૈયું","અનાનસ","ચીકુ","તરબૂચ"],"a":3,"exp":"ઠોકતાં બોદો અવાજ પાકેલા તરબૂચનું ચિહ્ન છે. સાથે જમીનને અડેલો ભાગ પીળો પડે અને ડીંટા પાસેનો તંતુ (tendril) સુકાઈ જાય. તરબૂચ નોન- ક્લાઇમેક્ટેરિક છે, એટલે વેલા પર પૂરું પાકે પછી જ તોડાય.","exam":"કેરળ 2020"},{"n":32,"q":"કેટફિશનું વૈજ્ઞાનિક નામ કયું છે?","o":["Catla catla","Labeo rohita","Cirrhinus mrigala","Wallago attu"],"a":3,"exp":"કેટફિશ Wallago attu (બોઆલ) છે; તે મૂછોવાળી અને ભીંગડાં વગરની માછલી છે. Catla catla કતલા, Labeo rohita રોહુ અને Cirrhinus mrigala મૃગલ છે; આ ત્રણેય ભારતીય મુખ્ય કાર્પ છે.","exam":"રાજસ્થાન 2019"},{"n":33,"q":"કૃષિ પાક અને વૃક્ષ સાથે હોય તેવી કૃષિ-વનીકરણ પદ્ધતિ કઈ છે?","o":["એગ્રી-સિલ્વીકલ્ચર પદ્ધતિ","સિલ્વી-પાસ્ચરલ પદ્ધતિ","હોર્ટી-પાસ્ચરલ પદ્ધતિ","એગ્રી-સિલ્વી-પાસ્ચરલ પદ્ધતિ"],"a":0,"exp":"પાક અને વૃક્ષ સાથે હોય તે એગ્રી-સિલ્વીકલ્ચર પદ્ધતિ છે, જેમ કે ખીજડાનાં ઝાડ વચ્ચે બાજરી. સિલ્વી-પાસ્ચરલમાં વૃક્ષ અને ઘાસ, હોર્ટી- પાસ્ચરલમાં ફળઝાડ અને ઘાસ, અને એગ્રી-સિલ્વી-પાસ્ચરલમાં પાક, વૃક્ષ અને ઘાસ-પશુ ત્રણેય હોય.","exam":"રાજસ્થાન 2019"},{"n":34,"q":"નીચેનામાંથી કઈ મગફળીની ઊભડી (bunch) પ્રકારની જાત છે?","o":["AH-334","RG-382","RG-425","ગિરનાર-2"],"a":3,"exp":"ઊભડી (bunch) પ્રકારની જાત ગિરનાર-2 છે, જે ICAR-મગફળી સંશોધન નિયામકાલય (DGR), જૂનાગઢે વિકસાવી છે. ઊભડી મગફળીમાં છોડ સીધો ઝૂમખામાં ઊગે અને શિંગો મૂળ પાસે બેસે; વેલડી પ્રકારમાં ડાળીઓ જમીન પર ફેલાય છે.","exam":"રાજસ્થાન 2019"},{"n":35,"q":"કેરીની કઈ જાત સ્પોન્જી ટિશ્યૂ ખામી માટે સંવેદનશીલ છે?","o":["ચૌસા","ફઝલી","આલ્ફોન્સો (હાફૂસ)","ગુલાબ ખાસ"],"a":2,"exp":"સ્પોન્જી ટિશ્યૂની ખામી આલ્ફોન્સો (હાફૂસ)માં આવે છે. ગરમી અને પાકતી વખતની સ્થિતિને કારણે ગોટલા પાસેનો ગર સફેદ, ખાટો અને પોચો થઈ જાય છે. ઈંટના ભઠ્ઠાના ધુમાડાથી થતી 'બ્લેક ટિપ' જુદી ખામી છે, તેને ભેળવશો નહીં.","exam":"રાજસ્થાન 2019"},{"n":36,"q":"ડુંગળીની કઈ જાત સફેદ રંગના કાંદા આપે છે?","o":["ભીમા રાજ","ભીમા શુભ્રા","પૂસા માધવી","અર્કા કલ્યાણ"],"a":1,"exp":"સફેદ કાંદા ભીમા શુભ્રા આપે છે; તે ICAR-ડુંગળી અને લસણ સંશોધન નિયામકાલયની જાત છે. 'શુભ્ર' એટલે સફેદ, એટલે નામથી જ યાદ રહે. ભીમા રાજ લાલ કાંદાની જાત છે.","exam":"રાજસ્થાન 2019"},{"n":37,"q":"‘અર્કા રક્ષક’ કયા પાકની મહત્ત્વની જાત છે?","o":["રીંગણ","મરચાં","ટામેટાં","ભીંડા"],"a":2,"exp":"અર્કા રક્ષક ટામેટાંની જાત છે. IIHR, બેંગલુરુએ વિકસાવેલી આ જાત એકસાથે ત્રણ રોગ સામે ટકી શકે છે.","exam":"રાજસ્થાન 2019"},{"n":38,"q":"પશુપાલન આંકડા (DAHD&F, ભારત સરકાર) મુજબ 2017- 18માં ભારતનું દૂધ ઉત્પાદન કેટલા મિલિયન ટન હતું?","o":["140-150","130-139","160-165","170-180"],"a":3,"exp":"સાચો ગાળો 170-180 છે. 2017-18ના પશુપાલન આંકડા મુજબ તે વર્ષે ભારતનું દૂધ ઉત્પાદન 176.3 મિલિયન ટન હતું. હાલના પશુપાલન આંકડા 2025 મુજબ 2024-25માં ઉત્પાદન 247.87 મિલિયન ટન છે, અને માથાદીઠ ઉપલબ્ધતા 485 ગ્રામ/દિવસ.","exam":"રાજસ્થાન 2019"},{"n":39,"q":"‘પંત રાગિની’ કયા પાકની જાત છે?","o":["જીરું","વરિયાળી","મેથી","ધાણા"],"a":2,"exp":"પંત રાગિની મેથીની જાત છે. તે પંતનગર કૃષિ યુનિવર્સિટીએ વિકસાવી છે; 'પંત' નામ સાંભળતાં પંતનગર યાદ આવે.","exam":"રાજસ્થાન 2019"},{"n":40,"q":"ગાયની ગર્ભાવસ્થાનો સમય કેટલા દિવસ છે?","o":["300-320","280-285","150-200","250-260"],"a":1,"exp":"ગાયની ગર્ભાવસ્થા આશરે 280–285 દિવસ, એટલે લગભગ સવા નવ મહિના, હોય છે. ભેંસમાં આશરે 305–315 દિવસ અને બકરી-ઘેટાંમાં આશરે 150 દિવસ હોય છે. 300-320નો વિકલ્પ ભેંસનો છે, તેથી ભૂલ ન કરશો.","exam":"રાજસ્થાન 2019"},{"n":41,"q":"નવજાત વાછરડાને ખીરું (colostrum) આપવાનો દર કેટલો છે?","o":["શરીરના વજનના 10%","શરીરના વજનના 20%","શરીરના વજનના 30%","શરીરના વજનના 40%"],"a":0,"exp":"ખીરું વાછરડાના શરીરના વજનના આશરે 10% જેટલું આપવું જોઈએ, અને તે પણ જન્મ પછી અડધાથી બે કલાકમાં. ખીરામાં રોગપ્રતિકારક ઇમ્યુનોગ્લોબ્યુલિન અને વિટામિન A ભરપૂર હોય છે, એટલે વાછરડા માટે તે પહેલી રસી જેવું કામ કરે છે.","exam":"રાજસ્થાન 2019"},{"n":42,"q":"વજન પ્રમાણે ‘ઇસબગુલ’માં ભૂસું : બીજનો ગુણોત્તર કેટલો છે?","o":["25 : 75","50 : 50","75 : 25","40 : 60"],"a":0,"exp":"ગુણોત્તર 25 : 75 છે. ઇસબગુલના બીજ પરનું ભૂસું (husk) વજનમાં આશરે 25% અને બીજ આશરે 75% હોય છે. ભૂસું જ સૌથી કીમતી ભાગ છે, અને ઊંઝા તેનું મોટું બજાર છે.","exam":"રાજસ્થાન 2019"},{"n":43,"q":"16-26°C તાપમાન અને 6-7 pHવાળી જમીનમાં થતું ‘ક્લાઇમેક્ટેરિક ફળ’ કયું છે?","o":["સ્ટ્રોબેરી","દ્રાક્ષ","એવોકાડો","લીંબુ (Lime)"],"a":2,"exp":"ક્લાઇમેક્ટેરિક ફળ એવોકાડો છે, એટલે તોડ્યા પછી પણ તેમાં ઇથિલીન અને શ્વસન વધે અને તે પાકતું રહે. સ્ટ્રોબેરી, દ્રાક્ષ અને લીંબુ નોન- ક્લાઇમેક્ટેરિક છે; તે ઝાડ પર જ પાકે.","exam":"રાજસ્થાન 2019"},{"n":44,"q":"નીચેનામાંથી કઈ દરિયાઈ માછલી છે?","o":["રોહુ","હિલ્સા","કતલા","કોમન કાર્પ"],"a":1,"exp":"દરિયાઈ માછલી હિલ્સા (Tenualosa ilisha) છે. તે દરિયામાં રહે છે અને ઈંડાં મૂકવા નદીમાં ઉપર ચડે છે (anadromous). રોહુ, કતલા અને કોમન કાર્પ મીઠા પાણીની માછલીઓ છે.","exam":"હિમાચલ 2018"},{"n":45,"q":"નીચેનામાંથી કયો મરઘાંનો રોગ છે?","o":["એન્થ્રેક્સ","પેબ્રિન રોગ","રાણીખેત રોગ","ખરવા-મોવાસા"],"a":2,"exp":"મરઘાંનો રોગ રાણીખેત (ન્યૂકેસલ) છે; તે મરઘાંનો સૌથી ઘાતક વાયરસજન્ય રોગ છે. પેબ્રિન રેશમના કીડાનો રોગ છે, અને એન્થ્રેક્સ તથા ખરવા-મોવાસા ઢોરના રોગ છે.","exam":"હિમાચલ 2018"},{"n":46,"q":"ખચ્ચર (Mule) શેનું પરિણામ છે?","o":["અંતઃસંવર્ધન (Inbreeding)","વિકૃતિ (Mutation)","પુનઃસંયોજન (Recombination)","આંતરજાતીય સંકરણ (Interspecies hybridization)"],"a":3,"exp":"ખચ્ચર આંતરજાતીય સંકરણનું પરિણામ છે. ઘોડી અને ગધેડો બે જુદી જાતિ (species) છે, અને તેમના મિલનથી ખચ્ચર જન્મે છે. એટલે જ ખચ્ચર સામાન્ય રીતે વંધ્ય હોય છે.","exam":"હિમાચલ 2018"},{"n":47,"q":"વિશ્વમાં ખૂબ કીમતી ‘પશ્મીના’ ઊન આપતી ઓલાદ કોની છે?","o":["ઘેટું","બકરી","બકરી-ઘેટાંનું સંકર","આમાંથી એક પણ નહીં"],"a":1,"exp":"પશ્મીના ઊન બકરીમાંથી મળે છે. લદ્દાખની ચાંગથાંગી (પશ્મીના) બકરીના શરીર પરનું બારીક અંદરનું ઊન એટલે પશ્મીના; ઘેટાંમાંથી તે મળતું નથી.","exam":"હિમાચલ 2018"},{"n":48,"q":"‘નોર્મન બોરલોગ’ કોની સાથે સંકળાયેલા છે?","o":["નીલી ક્રાંતિ","શ્વેત ક્રાંતિ","પીળી ક્રાંતિ","હરિયાળી ક્રાંતિ"],"a":3,"exp":"નોર્મન બોરલોગ હરિયાળી ક્રાંતિ સાથે જોડાયેલા છે. તેમણે ઠીંગણી અને વધુ ઉત્પાદન આપતી ઘઉંની જાતો વિકસાવી, તેથી તેઓ હરિયાળી ક્રાંતિના વિશ્વ-પિતા ગણાય છે. તેમને 1970માં નોબેલ શાંતિ પુરસ્કાર મળ્યો.","exam":"હિમાચલ 2018"},{"n":49,"q":"પેબ્રિન કોનો રોગ છે?","o":["ઢોર","રેશમનો કીડો","મરઘી","માછલી"],"a":1,"exp":"પેબ્રિન રેશમના કીડા (Bombyx mori)નો રોગ છે. તે Nosema bombycis નામના માઇક્રોસ્પોરિડિયાથી થાય છે, અને લુઈ પાશ્ચરે આ રોગનો અભ્યાસ કર્યો હતો.","exam":"હિમાચલ 2018"},{"n":50,"q":"વિશ્વની શ્રેષ્ઠ દૂધાળ ઓલાદ કઈ છે?","o":["ચિત્તાગોંગ","દેવની","હોલ્સ્ટીન-ફ્રીઝિયન","સિંધી"],"a":2,"exp":"વિશ્વની શ્રેષ્ઠ દૂધાળ ઓલાદ હોલ્સ્ટીન-ફ્રીઝિયન (નેધરલેન્ડ્સ) છે. તે સૌથી વધુ દૂધ આપે છે, પણ દૂધમાં ચરબી ઓછી (આશરે 3.5%) હોય છે. ચિત્તાગોંગ તો મરઘાંની ઓલાદ છે.","exam":"હિમાચલ 2018"},{"n":51,"q":"મધમાખી ઉછેરનારાઓ દ્વારા સૌથી વધુ પાળવામાં આવતી મધમાખીની જાતિ કઈ છે?","o":["Apis mellifera","Apis dorsata","Apis indica","Apis ﬂorea"],"a":0,"exp":"સૌથી વધુ પળાતી જાતિ Apis mellifera (ઇટાલિયન/યુરોપિયન મધમાખી) છે. તે શાંત સ્વભાવની છે અને વધુ મધ આપે છે, તેથી પેટીમાં સહેલાઈથી ઉછેરાય. Apis dorsata ઉગ્ર ખડક મધમાખી છે અને તેને પાળી શકાતી નથી.","exam":"હિમાચલ 2018"},{"n":52,"q":"ભારતમાં હરિયાળી ક્રાંતિ માટે વિકસાવાયેલી ‘જયા’ અને ‘રત્ના’ કયા પાકની જાતો છે?","o":["મકાઈ","ડાંગર","ઘઉં","બાજરી"],"a":1,"exp":"જયા અને રત્ના ડાંગરની જાતો છે. ભારતમાં વિકસાવાયેલી આ ઠીંગણી, વધુ ઉત્પાદન આપતી (HYV) જાતો છે; IR-8 પણ ડાંગરની જાત છે. ઘઉંમાં લેર્મા રોજો અને સોનોરા-64 વપરાઈ હતી.","exam":"હિમાચલ 2018"},{"n":53,"q":"મધમાખી ઉછેર (Apiculture) કયા વનસ્પતિ સમૂહ સાથે સંકળાયેલો છે?","o":["દ્રાક્ષ, મકાઈ, બટાકા","શેરડી, ડાંગર, કેળાં","જામફળ, સૂરજમુખી, સ્ટ્રોબેરી","અનાનસ, શેરડી, સ્ટ્રોબેરી"],"a":2,"exp":"સાચો સમૂહ જામફળ, સૂરજમુખી અને સ્ટ્રોબેરી છે. આ પાક કીટકોથી પરાગિત થાય છે, તેથી મધમાખી રાખવાથી તેમનું ઉત્પાદન વધે. મકાઈ અને ડાંગર પવનથી પરાગિત થાય છે, અને શેરડી, બટાકા, કેળાં તથા અનાનસ મુખ્યત્વે કટકા-ગાંઠથી ઉગાડાય છે.","exam":"હિમાચલ 2018"},{"n":54,"q":"નીચેનામાંથી Brassica (રાઈ-સરસવ)ની જાત કઈ છે?","o":["પૂસા સ્વર્ણિમ","પૂસા ગૌરવ","પૂસા કમલ","(A) અને (B) બંને"],"a":3,"exp":"પૂસા ગૌરવ અને પૂસા સ્વર્ણિમ બંને રાઈ-સરસવ (Brassica)ની જાતો છે, જે IARI, નવી દિલ્હીએ વિકસાવી છે. તેથી સાચો જવાબ '(A) અને (B) બંને' છે.","exam":"હિમાચલ 2018"},{"n":55,"q":"હેટરોસિસ એટલે શું?","o":["સંકર ઓજસ (Hybrid vigour)","પરાગ વંધ્યતા","પરાગ-સ્ત્રીકેસર અસંગતતા","સંકર સુસંગતતા"],"a":0,"exp":"હેટરોસિસ એટલે સંકર ઓજસ (Hybrid vigour). સંકર (F1) સંતતિ માતા-પિતા બંને કરતાં વધુ જોમવાળી અને વધુ ઉત્પાદન આપતી હોય, તેને હેટરોસિસ કહે છે. હાઇબ્રિડ મકાઈ, બાજરી, કપાસ અને દિવેલા તેનાં ઉદાહરણ છે.","exam":"હિમાચલ 2018"},{"n":56,"q":"સોયાબીનના પાક માટે જૈવિક ખાતર તરીકે કયો સજીવ વપરાય છે?","o":["Azotobacter","Azospirillum","Rhizobium","Nostoc"],"a":2,"exp":"સોયાબીન માટે રાઇઝોબિયમ વપરાય છે. સોયાબીન કઠોળ પાક છે, અને રાઇઝોબિયમ તેના મૂળ પર ગંડિકા (નાની ગાંઠો) બનાવીને હવાનો નાઇટ્રોજન જમીનમાં સ્થાપે છે. એઝોટોબેક્ટર બિન-કઠોળ પાકમાં મુક્ત રીતે કામ કરે છે અને નોસ્ટોક (BGA) ડાંગરમાં વપરાય છે.","exam":"હિમાચલ 2018"},{"n":57,"q":"શ્વેત ક્રાંતિના પિતા કોણ છે?","o":["એમ. એસ. સ્વામીનાથન","વી. કુરિયન","સી. સુબ્રમણ્યમ","આમાંથી એક પણ નહીં"],"a":1,"exp":"શ્વેત ક્રાંતિના પિતા ડૉ. વર્ગીસ કુરિયન છે. આણંદની અમૂલ સાથે જોડાયેલા કુરિયન ઓપરેશન ફ્લડના સૂત્રધાર અને NDDBના પહેલા અધ્યક્ષ હતા. એમ. એસ. સ્વામીનાથન અને સી. સુબ્રમણ્યમ હરિયાળી ક્રાંતિ સાથે જોડાયેલા છે.","exam":"હિમાચલ 2018"},{"n":58,"q":"‘ગરીબની ગાય (poor man’s cow)’ તરીકે કોણ ઓળખાય છે?","o":["ઘેટું","ભેંસ","મરઘી","બકરી"],"a":3,"exp":"'ગરીબની ગાય' બકરીને કહે છે. તે ઓછા ખર્ચે ઝાડી-ઝાંખરાં ખાઈને પણ દૂધ, માંસ અને આવક આપે, જલદી બચ્ચાં આપે અને સૂકા વિસ્તારમાં ટકી જાય. એટલે નાના ખેડૂત અને મજૂર કુટુંબ માટે તે ગાય જેવો આધાર છે.","exam":"હિમાચલ 2018"},{"n":59,"q":"બે અંધાંત્ર (double caeca) કોનામાં હોય છે?","o":["ભૂંડ","મરઘાં (Fowl)","ઘોડો","ગાય"],"a":1,"exp":"બે અંધાંત્ર (double caeca) મરઘાંમાં હોય છે. મરઘાંને દાંત નથી, તેથી ખોરાક પેષણી (gizzard)માં કાંકરા વડે પીસાય છે. ઘોડામાં એક મોટું અંધાંત્ર હોય છે.","exam":"હિમાચલ 2018"},{"n":60,"q":"ઢોરમાં આઉનો સોજો (Mastitis) સામાન્ય રીતે કોનાથી થાય છે?","o":["બેક્ટેરિયા","વાયરસ","ફૂગ","માયકોપ્લાઝ્મા"],"a":0,"exp":"આઉનો સોજો સામાન્ય રીતે બેક્ટેરિયાથી થાય છે, જેમ કે Staphylococcus aureus, Streptococcus agalactiae અને E. coli. ડેરીમાં સૌથી વધુ આર્થિક નુકસાન આ જ રોગથી થાય છે.","exam":"હિમાચલ 2018"},{"n":61,"q":"નીચેનામાંથી કઈ બારીક ઊન (ﬁne wool) આપતી ઓલાદ છે?","o":["મેરિનો","રેમ્બુઇલે","પોલવર્થ","ઉપરના બધા"],"a":3,"exp":"સાચો જવાબ 'ઉપરના બધા' છે. મેરિનો, રેમ્બુઇલે અને પોલવર્થ ત્રણેય વિદેશી બારીક ઊનની ઓલાદો છે, અને ભારતીય ઘેટાંનું ઊન સુધારવા સંકરણમાં વપરાય છે.","exam":"હિમાચલ 2018"},{"n":62,"q":"હલ્લીકર કોની ઓલાદ છે?","o":["ઢોર (ગાય-બળદ)","ઘેટું","બકરી","ભૂંડ"],"a":0,"exp":"હલ્લીકર ઢોર (ગાય-બળદ)ની ઓલાદ છે. તે કર્ણાટકની ભારવાહક ઓલાદ છે, એટલે તેના બળદ ખેતી અને ગાડાં માટે વખણાય છે. અમૃતમહલ અને ખિલ્લાર પણ ભારવાહક ઓલાદો છે.","exam":"હિમાચલ 2018"},{"n":63,"q":"વ્હાઇટ લેગહોર્ન મરઘાંની ઓલાદ શેના માટે રખાય છે?","o":["ઈંડાં","માંસ","(A) અને (B) બંને","આમાંથી એક પણ નહીં"],"a":0,"exp":"વ્હાઇટ લેગહોર્ન ઈંડાં માટે રખાય છે. તે હલકા શરીરની લેયર ઓલાદ છે અને વર્ષે આશરે 280–300 સફેદ કવચવાળાં ઈંડાં આપે છે. માંસ માટે વ્હાઇટ કોર્નિશ અને વ્હાઇટ પ્લાયમથ રોક આધારિત બ્રોઇલર વપરાય છે.","exam":"હિમાચલ 2018"},{"n":64,"q":"કાદવમાં આળોટવું (Wallowing) કોની લાક્ષણિકતા છે?","o":["ગાય","ભેંસ","ઘેટું","ઘોડો"],"a":1,"exp":"કાદવમાં આળોટવું ભેંસની લાક્ષણિકતા છે. ભેંસની ચામડી કાળી છે અને તેમાં પરસેવાની ગ્રંથિઓ ઓછી છે, તેથી તે ગરમી ઓછી સહન કરે. શરીર ઠંડું રાખવા તે તળાવ કે કાદવમાં પડી રહે છે; ગામના તળાવમાં ભેંસો બેઠેલી દેખાય તે આ જ કારણે.","exam":"હિમાચલ 2018"},{"n":65,"q":"રાઈ અને સરસવના ફળને શું કહે છે?","o":["શિંગ (Pod)","દાણો (Grain)","સિલિક્વા (Siliqua)","કેરિઓપ્સિસ (Caryopsis)"],"a":2,"exp":"રાઈ-સરસવના ફળને સિલિક્વા કહે છે; આ ક્રુસિફેરી કુળનું ખાસ ફળ છે. કઠોળનું ફળ શિંગ (pod) છે અને ઘઉં-ડાંગર જેવા ધાન્યનું ફળ કેરિઓપ્સિસ છે.","exam":"હિમાચલ 2018"},{"n":66,"q":"સામાન્ય રીતે બીજ વગરનું તરબૂચ કેવું હોય છે?","o":["ડિપ્લોઇડ","ટ્રિપ્લોઇડ","ટેટ્રાપ્લોઇડ","હેક્ઝાપ્લોઇડ"],"a":1,"exp":"બીજ વગરનું તરબૂચ ટ્રિપ્લોઇડ (3n) હોય છે. તે ટેટ્રાપ્લોઇડ (4n) અને ડિપ્લોઇડ (2n) છોડના સંકરણથી બને છે. 3n છોડ સક્ષમ બીજ બનાવી શકતો નથી, એટલે ફળમાં બીજ આવતાં નથી.","exam":"હિમાચલ 2018"},{"n":67,"q":"કયો પાક ‘શાકભાજીનું માંસ (vegetable meat)’ તરીકે ઓળખાય છે?","o":["વટાણા","ચોળી (Cowpea)","ફણસી (French bean)","ભીંડા"],"a":1,"exp":"ચોળી (Cowpea)ને 'શાકભાજીનું માંસ' કહે છે, કારણ કે તેમાં પ્રોટીન ભરપૂર હોય છે.","exam":"હિમાચલ 2018"},{"n":68,"q":"મેગાલોપા કોની સાથે સંકળાયેલું છે?","o":["ઓક્ટોપસ","તારા માછલી","ઝીંગા","કરચલા"],"a":3,"exp":"મેગાલોપા કરચલાનો ડિમ્ભ (લાર્વા) તબક્કો છે. કરચલામાં ક્રમ ઝોઇયા → મેગાલોપા → બચ્ચું કરચલો છે. ઝીંગામાં ક્રમ અલગ છે: નોપ્લિયસ → પ્રોટોઝોઇયા → માયસિસ → પોસ્ટ-લાર્વા.","exam":"હિમાચલ 2018"},{"n":69,"q":"નીચેનામાંથી કયો સૂક્ષ્મજીવ જૈવિક ખાતર તરીકે વપરાય છે?","o":["Rhizobium","Bacillus","Pseudomonas","E. coli"],"a":0,"exp":"ચાવીમાં જવાબ રાઇઝોબિયમ છે, કારણ કે તે નાઇટ્રોજન સ્થાપતું સૌથી જાણીતું જૈવિક ખાતર છે. Bacillus અને Pseudomonasની કેટલીક જાતો પણ ફોસ્ફેટ દ્રાવક ખાતર (PSB) તરીકે વપરાય છે, એટલે પ્રશ્ન થોડો સંદિગ્ધ છે. E. coli તો મળથી દૂષણ થયાનો સૂચક છે, ખાતર ક્યારેય નહીં.","exam":"હિમાચલ 2018"},{"n":70,"q":"અડસાલી શેરડી ક્યારે રોપાય છે?","o":["જૂન - જુલાઈ","ડિસેમ્બર - જાન્યુઆરી","ફેબ્રુઆરી - માર્ચ","આમાંથી એક પણ નહીં"],"a":0,"exp":"અડસાલી શેરડી જૂન–જુલાઈમાં, ચોમાસાની શરૂઆતમાં (ઑગસ્ટ સુધી) રોપાય છે. તે આશરે 18 મહિનાનો પાક છે અને સૌથી વધુ ઉત્પાદન આપે છે. પૂર્વ-મોસમી વાવેતર ઑક્ટોબર–નવેમ્બરમાં અને સુરુ વાવેતર જાન્યુઆરી–ફેબ્રુઆરીમાં થાય છે.","exam":"હિમાચલ 2018"},{"n":71,"q":"એપિજીયલ અંકુરણ કોનામાં જોવા મળે છે?","o":["વટાણા","ચણા","કાકડી","કેરી"],"a":2,"exp":"એપિજીયલ અંકુરણ કાકડીમાં થાય છે; ઊગતી વખતે તેનાં બીજપત્રો જમીનની ઉપર આવે છે. વટાણા, ચણા અને કેરીમાં બીજપત્રો જમીનની અંદર જ રહે છે, તેથી ત્યાં હાઇપોજીયલ અંકુરણ છે.","exam":"હિમાચલ 2018"},{"n":72,"q":"ફલન વગર ગર્ભનો વિકાસ થવો તેને શું કહે છે?","o":["એપોમિક્સિસ","પાર્થેનોકાર્પી","એમ્ફિમિક્સિસ","આમાંથી એક પણ નહીં"],"a":0,"exp":"ફલન વગર ગર્ભ બનવો એપોમિક્સિસ છે, અને તેની સંતતિ માતા જેવી જ હોય. પાર્થેનોકાર્પીમાં ગર્ભ નહીં, ફક્ત ફળ ફલન વગર બને છે, જેમ કે બીજ વગરનાં કેળાં. એમ્ફિમિક્સિસ તો સામાન્ય લૈંગિક પ્રજનન છે.","exam":"હિમાચલ 2018"},{"n":73,"q":"નર વંધ્યતાનો ઉપયોગ શું વિકસાવવા થાય છે?","o":["અંતઃસંવર્ધિત (Inbreds)","સંકર (Hybrids)","સિન્થેટિક","આમાંથી એક પણ નહીં"],"a":1,"exp":"નર વંધ્યતા સંકર (hybrid) બીજ બનાવવા વપરાય છે. આવા માદા છોડમાં સક્ષમ પરાગ બનતા નથી, એટલે હાથથી પુંકેસર કાઢવાની (ખસીકરણ) જરૂર ન પડે અને બીજા છોડના પરાગથી જ સંકરણ થાય. તેથી હાઇબ્રિડ બીજ સસ્તું બને છે.","exam":"હિમાચલ 2018"},{"n":74,"q":"નીચેનામાંથી કયો ખરીફ પાક છે?","o":["તમાકુ","જવ (Barley)","બટાકા","મકાઈ (Maize)"],"a":3,"exp":"ખરીફ પાક મકાઈ છે. ખરીફ પાક ચોમાસાની શરૂઆતમાં (જૂન–જુલાઈ) વવાય અને સપ્ટેમ્બર–ઓક્ટોબરમાં લણાય; ડાંગર, બાજરી, જુવાર, મગફળી અને કપાસ પણ ખરીફ છે. જવ, ઘઉં, ચણા અને સરસવ શિયાળુ રવી પાક છે, અને બટાકા તથા મોટા ભાગની તમાકુ પણ રવીમાં થાય. ટૂંકમાં: ખરીફ = ચોમાસું, રવી = શિયાળો, ઝાયદ = ઉનાળો.","exam":"મણિપુર 2014"}]}}};
+
+const $ = id => document.getElementById(id);
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtClock(sec){
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+}
+function fmtQClock(ms){
+  const sec = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function fmtDuration(ms){
+  const sec = ms / 1000;
+  if (sec < 60) return `${sec.toFixed(1)}s`;
+  const m = Math.floor(sec / 60);
+  const r = Math.round(sec % 60);
+  return `${m}m ${String(r).padStart(2,'0')}s`;
+}
+
+let selectedUnitId = null;
+let selectedBatch = 'ALL'; // 'ALL' or index 0,1,2... for 50-question slice
+let activePool = [];       // questions in active test
+let activeUnitObj = null;
+let answers = {};          // idx -> option index (0..3)
+let marked = {};           // idx -> bool
+let qTimesMs = [];         // accumulated ms per question idx
+let pos = 0;
+let submitted = false;
+let testStartMs = 0;
+let qEnterMs = 0;
+let pausedAtMs = null;
+let totalPausedMs = 0;
+let timerHandle = null;
+let reviewResults = [];    // computed result items for filtering
+let activeFilter = 'all';  // 'all' | 'wrong' | 'correct' | 'unattempted'
+let paletteFilter = 'all'; // 'all' | 'unanswered' | 'marked'
+let paletteOpen = false;
+let autoNextTimer = null;
+
+function getUnitQuestions(unitId, chapterFilter){
+  const u = DB.units.find(x => x.id === unitId);
+  if (!u) return [];
+  const chIds = chapterFilter === 'ALL' ? u.chapters : [parseInt(chapterFilter, 10)];
+  const list = [];
+  for (const chId of chIds){
+    const ch = DB.chapters[String(chId)];
+    if (!ch) continue;
+    for (const q of ch.questions){
+      list.push({
+        ch: chId,
+        chTitle: ch.title,
+        origN: q.n,
+        q: q.q,
+        o: q.o,
+        a: q.a,
+        exp: q.exp,
+        exam: q.exam
+      });
+    }
+  }
+  return list;
+}
+
+function showView(name){
+  ['home', 'setup', 'exam', 'result'].forEach(v => $(v).classList.toggle('hidden', v !== name));
+  if (document.body && document.body.classList){
+    document.body.classList.toggle('in-exam', name === 'exam');
+  }
+}
+
+function initHome(){
+  $('subjGrid').innerHTML = DB.units.map(u => {
+    const qs = getUnitQuestions(u.id, 'ALL');
+    const chRange = u.chapters.length === 1
+      ? `પ્રકરણ ${u.chapters[0]}`
+      : `પ્રકરણ ${u.chapters[0]}–${u.chapters[u.chapters.length - 1]}`;
+    return `
+      <button class="subjcard" onclick="openSetup(${u.id})">
+        <span class="utag">${esc(chRange)} · ${u.chapters.length} પ્રકરણ</span>
+        <span class="utitle">${esc(u.title)}</span>
+        <span class="umeta">કુલ ${qs.length} પ્રશ્નો (PYQs)</span>
+      </button>`;
+  }).join('');
+  if (DB.units.length === 1){
+    // Single-subject build opens straight to setup (still keeps back link optional)
+    $('backFromSetup').classList.add('hidden');
+    $('backHome').classList.add('hidden');
+    openSetup(DB.units[0].id);
+  }
+}
+
+function openSetup(unitId){
+  selectedUnitId = unitId;
+  activeUnitObj = DB.units.find(x => x.id === unitId);
+  selectedBatch = 'ALL';
+  $('setupUnitTag').textContent = activeUnitObj.chapters.length === 1
+    ? `પ્રકરણ ${activeUnitObj.chapters[0]}`
+    : `પ્રકરણ ${activeUnitObj.chapters[0]} થી ${activeUnitObj.chapters[activeUnitObj.chapters.length - 1]}`;
+  $('setupTitle').textContent = activeUnitObj.title;
+
+  const chSelect = $('chapterSelect');
+  const fullCount = getUnitQuestions(unitId, 'ALL').length;
+  let optsHtml = `<option value="ALL">બધા પ્રકરણો (${fullCount} પ્રશ્નો)</option>`;
+  for (const cid of activeUnitObj.chapters){
+    const ch = DB.chapters[String(cid)];
+    optsHtml += `<option value="${cid}">પ્રકરણ ${cid}: ${esc(ch.title)} (${ch.questions.length} પ્રશ્નો)</option>`;
+  }
+  chSelect.innerHTML = optsHtml;
+  chSelect.onchange = () => { selectedBatch = 'ALL'; refreshBatchGrid(); };
+
+  refreshBatchGrid();
+  showView('setup');
+  window.scrollTo(0, 0);
+}
+
+function refreshBatchGrid(){
+  const chVal = $('chapterSelect').value;
+  const pool = getUnitQuestions(selectedUnitId, chVal);
+  const total = pool.length;
+  $('setupMeta').textContent = `પસંદ કરેલ વિભાગમાં કુલ ${total} પ્રશ્નો છે.`;
+
+  let html = `<button type="button" class="chip-btn ${selectedBatch==='ALL'?'active':''}" onclick="selectBatch('ALL')">Full Test (${total} પ્રશ્નો)</button>`;
+  if (total > 50){
+    const numBatches = Math.ceil(total / 50);
+    for (let b = 0; b < numBatches; b++){
+      const start = b * 50 + 1;
+      const end = Math.min((b + 1) * 50, total);
+      html += `<button type="button" class="chip-btn ${selectedBatch===b?'active':''}" onclick="selectBatch(${b})">Set ${b + 1}: Q ${start}–${end}</button>`;
+    }
+  }
+  $('batchGrid').innerHTML = html;
+}
+
+function selectBatch(b){
+  selectedBatch = b;
+  refreshBatchGrid();
+}
+
+function shuffleArray(arr){
+  for (let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function flushActiveQuestionTime(){
+  if (submitted || qEnterMs === 0 || pausedAtMs !== null) return;
+  const now = Date.now();
+  qTimesMs[pos] = (qTimesMs[pos] || 0) + Math.max(0, now - qEnterMs);
+  qEnterMs = now;
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!timerHandle || submitted) return;
+  const now = Date.now();
+  if (document.hidden){
+    flushActiveQuestionTime();
+    pausedAtMs = now;
+  } else if (pausedAtMs !== null){
+    totalPausedMs += (now - pausedAtMs);
+    pausedAtMs = null;
+    qEnterMs = now;
+  }
+});
+
+$('startTestBtn').onclick = () => {
+  const chVal = $('chapterSelect').value;
+  let pool = getUnitQuestions(selectedUnitId, chVal);
+  let rangeLabel = `Full Test (${pool.length} પ્રશ્નો)`;
+  if (selectedBatch !== 'ALL' && pool.length > 50){
+    const s = selectedBatch * 50;
+    const e = Math.min(s + 50, pool.length);
+    pool = pool.slice(s, e);
+    rangeLabel = `Set ${selectedBatch + 1} (${s + 1}–${e})`;
+  }
+  if ($('optRandom').checked){
+    pool = shuffleArray([...pool]);
+    rangeLabel += ' · Randomized';
+  }
+  if (!pool.length) return;
+
+  activePool = pool;
+  answers = {};
+  marked = {};
+  qTimesMs = new Array(pool.length).fill(0);
+  pos = 0;
+  submitted = false;
+  pausedAtMs = null;
+  totalPausedMs = 0;
+  testStartMs = Date.now();
+  qEnterMs = testStartMs;
+
+  $('examTitle').textContent = activeUnitObj.title;
+  $('examMeta').textContent = `${pool.length} પ્રશ્નો · ${rangeLabel} · No Time Limit`;
+
+  clearInterval(timerHandle);
+  clearTimeout(autoNextTimer);
+  paletteOpen = false;
+  $('paletteOverlay').classList.add('hidden');
+  updateTimersUI();
+  timerHandle = setInterval(updateTimersUI, 250);
+
+  showView('exam');
+  renderExamQuestion(0, 0);
+  window.scrollTo(0, 0);
+};
+
+function updateTimersUI(){
+  if (submitted) return;
+  const now = pausedAtMs !== null ? pausedAtMs : Date.now();
+  const totalSec = (now - testStartMs - totalPausedMs) / 1000;
+  const curQMs = (qTimesMs[pos] || 0) + (pausedAtMs === null ? Math.max(0, now - qEnterMs) : 0);
+  $('totalTimerDisplay').textContent = fmtClock(totalSec);
+  $('qTimerDisplay').textContent = `⏱ ${fmtQClock(curQMs)}`;
+  $('progress').textContent = `જવાબ: ${Object.keys(answers).length}/${activePool.length}`;
+}
+
+function drawChapterPills(){
+  const curCh = activePool[pos].ch;
+  const seen = [];
+  for (let i = 0; i < activePool.length; i++){
+    if (!seen.some(x => x.ch === activePool[i].ch)){
+      seen.push({ch: activePool[i].ch, firstIdx: i});
+    }
+  }
+  const el = $('sections');
+  if (seen.length <= 1){
+    el.classList.add('hidden');
+    return;
+  }
+  el.classList.remove('hidden');
+  el.innerHTML = seen.map(s =>
+    `<button class="sec ${s.ch===curCh?'active':''}" onclick="jumpTo(${s.firstIdx})">પ્રકરણ ${s.ch}</button>`
+  ).join('');
+  const act = el.querySelector('.sec.active');
+  if (act && act.scrollIntoView) act.scrollIntoView({inline:'center', block:'nearest'});
+}
+
+function drawQStrip(){
+  const strip = $('qStrip');
+  if (!strip) return;
+  const total = activePool.length;
+  // Render a fast window of up to 41 pills centered around pos (instant even for 818 Qs on phone)
+  const half = 20;
+  let start = Math.max(0, pos - half);
+  let end = Math.min(total - 1, start + 40);
+  if (end - start < 40) start = Math.max(0, end - 40);
+
+  let html = '';
+  if (start > 0) html += `<button class="qp" onclick="openPalette()">1…</button>`;
+  for (let i = start; i <= end; i++){
+    const cls = ['qp'];
+    if (answers[i] !== undefined) cls.push('ans');
+    else if (marked[i]) cls.push('mark');
+    if (i === pos) cls.push('cur');
+    html += `<button class="${cls.join(' ')}" data-idx="${i}" onclick="jumpTo(${i})">${i + 1}</button>`;
+  }
+  if (end < total - 1) html += `<button class="qp" onclick="openPalette()">…${total}</button>`;
+  strip.innerHTML = html;
+  const curBtn = strip.querySelector('.qp.cur');
+  if (curBtn && curBtn.scrollIntoView) curBtn.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
+}
+
+function setPaletteFilter(f){
+  paletteFilter = f;
+  drawPalette();
+}
+
+function openPalette(){
+  paletteOpen = true;
+  paletteFilter = 'all';
+  $('paletteOverlay').classList.remove('hidden');
+  drawPalette();
+}
+
+function closePalette(){
+  paletteOpen = false;
+  $('paletteOverlay').classList.add('hidden');
+}
+
+function jumpFromPalette(i){
+  closePalette();
+  jumpTo(i);
+}
+
+function drawPalette(){
+  if (!paletteOpen) return;
+  const total = activePool.length;
+  const ansCount = Object.keys(answers).length;
+  const markCount = Object.keys(marked).filter(k => marked[k]).length;
+  const unansCount = total - ansCount;
+
+  $('paletteTitle').textContent = `પ્રશ્ન નેવિગેટર (${pos + 1} / ${total})`;
+  $('paletteLegend').innerHTML = `
+    <span><i class="dot" style="background:#dcfce7;border-color:#16a34a"></i>જવાબ આપેલ (${ansCount})</span>
+    <span><i class="dot" style="background:#fef3c7;border-color:#d97706"></i>માર્ક (${markCount})</span>
+    <span><i class="dot" style="background:#fff"></i>બાકી (${unansCount})</span>
+  `;
+  $('paletteFilters').innerHTML = `
+    <button class="fbtn ${paletteFilter==='all'?'active':''}" onclick="setPaletteFilter('all')">બધા (${total})</button>
+    <button class="fbtn f-skip ${paletteFilter==='unanswered'?'active':''}" onclick="setPaletteFilter('unanswered')">બાકી (${unansCount})</button>
+    <button class="fbtn f-wrong ${paletteFilter==='marked'?'active':''}" onclick="setPaletteFilter('marked')">★ માર્ક (${markCount})</button>
+  `;
+
+  // Chapter quick-jump inside drawer
+  const seen = [];
+  for (let i = 0; i < total; i++){
+    if (!seen.some(x => x.ch === activePool[i].ch)) seen.push({ch: activePool[i].ch, firstIdx: i});
+  }
+  const dc = $('drawerChapters');
+  if (seen.length > 1){
+    dc.classList.remove('hidden');
+    dc.innerHTML = seen.map(s => `<button class="sec ${s.ch===activePool[pos].ch?'active':''}" onclick="jumpFromPalette(${s.firstIdx})">પ્ર. ${s.ch}</button>`).join('');
+  } else {
+    dc.classList.add('hidden');
+  }
+
+  const btns = [];
+  for (let i = 0; i < total; i++){
+    if (paletteFilter === 'unanswered' && answers[i] !== undefined) continue;
+    if (paletteFilter === 'marked' && !marked[i]) continue;
+    const cls = ['pbtn'];
+    if (answers[i] !== undefined) cls.push('ans');
+    else if (marked[i]) cls.push('mark');
+    if (i === pos) cls.push('cur');
+    btns.push(`<button class="${cls.join(' ')}" onclick="jumpFromPalette(${i})">${i + 1}</button>`);
+  }
+  $('paletteGrid').innerHTML = btns.length ? btns.join('') : `<div class="muted" style="grid-column:1/-1;text-align:center;padding:12px">આ ફિલ્ટરમાં કોઈ પ્રશ્ન નથી.</div>`;
+}
+
+function jumpTo(newPos){
+  if (newPos < 0 || newPos >= activePool.length || newPos === pos) return;
+  clearTimeout(autoNextTimer);
+  const dir = newPos > pos ? 1 : -1;
+  flushActiveQuestionTime();
+  pos = newPos;
+  renderExamQuestion(pos, dir);
+  if (window.scrollY > 60) window.scrollTo(0, 0);
+}
+
+function renderExamQuestion(idx, dir = 0){
+  pos = idx;
+  const item = activePool[pos];
+  drawChapterPills();
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+
+  $('sectionLabel').innerHTML = `પ્રકરણ ${item.ch}: ${esc(item.chTitle)} (મૂળ #${item.origN})`
+    + (item.exam ? `<span class="exam-pill">${esc(item.exam)}</span>` : '');
+  $('qLabel').textContent = `પ્રશ્ન ${pos + 1} / ${activePool.length}`;
+
+  const stage = $('questionStage');
+  if (stage && stage.classList && dir !== 0){
+    stage.classList.remove('anim-next', 'anim-prev');
+    void stage.offsetWidth; // trigger CSS transition cleanly
+    stage.classList.add(dir > 0 ? 'anim-next' : 'anim-prev');
+  }
+
+  $('question').innerHTML = `<div class="qtitle">${esc(item.q)}</div>` + item.o.map((optText, j) => `
+    <label class="opt ${answers[pos]===j ? 'selected' : ''}">
+      <input type="radio" name="answer" value="${j}" ${answers[pos]===j ? 'checked' : ''}>
+      <span><b>${String.fromCharCode(65 + j)}.</b> ${esc(optText)}</span>
+    </label>
+  `).join('');
+
+  $('question').querySelectorAll('input').forEach(inp => {
+    inp.onchange = () => selectOption(parseInt(inp.value, 10));
+  });
+
+  $('prev').disabled = pos === 0;
+  $('markReview').classList.toggle('is-marked', !!marked[pos]);
+  $('saveNext').textContent = pos === activePool.length - 1 ? 'Save & Finish' : 'Save & Next ›';
+  updateTimersUI();
+}
+
+function selectOption(optIdx){
+  if (submitted) return;
+  clearTimeout(autoNextTimer);
+  answers[pos] = optIdx;
+  delete marked[pos];
+  $('question').querySelectorAll('.opt').forEach((lbl, k) => lbl.classList.toggle('selected', k === optIdx));
+  $('question').querySelectorAll('input').forEach((inp, k) => { inp.checked = (k === optIdx); });
+  $('markReview').classList.remove('is-marked');
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+  updateTimersUI();
+  if ($('optAutoNext') && $('optAutoNext').checked && pos < activePool.length - 1){
+    autoNextTimer = setTimeout(() => { if (!submitted) jumpTo(pos + 1); }, 170);
+  }
+}
+
+$('prev').onclick = () => { if (pos > 0) jumpTo(pos - 1); };
+$('clearAns').onclick = () => {
+  clearTimeout(autoNextTimer);
+  delete answers[pos];
+  $('question').querySelectorAll('input').forEach(inp => inp.checked = false);
+  $('question').querySelectorAll('.opt').forEach(lbl => lbl.classList.remove('selected'));
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+  updateTimersUI();
+};
+$('markReview').onclick = () => {
+  marked[pos] = !marked[pos];
+  $('markReview').classList.toggle('is-marked', !!marked[pos]);
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+};
+$('saveNext').onclick = () => {
+  clearTimeout(autoNextTimer);
+  if (pos < activePool.length - 1){
+    jumpTo(pos + 1);
+  } else {
+    if (confirm('આ છેલ્લો પ્રશ્ન છે. શું તમે પરીક્ષા Submit કરવા માંગો છો?')){
+      finishTest();
+    }
+  }
+};
+$('submit').onclick = () => {
+  if (confirm('શું તમે પરીક્ષા અંતિમ રીતે Submit કરવા માંગો છો?')){
+    finishTest();
+  }
+};
+$('openPaletteBtn').onclick = () => openPalette();
+$('closePaletteBtn').onclick = () => closePalette();
+$('paletteOverlay').onclick = (e) => { if (e.target === $('paletteOverlay')) closePalette(); };
+
+// Smooth horizontal touch swipe for phone question navigation
+let touchStartX = 0, touchStartY = 0;
+if ($('questionStage') && $('questionStage').addEventListener){
+  $('questionStage').addEventListener('touchstart', e => {
+    if (!e.changedTouches || !e.changedTouches.length) return;
+    touchStartX = e.changedTouches[0].clientX;
+    touchStartY = e.changedTouches[0].clientY;
+  }, {passive: true});
+  $('questionStage').addEventListener('touchend', e => {
+    if (submitted || !timerHandle || !e.changedTouches || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.8){
+      if (dx < 0 && pos < activePool.length - 1) jumpTo(pos + 1);
+      else if (dx > 0 && pos > 0) jumpTo(pos - 1);
+    }
+  }, {passive: true});
+}
+
+// Desktop keyboard navigation
+document.addEventListener('keydown', e => {
+  if (!timerHandle || submitted || paletteOpen) return;
+  if (e.key === 'ArrowRight' && pos < activePool.length - 1) jumpTo(pos + 1);
+  else if (e.key === 'ArrowLeft' && pos > 0) jumpTo(pos - 1);
+  else if (['1','2','3','4'].includes(e.key)) selectOption(parseInt(e.key, 10) - 1);
+});
+$('backFromSetup').onclick = () => showView('home');
+$('backHome').onclick = () => {
+  clearInterval(timerHandle);
+  timerHandle = null;
+  showView('home');
+  window.scrollTo(0, 0);
+};
+$('retakeSetup').onclick = () => {
+  clearInterval(timerHandle);
+  timerHandle = null;
+  openSetup(selectedUnitId);
+};
+
+function finishTest(){
+  if (submitted) return;
+  clearTimeout(autoNextTimer);
+  closePalette();
+  flushActiveQuestionTime();
+  submitted = true;
+  clearInterval(timerHandle);
+  timerHandle = null;
+
+  const negPenalty = $('optNeg').checked ? 0.25 : 0;
+  let score = 0, correct = 0, wrong = 0, unattempted = 0;
+  let totalTimeMs = 0, correctTimeMs = 0, wrongTimeMs = 0;
+  const letters = ['A', 'B', 'C', 'D'];
+
+  reviewResults = activePool.map((q, idx) => {
+    const uAns = answers[idx];
+    const tMs = qTimesMs[idx] || 0;
+    totalTimeMs += tMs;
+    let status = 'unattempted';
+    if (uAns === undefined){
+      unattempted++;
+    } else if (uAns === q.a){
+      correct++;
+      score += 1;
+      correctTimeMs += tMs;
+      status = 'correct';
+    } else {
+      wrong++;
+      score -= negPenalty;
+      wrongTimeMs += tMs;
+      status = 'wrong';
+    }
+    return { idx, q, uAns, tMs, status, letters };
+  });
+
+  const avgAllMs = activePool.length ? totalTimeMs / activePool.length : 0;
+  const avgCorrectMs = correct ? correctTimeMs / correct : 0;
+  const avgWrongMs = wrong ? wrongTimeMs / wrong : 0;
+  const pct = activePool.length ? ((correct / activePool.length) * 100).toFixed(1) : '0.0';
+
+  $('scoreBox').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div>
+        <div class="tag">${esc(activeUnitObj.title)}</div>
+        <strong style="font-size:26px;color:#142b4a">${score.toFixed(2)} / ${activePool.length}</strong>
+        <span class="muted" style="margin-left:8px;font-weight:700">(${pct}% ચોકસાઈ · Marking: +1 / ${negPenalty ? '−0.25' : '0'})</span>
+      </div>
+      <div class="time-badge" style="font-size:14px;padding:7px 14px">⏱ કુલ સમય: ${fmtDuration(totalTimeMs)}</div>
+    </div>
+    <div class="stat-cards">
+      <div class="stat-box"><div class="stat-val" style="color:#16a34a">${correct}</div><div class="stat-lbl">સાચા (True)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#dc2626">${wrong}</div><div class="stat-lbl">ખોટા (False)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#d97706">${unattempted}</div><div class="stat-lbl">જવાબ વગર</div></div>
+      <div class="stat-box"><div class="stat-val">${fmtDuration(avgAllMs)}</div><div class="stat-lbl">સરેરાશ સમય / પ્રશ્ન</div></div>
+      <div class="stat-box"><div class="stat-val" style="font-size:15px">${correct?fmtDuration(avgCorrectMs):'—'} / ${wrong?fmtDuration(avgWrongMs):'—'}</div><div class="stat-lbl">Avg સાચો / ખોટો</div></div>
+    </div>
+  `;
+
+  activeFilter = 'all';
+  if ($('exportWrongPdfBtn')) $('exportWrongPdfBtn').textContent = `📥 ખોટા પ્રશ્નો PDF ડાઉનલોડ (Wrong · ${wrong})`;
+  if ($('exportAllPdfBtn')) $('exportAllPdfBtn').textContent = `📥 બધા પ્રશ્નો PDF ડાઉનલોડ (All · ${activePool.length})`;
+  renderFilterBar();
+  renderReviewList();
+  showView('result');
+  window.scrollTo(0, 0);
+}
+
+let lastExportState = null;
+
+function makeDefaultPdfName(kindTag){
+  const rawSubj = (activeUnitObj && activeUnitObj.title) ? activeUnitObj.title : (document.title || 'Mock_Test');
+  const chSel = $('chapterSelect') ? $('chapterSelect').value : 'ALL';
+  const chPart = (chSel && chSel !== 'ALL') ? `_Ch${chSel}` : '';
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const clean = s => String(s || '').replace(/[\\/:*?"<>|·()[\],]+/g, ' ').trim().replace(/\s+/g, '_').slice(0, 48);
+  return `${clean(rawSubj)}${chPart}_${clean(kindTag)}_${y}-${m}-${d}.pdf`;
+}
+
+function pdfRoundedRect(ctx, x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+}
+
+function wrapCanvasText(ctx, text, maxW){
+  const lines = [];
+  const paras = String(text ?? '').split(/\r?\n/);
+  for (const para of paras){
+    if (!para.trim()){
+      lines.push('');
+      continue;
+    }
+    const words = para.split(/\s+/);
+    let cur = '';
+    for (const w of words){
+      const test = cur ? (cur + ' ' + w) : w;
+      if (ctx.measureText(test).width <= maxW){
+        cur = test;
+      } else {
+        if (cur){
+          lines.push(cur);
+          cur = '';
+        }
+        if (ctx.measureText(w).width <= maxW){
+          cur = w;
+        } else {
+          let part = '';
+          for (const ch of Array.from(w)){
+            if (ctx.measureText(part + ch).width <= maxW) part += ch;
+            else { if (part) lines.push(part); part = ch; }
+          }
+          cur = part;
+        }
+      }
+    }
+    if (cur) lines.push(cur);
+  }
+  return lines.length ? lines : [''];
+}
+
+function loadCanvasImage(src){
+  return new Promise(resolve => {
+    if (!src || typeof Image === 'undefined'){ resolve(null); return; }
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = () => resolve(null);
+    im.src = src;
+  });
+}
+
+function dataUrlToUint8(dataUrl){
+  const b64 = dataUrl.split(',')[1] || '';
+  const bin = atob(b64);
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+
+function buildPdfBlobFromJpegs(jpegPages){
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const pushStr = s => { const b = enc.encode(s); chunks.push(b); offset += b.length; };
+  const pushBin = b => { chunks.push(b); offset += b.length; };
+
+  pushStr('%PDF-1.4\n');
+  pushBin(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+  const offsets = [0];
+  const objTotal = 2 + jpegPages.length * 3;
+  const kidsRefs = jpegPages.map((_, i) => `${3 + i * 3} 0 R`).join(' ');
+
+  offsets[1] = offset;
+  pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  offsets[2] = offset;
+  pushStr(`2 0 obj\n<< /Type /Pages /Kids [ ${kidsRefs} ] /Count ${jpegPages.length} >>\nendobj\n`);
+
+  for (let i = 0; i < jpegPages.length; i++){
+    const pObj = 3 + i * 3, cObj = 4 + i * 3, iObj = 5 + i * 3;
+    const pg = jpegPages[i];
+    const cBytes = enc.encode('q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n');
+    offsets[pObj] = offset;
+    pushStr(`${pObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${iObj} 0 R >> >> /Contents ${cObj} 0 R >>\nendobj\n`);
+    offsets[cObj] = offset;
+    pushStr(`${cObj} 0 obj\n<< /Length ${cBytes.length} >>\nstream\n`);
+    pushBin(cBytes);
+    pushStr('\nendstream\nendobj\n');
+    offsets[iObj] = offset;
+    pushStr(`${iObj} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.bytes.length} >>\nstream\n`);
+    pushBin(pg.bytes);
+    pushStr('\nendstream\nendobj\n');
+  }
+
+  const xrefPos = offset;
+  pushStr(`xref\n0 ${objTotal + 1}\n0000000000 65535 f \n`);
+  for (let id = 1; id <= objTotal; id++){
+    pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
+  }
+  pushStr(`trailer\n<< /Size ${objTotal + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`);
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
+function triggerBlobDownload(blob, filename){
+  if (typeof navigator !== 'undefined' && typeof navigator.msSaveOrOpenBlob === 'function'){
+    navigator.msSaveOrOpenBlob(blob, filename);
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    if (a.parentNode) a.parentNode.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 60000);
+}
+
+async function generateAndDownloadPdf(items, title, metaLine, filename, btnEl){
+  const origBtnTxt = btnEl ? btnEl.textContent : '';
+  if (btnEl){ btnEl.disabled = true; btnEl.textContent = `⏳ PDF તૈયાર થઈ રહી છે (0/${items.length})...`; }
+  try {
+    if (typeof document.createElement !== 'function' || typeof Blob === 'undefined' || typeof TextEncoder === 'undefined' || typeof atob !== 'function'){
+      throw new Error('Canvas/Blob API unavailable');
+    }
+    const canvas = document.createElement('canvas');
+    if (!canvas || typeof canvas.getContext !== 'function') throw new Error('Canvas unsupported');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('2D context unsupported');
+
+    const W = 1240, H = 1754, M = 44, CW = W - 2 * M;
+    const FONT_BASE = "'Noto Sans Gujarati','Nirmala UI','Shruti',Arial,sans-serif";
+    canvas.width = W; canvas.height = H;
+
+    const jpegPages = [];
+    let pageNum = 1;
+    let curY = M;
+
+    const startPage = (isFirst) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      if (isFirst){
+        pdfRoundedRect(ctx, M, M, CW, 86, 10);
+        ctx.fillStyle = '#142b4a';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold 24px ${FONT_BASE}`;
+        ctx.fillText(title, M + 18, M + 36, CW - 36);
+        ctx.font = `16px ${FONT_BASE}`;
+        ctx.fillStyle = '#dbeafe';
+        ctx.fillText(metaLine, M + 18, M + 66, CW - 36);
+        curY = M + 102;
+      } else {
+        ctx.fillStyle = '#475569';
+        ctx.font = `bold 15px ${FONT_BASE}`;
+        ctx.fillText(title, M, M + 18, CW - 140);
+        ctx.textAlign = 'right';
+        ctx.fillText(`પાનું ${pageNum}`, W - M, M + 18);
+        ctx.textAlign = 'left';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(M, M + 28); ctx.lineTo(W - M, M + 28); ctx.stroke();
+        curY = M + 42;
+      }
+    };
+
+    const flushPage = () => {
+      jpegPages.push({ w: W, h: H, bytes: dataUrlToUint8(canvas.toDataURL('image/jpeg', 0.88)) });
+      pageNum++;
+      startPage(false);
+    };
+
+    startPage(true);
+
+    for (let idxItem = 0; idxItem < items.length; idxItem++){
+      if (btnEl && idxItem % 4 === 0){
+        btnEl.textContent = `⏳ PDF તૈયાર થઈ રહી છે (${idxItem + 1}/${items.length})...`;
+        await new Promise(r => setTimeout(r, 0));
+      }
+      const it = items[idxItem];
+      const { q, uAns, tMs, status, letters } = it;
+      const numLabel = (typeof it.idx === 'number') ? (it.idx + 1) : (idxItem + 1);
+      const isAnsRight = j => (typeof isCorrectAns === 'function')
+        ? isCorrectAns(q, j)
+        : (Array.isArray(q.a) ? q.a.includes(j) : j === q.a);
+      const corrLbl = (typeof correctLetters === 'function')
+        ? correctLetters(q, letters)
+        : (Array.isArray(q.a) ? q.a : [q.a]).map(i => letters[i]).join(' / ');
+
+      const qImgObj = await loadCanvasImage(q.img);
+      const sImgObj = await loadCanvasImage(q.simg);
+
+      // Measure sections cleanly
+      const pad = 16;
+      const innerW = CW - pad * 2 - 6;
+      const qImgDim = qImgObj ? (() => {
+        const s = Math.min(1.65, (innerW - 24) / qImgObj.naturalWidth, 390 / qImgObj.naturalHeight);
+        return { w: Math.round(qImgObj.naturalWidth * s), h: Math.round(qImgObj.naturalHeight * s) };
+      })() : null;
+      const sImgDim = sImgObj ? (() => {
+        const s = Math.min(1.65, (innerW - 28) / sImgObj.naturalWidth, 400 / sImgObj.naturalHeight);
+        return { w: Math.round(sImgObj.naturalWidth * s), h: Math.round(sImgObj.naturalHeight * s) };
+      })() : null;
+
+      ctx.font = `bold 21px ${FONT_BASE}`;
+      const stemLines = wrapCanvasText(ctx, q.q || '', innerW - 22);
+      const stemBoxH = 14 + stemLines.length * 29 + (qImgDim ? qImgDim.h + 14 : 0) + 10;
+
+      ctx.font = `19px ${FONT_BASE}`;
+      const optLayouts = q.o.map((oText, j) => {
+        const tag = isAnsRight(j) ? '  [✔ સાચો]' : (uAns === j ? '  [✘ તમારો]' : '');
+        const lines = wrapCanvasText(ctx, `${letters[j]}. ${oText}${tag}`, innerW - 24);
+        const h = Math.max(36, 12 + lines.length * 26 + 6);
+        return { lines, h, right: isAnsRight(j), userWrong: (!isAnsRight(j) && uAns === j) };
+      });
+      const optsTotalH = optLayouts.reduce((s, o) => s + o.h + 6, 0);
+
+      ctx.font = `18px ${FONT_BASE}`;
+      const expLines = wrapCanvasText(ctx, q.exp || 'સમજૂતી ઉપલબ્ધ નથી.', innerW - 28);
+      const wrongHdrH = (status === 'wrong') ? 26 : 0;
+      const expBoxH = 38 + wrongHdrH + expLines.length * 25 + (sImgDim ? sImgDim.h + 14 : 0) + 12;
+
+      const hdrRowH = 32;
+      const totalCardH = pad + hdrRowH + 8 + stemBoxH + 10 + optsTotalH + 6 + expBoxH + pad;
+
+      const pageMinY = (pageNum === 1 ? M + 102 : M + 42);
+      if (curY + totalCardH > H - M && curY > pageMinY + 10){
+        flushPage();
+      }
+
+      // Draw card frame & status stripe
+      let stripeCol = '#d97706';
+      let statusTxt = '− Not Attempted';
+      if (status === 'correct'){ stripeCol = '#16a34a'; statusTxt = '✔ True (સાચો)'; }
+      else if (status === 'wrong'){ stripeCol = '#dc2626'; statusTxt = '✘ False (ખોટો)'; }
+      else if (status === 'study'){ stripeCol = '#16a34a'; statusTxt = `✔ સાચો: ${corrLbl}`; }
+
+      const cardTop = curY;
+      pdfRoundedRect(ctx, M, cardTop, CW, totalCardH, 10);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = stripeCol;
+      ctx.fillRect(M, cardTop + 4, 6, totalCardH - 8);
+
+      let y = cardTop + pad;
+      const lx = M + 18;
+      // Top metadata row
+      ctx.fillStyle = '#142b4a';
+      ctx.font = `bold 20px ${FONT_BASE}`;
+      const headLeft = `પ્રશ્ન ${numLabel}  [પ્રકરણ ${q.ch} · #${q.origN}]` + (q.exam ? `  ·  ${q.exam}` : '');
+      ctx.fillText(headLeft, lx, y + 20, innerW - 260);
+      ctx.textAlign = 'right';
+      const tStr = (status !== 'study' && typeof tMs === 'number') ? `⏱ ${fmtDuration(tMs)}   ` : '';
+      ctx.font = `bold 17px ${FONT_BASE}`;
+      ctx.fillStyle = stripeCol;
+      ctx.fillText(`${tStr}${statusTxt}`, M + CW - pad, y + 20);
+      ctx.textAlign = 'left';
+      y += hdrRowH + 8;
+
+      // Stem box
+      pdfRoundedRect(ctx, lx, y, innerW, stemBoxH, 8);
+      ctx.fillStyle = '#f8faff';
+      ctx.fill();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `bold 21px ${FONT_BASE}`;
+      let sy = y + 29;
+      for (const ln of stemLines){ ctx.fillText(ln, lx + 12, sy); sy += 29; }
+      if (qImgObj && qImgDim){
+        const ix = lx + Math.round((innerW - qImgDim.w) / 2);
+        ctx.drawImage(qImgObj, ix, sy - 6, qImgDim.w, qImgDim.h);
+      }
+      y += stemBoxH + 10;
+
+      // Options
+      ctx.font = `19px ${FONT_BASE}`;
+      for (const ol of optLayouts){
+        pdfRoundedRect(ctx, lx, y, innerW, ol.h, 7);
+        if (ol.right){ ctx.fillStyle = '#ecfdf3'; ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2; }
+        else if (ol.userWrong){ ctx.fillStyle = '#fff1f2'; ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2; }
+        else { ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#dbe3ed'; ctx.lineWidth = 1; }
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = ol.right ? '#14532d' : (ol.userWrong ? '#7f1d1d' : '#1e293b');
+        let oy = y + 25;
+        for (const ln of ol.lines){ ctx.fillText(ln, lx + 12, oy); oy += 26; }
+        y += ol.h + 6;
+      }
+      y += 4;
+
+      // Explanation box
+      pdfRoundedRect(ctx, lx, y, innerW, expBoxH, 8);
+      ctx.fillStyle = status === 'wrong' ? '#fff8f8' : '#f8faff';
+      ctx.fill();
+      ctx.fillStyle = status === 'wrong' ? '#dc2626' : '#1d5fa7';
+      ctx.fillRect(lx, y + 3, 5, expBoxH - 6);
+      let ey = y + 24;
+      if (status === 'wrong'){
+        ctx.fillStyle = '#991b1b';
+        ctx.font = `bold 16px ${FONT_BASE}`;
+        ctx.fillText(`તમારો વિકલ્પ: ${letters[uAns]}  ·  સાચો વિકલ્પ: ${corrLbl}`, lx + 14, ey);
+        ey += 26;
+      }
+      ctx.fillStyle = status === 'wrong' ? '#b91c1c' : '#1d5fa7';
+      ctx.font = `bold 18px ${FONT_BASE}`;
+      ctx.fillText(status === 'wrong' ? '💡 ખોટા જવાબની સમજૂતી' : '💡 સમજૂતી (Solution)', lx + 14, ey);
+      ey += 26;
+      ctx.fillStyle = '#1e293b';
+      ctx.font = `18px ${FONT_BASE}`;
+      for (const ln of expLines){ ctx.fillText(ln, lx + 14, ey); ey += 25; }
+      if (sImgObj && sImgDim){
+        const sx = lx + Math.round((innerW - sImgDim.w) / 2);
+        ctx.drawImage(sImgObj, sx, ey - 4, sImgDim.w, sImgDim.h);
+      }
+
+      curY = cardTop + totalCardH + 14;
+      if (curY > H - M && idxItem < items.length - 1){
+        flushPage();
+      }
+    }
+
+    jpegPages.push({ w: W, h: H, bytes: dataUrlToUint8(canvas.toDataURL('image/jpeg', 0.88)) });
+    const pdfBlob = buildPdfBlobFromJpegs(jpegPages);
+    triggerBlobDownload(pdfBlob, filename);
+    if (btnEl){
+      btnEl.textContent = `✔ ડાઉનલોડ થઈ (${filename})`;
+      setTimeout(() => { btnEl.textContent = origBtnTxt; btnEl.disabled = false; }, 3500);
+    }
+    return pdfBlob;
+  } catch (err) {
+    if (btnEl){ btnEl.textContent = origBtnTxt; btnEl.disabled = false; }
+    // Graceful fallback to OS Save-as-PDF Print dialog with default filename pre-set
+    const oldTitle = document.title;
+    document.title = filename.replace(/\.pdf$/i, '');
+    if (typeof window !== 'undefined' && typeof window.print === 'function'){
+      window.print();
+    }
+    setTimeout(() => { document.title = oldTitle; }, 1000);
+    return null;
+  }
+}
+
+function buildPrintCardHtml(item, numLabel){
+  const { q, uAns, tMs, status, letters } = item;
+  const isAnsRight = j => (typeof isCorrectAns === 'function')
+    ? isCorrectAns(q, j)
+    : (Array.isArray(q.a) ? q.a.includes(j) : j === q.a);
+  const corrLbl = (typeof correctLetters === 'function')
+    ? correctLetters(q, letters)
+    : (Array.isArray(q.a) ? q.a : [q.a]).map(i => letters[i]).join(' / ');
+
+  let cardCls = 'card-skip';
+  let badgeHtml = `<span class="solution-status not-attempted">− Not Attempted</span>`;
+  if (status === 'correct'){
+    cardCls = 'card-correct';
+    badgeHtml = `<span class="solution-status correct-answer">✔ True (સાચો)</span>`;
+  } else if (status === 'wrong'){
+    cardCls = 'card-wrong';
+    badgeHtml = `<span class="solution-status wrong-answer">✘ False (ખોટો)</span>`;
+  } else if (status === 'study'){
+    cardCls = 'card-correct';
+    badgeHtml = `<span class="solution-status correct-answer">✔ સાચો જવાબ: ${corrLbl}</span>`;
+  }
+
+  const optsHtml = q.o.map((oText, j) => {
+    let cls = 'solution-option';
+    if (isAnsRight(j)) cls += ' correct';
+    else if (uAns === j) cls += ' user-incorrect';
+    return `<div class="${cls}" data-option="${letters[j]}">${esc(oText)}</div>`;
+  }).join('');
+
+  const wrongCallout = status === 'wrong'
+    ? `<div class="wrong-callout">તમારો પસંદ કરેલ વિકલ્પ: ${letters[uAns]} · સાચો વિકલ્પ: ${corrLbl}</div><br>`
+    : '';
+  const expTitle = status === 'wrong'
+    ? '💡 ખોટા જવાબની સમજૂતી (Why Wrong / Explanation)'
+    : '💡 સમજૂતી (Solution Explanation)';
+  const expClass = status === 'wrong' ? 'solution-explanation wrong-exp' : 'solution-explanation';
+  const timeBadge = (status !== 'study' && typeof tMs === 'number')
+    ? `<span class="time-badge">⏱ ${fmtDuration(tMs)}</span>`
+    : '';
+
+  return `
+    <article class="print-card ${cardCls}">
+      <div class="sol-top">
+        <div>
+          <b>પ્રશ્ન ${numLabel}</b>
+          <span class="muted" style="font-size:11.5px;margin-left:6px">[પ્રકરણ ${q.ch} · મૂળ #${q.origN}]</span>
+          ${q.exam ? `<span class="exam-pill">${esc(q.exam)}</span>` : ''}
+        </div>
+        <div class="sol-badges">
+          ${timeBadge}
+          ${badgeHtml}
+        </div>
+      </div>
+      <div class="solution-question">${esc(q.q)}${q.img ? `<div class="q-img-wrap"><img class="q-img" src="${q.img}" alt="પ્રશ્ન આકૃતિ"></div>` : ''}</div>
+      <div>${optsHtml}</div>
+      <div class="${expClass}">
+        ${wrongCallout}
+        <h6>${expTitle}</h6>
+        <div class="solution-explanation-content">${esc(q.exp || 'સમજૂતી ઉપલબ્ધ નથી.')}</div>
+        ${q.simg ? `<div class="q-img-wrap"><img class="q-img" src="${q.simg}" alt="સમજૂતી આકૃતિ"></div>` : ''}
+      </div>
+    </article>
+  `;
+}
+
+function triggerPrintArea(title, metaText, cardsHtml, defaultFilename){
+  const area = $('printArea');
+  if (!area) return;
+  area.innerHTML = `
+    <div class="print-sheet-hdr">
+      <h2>${esc(title)}</h2>
+      <div class="print-sheet-meta">${esc(metaText)}</div>
+    </div>
+    ${cardsHtml}
+  `;
+  lastExportState = { title, metaText, cardsHtml, filename: defaultFilename || 'Mock_Test_Revision.pdf' };
+}
+
+function runPrintDialog(){
+  if (!lastExportState && reviewResults && reviewResults.length){
+    const html = reviewResults.map(it => buildPrintCardHtml(it, it.idx + 1)).join('');
+    triggerPrintArea('સંપૂર્ણ રિવિઝન PDF', 'Save as PDF દ્વારા સેવ કરો', html, makeDefaultPdfName('Revision'));
+  }
+  const oldTitle = document.title;
+  if (lastExportState && lastExportState.filename){
+    document.title = lastExportState.filename.replace(/\.pdf$/i, '');
+  }
+  if (typeof window !== 'undefined' && typeof window.print === 'function'){
+    window.print();
+  }
+  setTimeout(() => { document.title = oldTitle; }, 1000);
+}
+
+function exportRevisionPDF(mode){
+  if (!reviewResults || !reviewResults.length) return;
+  const items = mode === 'wrong'
+    ? reviewResults.filter(r => r.status === 'wrong')
+    : reviewResults;
+  if (mode === 'wrong' && !items.length){
+    if (typeof alert === 'function'){
+      alert('આ ટેસ્ટમાં એક પણ ખોટો પ્રશ્ન નથી! બધા પ્રશ્નો જોવા માટે "બધા પ્રશ્નો PDF" પસંદ કરો.');
+    }
+    return;
+  }
+  const modeTitle = mode === 'wrong'
+    ? 'ખોટા પ્રશ્નો — રિવિઝન PDF (Wrong Questions Revision)'
+    : 'તમામ પ્રશ્નો અને સમજૂતી — સંપૂર્ણ રિવિઝન PDF (All Questions)';
+  const subjName = activeUnitObj ? activeUnitObj.title : 'Mock Test';
+  const metaLine = `${subjName} · કુલ પ્રશ્નો: ${items.length} · તારીખ: ${new Date().toLocaleDateString()}`;
+  const html = items.map(it => buildPrintCardHtml(it, it.idx + 1)).join('');
+  const fname = makeDefaultPdfName(mode === 'wrong' ? 'Wrong_Revision' : 'All_Revision');
+  triggerPrintArea(modeTitle, metaLine, html, fname);
+  const btn = mode === 'wrong' ? $('exportWrongPdfBtn') : $('exportAllPdfBtn');
+  return generateAndDownloadPdf(items, modeTitle, metaLine, fname, btn);
+}
+
+function exportSetupPDF(){
+  const chVal = $('chapterSelect').value;
+  let pool = getUnitQuestions(selectedUnitId, chVal);
+  let rangeLabel = `Full (${pool.length} પ્રશ્નો)`;
+  let batchTag = 'Full';
+  if (selectedBatch !== 'ALL' && pool.length > 50){
+    const s = selectedBatch * 50;
+    const e = Math.min(s + 50, pool.length);
+    pool = pool.slice(s, e);
+    rangeLabel = `Set ${selectedBatch + 1} (${s + 1}–${e})`;
+    batchTag = `Set${selectedBatch + 1}`;
+  }
+  if ($('optRandom') && $('optRandom').checked){
+    pool = shuffleArray([...pool]);
+    rangeLabel += ' · Randomized';
+  }
+  if (!pool.length) return;
+  const letters = ['A', 'B', 'C', 'D'];
+  const subjName = activeUnitObj ? activeUnitObj.title : 'Mock Test';
+  const metaLine = `${subjName} · ${rangeLabel} · જવાબ અને સમજૂતી સહિત રિવિઝન PDF · તારીખ: ${new Date().toLocaleDateString()}`;
+  const items = pool.map((q, i) => ({ idx: i, q, uAns: undefined, tMs: null, status: 'study', letters }));
+  const html = items.map((it, i) => buildPrintCardHtml(it, i + 1)).join('');
+  const fname = makeDefaultPdfName(`${batchTag}_Revision`);
+  triggerPrintArea(`${subjName} — Revision PDF`, metaLine, html, fname);
+  return generateAndDownloadPdf(items, `${subjName} — Revision PDF`, metaLine, fname, $('exportSetupPdfBtn'));
+}
+
+if ($('exportWrongPdfBtn')) $('exportWrongPdfBtn').onclick = () => exportRevisionPDF('wrong');
+if ($('exportAllPdfBtn')) $('exportAllPdfBtn').onclick = () => exportRevisionPDF('all');
+if ($('exportSetupPdfBtn')) $('exportSetupPdfBtn').onclick = () => exportSetupPDF();
+if ($('printFallbackBtn')) $('printFallbackBtn').onclick = () => runPrintDialog();
+
+function setResultFilter(f){
+  activeFilter = f;
+  renderFilterBar();
+  renderReviewList();
+}
+
+function renderFilterBar(){
+  const cAll = reviewResults.length;
+  const cWrong = reviewResults.filter(r => r.status === 'wrong').length;
+  const cTrue = reviewResults.filter(r => r.status === 'correct').length;
+  const cSkip = reviewResults.filter(r => r.status === 'unattempted').length;
+  $('filterBar').innerHTML = `
+    <button class="fbtn ${activeFilter==='all'?'active':''}" onclick="setResultFilter('all')">બધા (All) · ${cAll}</button>
+    <button class="fbtn f-wrong ${activeFilter==='wrong'?'active':''}" onclick="setResultFilter('wrong')">ખોટા (False) · ${cWrong}</button>
+    <button class="fbtn f-true ${activeFilter==='correct'?'active':''}" onclick="setResultFilter('correct')">સાચા (True) · ${cTrue}</button>
+    <button class="fbtn f-skip ${activeFilter==='unattempted'?'active':''}" onclick="setResultFilter('unattempted')">જવાબ વગર (Not Attempted) · ${cSkip}</button>
+  `;
+}
+
+function renderReviewList(){
+  const items = activeFilter === 'all'
+    ? reviewResults
+    : reviewResults.filter(r => r.status === activeFilter);
+
+  if (!items.length){
+    $('review').innerHTML = `<div class="panel" style="text-align:center;color:#64748b">આ ફિલ્ટરમાં કોઈ પ્રશ્ન નથી.</div>`;
+    return;
+  }
+
+  $('review').innerHTML = items.map(item => {
+    const { idx, q, uAns, tMs, status, letters } = item;
+    let cardCls = 'card-skip';
+    let badgeHtml = `<span class="solution-status not-attempted">− Not Attempted</span>`;
+    if (status === 'correct'){
+      cardCls = 'card-correct';
+      badgeHtml = `<span class="solution-status correct-answer">✔ True (સાચો જવાબ)</span>`;
+    } else if (status === 'wrong'){
+      cardCls = 'card-wrong';
+      badgeHtml = `<span class="solution-status wrong-answer">✘ False (ખોટો જવાબ)</span>`;
+    }
+
+    const optsHtml = q.o.map((oText, j) => {
+      let cls = 'solution-option';
+      if (j === q.a) cls += ' correct';
+      else if (uAns === j && j !== q.a) cls += ' user-incorrect';
+      return `<div class="${cls}" data-option="${letters[j]}">${esc(oText)}</div>`;
+    }).join('');
+
+    const wrongCallout = status === 'wrong'
+      ? `<div class="wrong-callout">તમારો પસંદ કરેલ વિકલ્પ: ${letters[uAns]} · સાચો વિકલ્પ: ${letters[q.a]}</div><br>`
+      : '';
+
+    const expTitle = status === 'wrong'
+      ? '💡 ખોટા જવાબની સમજૂતી (Why Wrong / Explanation)'
+      : '💡 સમજૂતી (Solution Explanation)';
+
+    const expClass = status === 'wrong' ? 'solution-explanation wrong-exp' : 'solution-explanation';
+
+    return `
+      <article class="solution-card ${cardCls}">
+        <div class="sol-top">
+          <div>
+            <b>પ્રશ્ન ${idx + 1}</b>
+            <span class="muted" style="font-size:12px;margin-left:6px">[પ્રકરણ ${q.ch} · મૂળ #${q.origN}]</span>
+            ${q.exam ? `<span class="exam-pill">${esc(q.exam)}</span>` : ''}
+          </div>
+          <div class="sol-badges">
+            <span class="time-badge">⏱ ${fmtDuration(tMs)}</span>
+            ${badgeHtml}
+          </div>
+        </div>
+        <div class="solution-question">${esc(q.q)}</div>
+        <div>${optsHtml}</div>
+        <div class="${expClass}">
+          ${wrongCallout}
+          <h6>${expTitle}</h6>
+          <div class="solution-explanation-content">${esc(q.exp || 'સમજૂતી ઉપલબ્ધ નથી.')}</div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+initHome();
+</script>
+</body>
+</html>

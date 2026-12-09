@@ -1,0 +1,1512 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>એકમ 8 · પ્રાણીજ ઉત્પાદનોની પ્રક્રિયા</title>
+<style>
+:root{
+  --navy:#142b4a;
+  --primary:#1d5fa7;
+  --primary-soft:#eaf2fc;
+  --border:#dce3ec;
+  --bg:#f3f6fa;
+  --text:#172334;
+  --muted:#64748b;
+  --green:#16a34a;
+  --green-bg:#ecfdf3;
+  --red:#dc2626;
+  --red-bg:#fff1f2;
+  --amber:#d97706;
+  --amber-bg:#fffbeb;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,'Noto Sans Gujarati','Nirmala UI',sans-serif;color:var(--text);background:var(--bg);line-height:1.5;-webkit-tap-highlight-color:transparent}
+button,label,select,input{touch-action:manipulation}
+body.in-exam .top{display:none}
+body.in-exam .foot{display:none}
+body.in-exam{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.top{background:var(--navy);color:#fff;padding:15px 18px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.top h1{font-size:20px;margin:0 0 4px;line-height:1.3}
+.top p{font-size:13px;margin:0;opacity:.88}
+.wrap{max-width:1000px;margin:0 auto;padding:12px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 1px 4px rgba(15,23,42,.04)}
+.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+
+/* Home subject grid (GSSSB reference style) */
+.subjgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.subjcard{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:14px;text-align:left;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:6px;min-height:84px}
+.subjcard:hover,.subjcard:active{background:var(--primary-soft);border-color:var(--primary)}
+.subjcard .utag{font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.3px}
+.subjcard .utitle{font-size:15px;font-weight:700;color:#142b4a;line-height:1.4}
+.subjcard .umeta{font-size:12px;color:var(--muted);margin-top:auto}
+
+/* Setup screen */
+.setup-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px}
+.setup-group{margin:14px 0}
+.setup-label{display:block;font-weight:700;font-size:14px;color:#142b4a;margin-bottom:8px}
+.select-box{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;font-family:inherit;background:#fff;color:var(--text)}
+.batch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:6px}
+.chip-btn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:11px 10px;font-size:13px;font-weight:700;color:#1d3554;cursor:pointer;text-align:center;transition:.15s;min-height:44px}
+.chip-btn:hover{background:var(--primary-soft)}
+.chip-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.toggle-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.chk-card{display:flex;align-items:center;gap:10px;border:1px solid #cbd5e1;border-radius:9px;padding:11px 13px;cursor:pointer;background:#fafcff;font-size:14px;font-weight:700;min-height:46px}
+.chk-card input{width:18px;height:18px;accent-color:var(--primary)}
+
+/* Sticky compact Exam Topbar */
+.exam-sticky{position:sticky;top:0;z-index:40;background:#142b4a;color:#fff;margin:-12px -12px 10px;padding:10px 14px;box-shadow:0 2px 10px rgba(15,23,42,.18)}
+.exam-top-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.exam-top-left{min-width:0;flex:1}
+.exam-top-title{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exam-top-sub{font-size:11px;opacity:.85;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.exam-top-right{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.timer{font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);padding:5px 9px;border-radius:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qtimer{font-size:12px;font-weight:800;color:#bbf7d0;background:rgba(22,163,74,.25);border:1px solid rgba(134,239,172,.35);padding:5px 8px;border-radius:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top-icon-btn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:7px 11px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px;white-space:nowrap}
+.top-submit-btn{border:0;background:#dc2626;color:#fff;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:800;cursor:pointer;min-height:36px;white-space:nowrap}
+
+/* Horizontal quick question strip + chapter pills */
+.qstrip-bar{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}
+.qstrip{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;flex:1;padding:2px 0}
+.qstrip::-webkit-scrollbar{display:none}
+.qp{flex:0 0 auto;min-width:34px;height:32px;padding:0 8px;border-radius:7px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#e2e8f0;font-size:12px;font-weight:700;cursor:pointer}
+.qp.ans{background:#16a34a;border-color:#22c55e;color:#fff}
+.qp.mark{background:#d97706;border-color:#f59e0b;color:#fff}
+.qp.cur{background:#fff;color:#142b4a;border-color:#fff;box-shadow:0 0 0 2px #60a5fa}
+
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sections{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
+.sec{white-space:nowrap;border:1px solid #cbd5e1;border-radius:20px;background:#fff;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;color:#1d3554}
+.sec.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* Question card + seamless transition */
+.q-stage{position:relative;overflow:hidden}
+@keyframes qSlideNext{from{opacity:.35;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes qSlidePrev{from{opacity:.35;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+.anim-next{animation:qSlideNext .16s cubic-bezier(.2,.8,.2,1)}
+.anim-prev{animation:qSlidePrev .16s cubic-bezier(.2,.8,.2,1)}
+
+.tag{font-size:12px;color:#475569;font-weight:700}
+.exam-pill{display:inline-block;background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;margin-left:6px}
+.qtitle{font-size:17px;font-weight:700;line-height:1.6;white-space:pre-wrap;margin:10px 0 14px;color:#0f172a}
+.opt{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1.5px solid #dbe3ed;border-radius:10px;margin:9px 0;line-height:1.5;cursor:pointer;transition:background .1s,border-color .1s,transform .08s;min-height:50px;background:#fff}
+.opt:hover{background:#f8fbff;border-color:#93c5fd}
+.opt:active{transform:scale(.992)}
+.opt.selected{border-color:var(--primary);background:#edf5ff;box-shadow:inset 4px 0 0 var(--primary)}
+.opt input{margin-top:4px;width:17px;height:17px;accent-color:var(--primary);flex-shrink:0}
+.swipe-hint{font-size:11px;color:#94a3b8;text-align:center;margin-top:8px}
+
+/* Sticky Bottom Action Bar for thumb-first phone control */
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;z-index:45;background:#fff;border-top:1px solid #cbd5e1;box-shadow:0 -3px 14px rgba(15,23,42,.08);padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+.bottom-inner{max-width:1000px;margin:0 auto;display:flex;gap:7px;align-items:center}
+.bbtn{border:0;border-radius:9px;padding:12px 12px;font-weight:800;font-size:14px;cursor:pointer;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;transition:transform .08s}
+.bbtn:active{transform:scale(.97)}
+.bbtn:disabled{opacity:.42;cursor:not-allowed}
+.bbtn-prev{background:#e7edf5;color:#1d3554;flex:1}
+.bbtn-clear{background:#f1f5f9;color:#475569;padding:12px 11px}
+.bbtn-mark{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:12px 11px}
+.bbtn-mark.is-marked{background:#d97706;color:#fff;border-color:#d97706}
+.bbtn-next{background:var(--primary);color:#fff;flex:1.7}
+
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;border-radius:8px;padding:11px 16px;font-weight:700;font-size:14px;background:var(--primary);color:#fff;cursor:pointer;min-height:44px}
+.btn:hover{filter:brightness(.95)}
+.btn.secondary{background:#e7edf5;color:#1d3554}
+.btn.warn{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.btn.danger{background:#b42318;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Slide-up Question Palette Drawer */
+.drawer-backdrop{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.52);backdrop-filter:blur(2px);display:flex;align-items:flex-end;justify-content:center}
+.drawer-sheet{background:#fff;width:100%;max-width:720px;max-height:82vh;border-radius:16px 16px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -8px 30px rgba(0,0,0,.22)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:8px}
+.drawer-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#475569;font-weight:700}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:middle;margin-right:4px;border:1px solid #cbd5e1}
+.drawer-filters{display:flex;gap:6px;flex-wrap:wrap}
+.palette-scroll{overflow-y:auto;padding:2px 2px 8px}
+.palette-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:7px}
+.pbtn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;height:40px;font-size:13px;font-weight:700;cursor:pointer;color:#334155}
+.pbtn.ans{background:#dcfce7;border-color:#16a34a;color:#14532d}
+.pbtn.mark{background:#fef3c7;border-color:#d97706;color:#78350f}
+.pbtn.cur{outline:2.5px solid var(--primary);outline-offset:1px;background:#eff6ff}
+@media(min-width:720px){
+  .drawer-backdrop{align-items:center;padding:16px}
+  .drawer-sheet{border-radius:14px;max-height:78vh}
+}
+
+/* Result & STEREOCHEMISTRY-style explanation cards */
+.score-hero{background:#eff6ff;border:1px solid #bfdbfe;padding:16px;border-radius:12px;margin-bottom:14px}
+.stat-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.stat-box{background:#fff;border:1px solid #dbeafe;border-radius:9px;padding:10px 8px;text-align:center}
+.stat-val{font-size:20px;font-weight:800;color:#142b4a;font-variant-numeric:tabular-nums}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:2px;font-weight:700}
+
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.fbtn{border:1px solid #cbd5e1;background:#fff;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;color:#334155}
+.fbtn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.fbtn.f-wrong.active{background:#dc2626;border-color:#dc2626}
+.fbtn.f-true.active{background:#16a34a;border-color:#16a34a}
+.fbtn.f-skip.active{background:#d97706;border-color:#d97706}
+
+/* Solution Card (STEREOCHEMISTRY.html style) */
+.solution-card{background:#fff;border:1px solid #dce3ec;border-radius:12px;padding:16px;margin:14px 0;box-shadow:0 3px 10px rgba(15,23,42,.04)}
+.solution-card.card-wrong{border-left:4px solid #dc2626}
+.solution-card.card-correct{border-left:4px solid #16a34a}
+.solution-card.card-skip{border-left:4px solid #d97706}
+.sol-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sol-badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.time-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#eef2ff;color:#1e3a8a;font-variant-numeric:tabular-nums}
+.solution-status{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:700}
+.solution-status.correct-answer{background:#e8f5e9;color:#2e7d32}
+.solution-status.wrong-answer{background:#ffebee;color:#c62828}
+.solution-status.not-attempted{background:#fff3e0;color:#e65100}
+.solution-question{background:#f8faff;border:1px solid #e2e8f0;border-radius:9px;padding:12px;margin-bottom:10px;font-size:15px;font-weight:700;color:#1e293b;line-height:1.55}
+
+.solution-option{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:9px 10px 9px 44px;margin-bottom:6px;position:relative;font-size:14px;color:#334155}
+.solution-option::before{content:attr(data-option);position:absolute;left:0;top:0;width:34px;height:100%;background:#f8faff;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--primary);border-right:1px solid #e2e8f0;border-radius:7px 0 0 7px}
+.solution-option.correct{background:#e8f5e9;border-color:#16a34a;border-width:2px;font-weight:700;color:#14532d}
+.solution-option.correct::before{background:#16a34a;color:#fff;border-right-color:#16a34a}
+.solution-option.user-incorrect{background:#ffebee;border-color:#dc2626;border-width:2px;color:#7f1d1d}
+.solution-option.user-incorrect::before{background:#dc2626;color:#fff;border-right-color:#dc2626}
+
+.solution-explanation{margin-top:12px;padding:13px 14px;background:#f8faff;border-radius:9px;border-left:4px solid var(--primary)}
+.solution-explanation.wrong-exp{background:#fff8f8;border-left-color:#dc2626}
+.solution-explanation h6{margin:0 0 6px;font-size:14px;font-weight:800;color:var(--primary);display:flex;align-items:center;gap:6px}
+.solution-explanation.wrong-exp h6{color:#b91c1c}
+.solution-explanation-content{color:#1e293b;font-size:14px;line-height:1.6}
+.wrong-callout{font-size:12px;font-weight:700;color:#991b1b;background:#fee2e2;padding:5px 9px;border-radius:6px;margin-bottom:8px;display:inline-block}
+
+.foot{font-size:12px;color:var(--muted);padding:10px 4px 24px;text-align:center}
+
+@media(max-width:640px){
+  .subjgrid{grid-template-columns:1fr}
+  .stat-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wrap{padding:8px}
+  .panel{padding:12px}
+  .qtitle{font-size:16px}
+  .btn{flex:1;min-width:110px}
+  .exam-sticky{margin:-8px -8px 8px;padding:8px 10px}
+  .exam-top-title{font-size:13px}
+  .qtimer,.timer{font-size:11px;padding:4px 7px}
+  .top-icon-btn,.top-submit-btn{font-size:12px;padding:6px 9px}
+  .opt{padding:12px;font-size:15px}
+  .bbtn{padding:11px 8px;font-size:13px}
+}
+/* Export / Print PDF Bar */
+.pdf-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px;padding:10px 12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px}
+.pdf-bar-lbl{font-size:12px;font-weight:800;color:#334155;margin-right:4px}
+.pdf-btn{border:1px solid #1d5fa7;background:#fff;color:#1d5fa7;border-radius:8px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:38px}
+.pdf-btn:hover{background:#eff6ff}
+.pdf-btn.pdf-wrong{border-color:#dc2626;color:#b91c1c;background:#fff5f5}
+.pdf-btn.pdf-wrong:hover{background:#fee2e2}
+.pdf-btn.pdf-all{background:#142b4a;border-color:#142b4a;color:#fff}
+.pdf-btn.pdf-all:hover{background:#1e3a5f}
+
+/* Print / Save-as-PDF Revision Sheet */
+#printArea{display:none}
+.print-sheet-hdr{border-bottom:2px solid #142b4a;padding-bottom:8px;margin-bottom:12px}
+.print-sheet-hdr h2{margin:0 0 4px;font-size:17px;color:#142b4a}
+.print-sheet-meta{font-size:12px;color:#334155;line-height:1.5}
+.print-card{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:0 0 10px;background:#fff;break-inside:avoid;page-break-inside:avoid}
+.print-card.card-wrong{border-left:4px solid #dc2626}
+.print-card.card-correct{border-left:4px solid #16a34a}
+.print-card.card-skip{border-left:4px solid #d97706}
+@media print{
+  @page{margin:10mm 11mm}
+  body,html{background:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;padding:0!important;margin:0!important}
+  header.top,#home,#setup,#exam,#result,.foot,.bottom-bar,.drawer-backdrop{display:none!important}
+  .wrap{max-width:none!important;padding:0!important;margin:0!important}
+  #printArea{display:block!important}
+  .print-card .solution-question{background:#f8faff!important;padding:8px 10px;margin-bottom:7px;font-size:13.5px}
+  .print-card .solution-option{padding:6px 8px 6px 38px;margin-bottom:4px;font-size:12.5px}
+  .print-card .solution-option.correct::after{content:' ✔ સાચો';font-weight:800;color:#15803d}
+  .print-card .solution-option.user-incorrect::after{content:' ✘ તમારો જવાબ';font-weight:800;color:#b91c1c}
+  .print-card .solution-explanation{margin-top:8px;padding:8px 10px;font-size:12.5px}
+  .print-card .solution-explanation-content{font-size:12.5px;white-space:pre-line}
+  .print-card .q-img{max-height:310px;width:auto;max-width:100%;display:block;margin:4px auto}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>એકમ 8 · પ્રાણીજ ઉત્પાદનોની પ્રક્રિયા</h1>
+  <p>2 પ્રકરણ · 75 પ્રશ્નો · No Time Limit + પ્રશ્ન મુજબ સમય + ખોટા જવાબની સમજૂતી</p>
+</header>
+
+<main class="wrap">
+  <!-- HOME: Subject Selection -->
+  <section id="home" class="panel">
+    <b>પરીક્ષા શરૂ કરવા વિષય (Subject / એકમ) પસંદ કરો</b>
+    <p class="muted">કોઈ સમય મર્યાદા નથી · દરેક પ્રશ્નનો સમય અલગથી નોંધાશે · Full Test અથવા 50-50 MCQ ના સેટ અને Randomize વિકલ્પ ઉપલબ્ધ છે.</p>
+    <div id="subjGrid" class="subjgrid"></div>
+  </section>
+
+  <!-- SETUP: Range (Full vs 50 MCQ), Chapter & Randomize -->
+  <section id="setup" class="panel hidden">
+    <div class="setup-head">
+      <div>
+        <div class="tag" id="setupUnitTag"></div>
+        <h2 id="setupTitle" style="margin:4px 0;font-size:19px;color:#142b4a"></h2>
+        <div class="muted" id="setupMeta"></div>
+      </div>
+      <button class="btn secondary" id="backFromSetup">← બધા વિષયો</button>
+    </div>
+
+    <div class="setup-group">
+      <label class="setup-label" for="chapterSelect">પ્રકરણ પસંદ કરો (Chapter Filter):</label>
+      <select id="chapterSelect" class="select-box"></select>
+    </div>
+
+    <div class="setup-group">
+      <span class="setup-label">પ્રશ્નોની સંખ્યા / મોડ પસંદ કરો (Full Test અથવા 50 MCQ ના ક્રમિક સેટ):</span>
+      <div id="batchGrid" class="batch-grid"></div>
+    </div>
+
+    <div class="setup-group">
+      <span class="setup-label">વધારાના વિકલ્પો (Test Options):</span>
+      <div class="toggle-row">
+        <label class="chk-card"><input type="checkbox" id="optRandom"> પ્રશ્નોનો ક્રમ રેન્ડમ કરો (Randomize MCQs)</label>
+        <label class="chk-card"><input type="checkbox" id="optNeg" checked> નેગેટિવ માર્કિંગ (+1 / −0.25)</label>
+        <label class="chk-card"><input type="checkbox" id="optAutoNext"> વિકલ્પ પસંદ કરતા જ આગળનો પ્રશ્ન (Auto Next)</label>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="startTestBtn" style="font-size:15px;padding:12px 24px">પરીક્ષા શરૂ કરો (Start Test) →</button>
+      <button type="button" class="pdf-btn" id="exportSetupPdfBtn">📥 પસંદ કરેલ પ્રશ્નો PDF ડાઉનલોડ</button>
+    </div>
+  </section>
+
+  <!-- EXAM -->
+  <section id="exam" class="hidden">
+    <div class="exam-sticky">
+      <div class="exam-top-row">
+        <div class="exam-top-left">
+          <div class="exam-top-title" id="examTitle">Test</div>
+          <div class="exam-top-sub">
+            <span id="examMeta"></span>
+            <span id="progress"></span>
+          </div>
+        </div>
+        <div class="exam-top-right">
+          <div class="qtimer" id="qTimerDisplay">00:00</div>
+          <div class="timer" id="totalTimerDisplay">00:00:00</div>
+          <button class="top-icon-btn" id="openPaletteBtn" title="બધા પ્રશ્નો">☰ Grid</button>
+          <button class="top-submit-btn" id="submit">Submit</button>
+        </div>
+      </div>
+      <div class="qstrip-bar">
+        <div id="qStrip" class="qstrip"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:8px">
+      <div id="sections" class="sections"></div>
+      <div class="bar">
+        <span class="tag" id="sectionLabel"></span>
+        <span class="tag" id="qLabel" style="color:var(--primary);font-size:13px"></span>
+      </div>
+      <div id="questionStage" class="q-stage">
+        <div id="question"></div>
+      </div>
+      <div class="swipe-hint">ટિપ: ફોનમાં ડાબે/જમણે Swipe કરીને અથવા નીચેના બટનથી સરળતાથી પ્રશ્ન બદલી શકો છો</div>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="bottom-inner">
+        <button class="bbtn bbtn-prev" id="prev">‹ પાછળ</button>
+        <button class="bbtn bbtn-clear" id="clearAns" title="જવાબ સાફ કરો">Clear</button>
+        <button class="bbtn bbtn-mark" id="markReview" title="બાદમાં જોવા માટે માર્ક કરો">★</button>
+        <button class="bbtn bbtn-next" id="saveNext">Save &amp; Next ›</button>
+      </div>
+    </div>
+
+    <!-- Slide-up Palette Drawer -->
+    <div id="paletteOverlay" class="drawer-backdrop hidden">
+      <div class="drawer-sheet" role="dialog" aria-label="Question Palette">
+        <div class="drawer-head">
+          <b style="font-size:15px;color:#142b4a" id="paletteTitle">પ્રશ્ન નેવિગેટર</b>
+          <button class="btn secondary" id="closePaletteBtn" style="min-height:36px;padding:6px 12px;font-size:13px">✕ બંધ કરો</button>
+        </div>
+        <div class="drawer-legend" id="paletteLegend"></div>
+        <div class="drawer-filters" id="paletteFilters"></div>
+        <div class="sections" id="drawerChapters" style="padding:2px 0"></div>
+        <div class="palette-scroll">
+          <div id="paletteGrid" class="palette-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT & REVIEW -->
+  <section id="result" class="panel hidden">
+    <div id="scoreBox" class="score-hero"></div>
+    <div class="actions">
+      <button class="btn secondary" id="backHome">બધા વિષયો પર પાછા જાઓ</button>
+      <button class="btn" id="retakeSetup">ફરીથી આ વિષય સેટ કરો</button>
+    </div>
+    <div id="pdfBar" class="pdf-bar">
+      <span class="pdf-bar-lbl">📥 Direct PDF Download:</span>
+      <button type="button" class="pdf-btn pdf-wrong" id="exportWrongPdfBtn">📥 ખોટા પ્રશ્નો PDF ડાઉનલોડ (Wrong Revision)</button>
+      <button type="button" class="pdf-btn pdf-all" id="exportAllPdfBtn">📥 બધા પ્રશ્નો PDF ડાઉનલોડ (All + Solutions)</button>
+      <button type="button" class="pdf-btn" id="printFallbackBtn" title="બ્રાઉઝર Print ડાયલોગ દ્વારા Save as PDF">🖨 Print / Save PDF</button>
+    </div>
+    <div id="filterBar" class="filter-bar"></div>
+    <div id="review"></div>
+  </section>
+
+  <!-- DEDICATED PRINT / PDF SHEET -->
+  <section id="printArea" aria-hidden="true"></section>
+
+  <div class="foot">FSO All PYQs (ગુજરાત + FSSAI + અન્ય રાજ્યો) · કોઈ સમય મર્યાદા નથી · દરેક પ્રશ્નનો સમય અને ખોટા જવાબની સમજૂતી Submit પછી જોવા મળશે.</div>
+</main>
+
+<script>
+const DB = {"units":[{"id":8,"title":"એકમ 8 · પ્રાણીજ ઉત્પાદનોની પ્રક્રિયા","chapters":[23,24]}],"chapters":{"23":{"title":"માંસ અને મરઘાં: પ્રક્રિયા, ગુણવત્તા અને સલામતી","questions":[{"n":1,"q":"ગુજરાત પ્રાંતિક મહાનગરપાલિકા અધિનિયમ, 1949 હેઠળ શહેરમાં કે મ્યુનિસિપલ કતલખાનામાં ખાટકી તરીકેનો વેપાર કરવાનું લાઇસન્સ કોણ આપશે?","o":["ફૂડ ઇન્સ્પેક્ટર","કમિશનર","પોલીસ કમિશનર","સ્ટેન્ડિંગ કમિટી"],"a":1,"exp":"GPMC અધિનિયમ, 1949 હેઠળ ખાટકીના ધંધાનું લાઇસન્સ મ્યુનિસિપલ કમિશનર આપે છે. આ લાઇસન્સ ઉપરાંત ખાદ્ય વ્યવસાય તરીકે FSS હેઠળ નોંધણી કે લાઇસન્સ અલગથી લેવું પડે છે. FSO કે ફૂડ ઇન્સ્પેક્ટર આ મ્યુનિસિપલ લાઇસન્સ આપતા નથી, એ ભેદ ધ્યાનમાં રાખજો.","exam":"FSO મહાનગરપાલિકા 2026"},{"n":2,"q":"માંસ પ્રક્રિયામાં નાઇટ્રેટ અને નાઇટ્રાઇટ ઉપયોગી છે, કારણ કે તે","o":["પોચાપણું વધારે છે","રસદારપણું વધારે છે","રંગ સુધારે છે","સૂક્ષ્મજીવીય બગાડ અટકાવે છે"],"a":2,"exp":"નાઇટ્રેટ-નાઇટ્રાઇટનું સૌથી ખાસ કામ રંગ સુધારવાનું છે. નાઇટ્રાઇટમાંથી બનતો NO માયોગ્લોબિન સાથે જોડાઈ નાઇટ્રોસોમાયોગ્લોબિન બનાવે છે, અને રાંધતાં તે નાઇટ્રોસિલ હિમોક્રોમ બને છે; એટલે ક્યોર્ડ માંસ ગુલાબી દેખાય છે. નાઇટ્રાઇટ C. botulinum સામે પણ રક્ષણ આપે છે, પણ આ પ્રશ્નની ચાવી ‘રંગ’ છે. પોચાપણું પેપેઇન જેવા ઉત્સેચક વધારે છે અને રસદારપણું ફોસ્ફેટ.","exam":"GMC 2024"},{"n":3,"q":"ક્યોરિંગ માટેનો મુખ્ય ઘટક નીચેનામાંથી કયો છે?","o":["નાઇટ્રાઇટ","નાઇટ્રેટ","ખાંડ","NaCl"],"a":3,"exp":"ક્યોરિંગનો મુખ્ય અને ફરજિયાત ઘટક મીઠું (NaCl) છે. તે માંસમાંથી પાણી ખેંચી aw ઘટાડે છે અને માયોફાઇબ્રિલર પ્રોટીન ઓગાળી ટુકડાને બાંધે છે. નાઇટ્રાઇટ અને નાઇટ્રેટ રંગ અને બોટ્યુલિનમ સામે રક્ષણ માટેના સહાયક ઘટક છે, અને ખાંડ ખારાશ સંતુલિત કરે છે. રંગની વાત યાદ આવતાં ઘણા નાઇટ્રાઇટ પસંદ કરી બેસે છે.","exam":"GMC 2021"},{"n":4,"q":"માંસનું સંરક્ષણ કરવા તેમાં મીઠું ઉમેરવાના સિદ્ધાંતને શું કહે છે?","o":["અથાણું (Pickling)","ક્યોરિંગ (Curing)","(A) અને (B) બંને","બેમાંથી એક પણ નહીં"],"a":1,"exp":"આ સિદ્ધાંતને ક્યોરિંગ કહે છે: માંસમાં મીઠું (સાથે નાઇટ્રાઇટ, ખાંડ, મસાલા) ઉમેરી તેને સાચવવું. અથાણું સામાન્ય રીતે ફળ-શાકભાજીનું સરકા, તેલ કે મીઠાના પાણીમાં બને છે. ગૂંચવણ એટલે થાય કે માંસના wet cureના ખારા દ્રાવણને અંગ્રેજીમાં ‘pickle’ કહે છે.","exam":"GSSSB 2018"},{"n":5,"q":"માંસનું પોચાપણું વધારવાની તકનીક તરીકે વીજ ઉત્તેજના (Electrical Stimulation) અંગે નીચેનામાંથી કયું વિધાન ખોટું છે?","o":["તે રિગરની શરૂઆત અને સમાપ્તિ બંનેને ઝડપી બનાવે છે","કતલ વખતે સ્નાયુમાં ગ્લાયકોજનનો સંગ્રહ અપૂરતો હોય તો પણ તે એટલી જ અસરકારક છે","તે પ્રોસેસિંગનો સમય અને શ્રમ ઘટાડે છે, કારણ કે અન્ય પ્રક્રિયાઓ તરત કરી શકાય છે","તેનો મૂળ ગુણ મૃત્યુ પછીના ગ્લાયકોલિસિસને ઝડપી બનાવવાની ક્ષમતા છે"],"a":1,"exp":"ખોટું વિધાન B છે. વીજ ઉત્તેજના સ્નાયુને વારંવાર સંકોચાવી ATP અને ગ્લાયકોજન ઝડપથી વપરાવે છે; ગ્લાયકોલિસિસ ઝડપી થાય, pH જલદી ઘટે અને રિગર વહેલો આવે, તેથી પછી ઝડપી ઠંડક આપીએ તોય કોલ્ડ શોર્ટનિંગ થતું નથી. આખી અસર ગ્લાયકોજન પર ટકેલી છે, એટલે થાકેલા કે તણાવવાળા પ્રાણીમાં ગ્લાયકોજન ઓછું હોય તો તે બરાબર કામ કરતી નથી. બાકીનાં ત્રણ વિધાનો સાચાં છે.","exam":"FSSAI TO 01-10-2022"},{"n":6,"q":"FSS નિયમનોમાં વ્યાખ્યાયિત પ્રાણીજ માંસનું મૂળ નીચેનામાંથી કયું હોઈ શકે?","o":["Bovine, porcine","Ovine, suilline","Caprine","ઉપરનાં બધાં"],"a":3,"exp":"A, B અને C ત્રણેય સાચાં છે, એટલે જવાબ 'ઉપરનાં બધાં' છે. FSSAIની માંસની વ્યાખ્યામાં ખાવા માટે કતલ થતાં bovine (ગાય-ભેંસ વર્ગ), ovine (ઘેટાં), caprine (બકરાં), porcine કે suilline (ભૂંડ) અને મરઘાં જેવાં પ્રાણીઓ આવે છે. Porcine અને suilline બંને શબ્દ ભૂંડ માટે જ વપરાય છે. યાદ રાખો: Bovine ગાય-ભેંસ, Ovine ઘેટું, Caprine બકરું, Porcine/Suilline ભૂંડ.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":7,"q":"માંસના સંરક્ષણ માટે મીઠું શા માટે વપરાય છે?","o":["તે માંસનો સ્વાદ સારો બનાવે છે","તે ભેજનું પ્રમાણ ઘટાડી સૂક્ષ્મજીવોની વૃદ્ધિ અટકાવે છે","તે બગાડ અટકાવતા ઉપયોગી સૂક્ષ્મજીવોની વૃદ્ધિ વધારે છે","તે ભેજનું પ્રમાણ વધારી સૂક્ષ્મજીવોની વૃદ્ધિ અટકાવવામાં મદદ કરે છે"],"a":1,"exp":"મીઠું ભેજ ઘટાડી સૂક્ષ્મજીવોની વૃદ્ધિ અટકાવે છે. તે ઓસ્મોસિસથી કોષોમાંથી પાણી ખેંચે છે અને જીવાણુને વાપરવા મળતું છૂટું પાણી (aw) ઘટાડે છે, જેમ મીઠાવાળી કેરીનું અથાણું લાંબું ટકે છે. સ્વાદ સુધરવો તો વધારાનો લાભ છે, સાચવવાનું કારણ નહીં. ભેજ વધે તો જીવાણુ ઊલટા વધુ વધે, એટલે D ખોટું છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":8,"q":"'માંસ' (Meat)ની વ્યાખ્યા શું છે?","o":["સૂકવેલું માંસ","પ્રોસેસ કરેલું માંસ","કારકસનો માંસલ ભાગ અને અન્ય ખાદ્ય ભાગ","ક્યોર કરેલું માંસ"],"a":2,"exp":"FSSAIના ધોરણ મુજબ માંસ એટલે ખાવા માટે કતલ કરેલા પ્રાણીના કારકસનો માંસલ ભાગ (ﬂesh) અને ખાદ્ય અંગો સહિતના બીજા ખાદ્ય ભાગ. સૂકવેલું, પ્રોસેસ કરેલું કે ક્યોર કરેલું માંસ તો માંસ ઉત્પાદનના પ્રકાર છે, મૂળ વ્યાખ્યા નહીં.","exam":"FSSAI TO 2019"},{"n":9,"q":"નીચેનામાંથી કયો બેક્ટેરિયા પ્રોસેસ કરેલા કે ક્યોર કરેલા માંસમાં જોવા મળે છે?","o":["Moraxella","Alcaligenes","Pseudomonas","Lactobacillus"],"a":3,"exp":"ક્યોર્ડ માંસમાં Lactobacillus જોવા મળે છે. તેમાં મીઠું અને નાઇટ્રાઇટ હોય છે અને ઘણી વાર તે વેક્યૂમ પેક હોય છે; આ સ્થિતિમાં મીઠું સહન કરતા અને ઓછા ઓક્સિજનમાં વધતા લેક્ટિક એસિડ બેક્ટેરિયા જ ટકે છે. Pseudomonas, Moraxella અને Alcaligenes હવા માગતા ગ્રામ- નેગેટિવ બેક્ટેરિયા છે, જે ફ્રિજમાં ખુલ્લા રાખેલા તાજા માંસની સપાટી ચીકણી કરે છે. ટૂંકમાં: તાજું માંસ એટલે Pseudomonas, ક્યોર્ડ કે વેક્યૂમ માંસ એટલે લેક્ટિક એસિડ બેક્ટેરિયા.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-I"},{"n":10,"q":"Food Safety & Standards (Licensing and Registration of Food Businesses) Regulations, 2011ની જોગવાઈ મુજબ પ્રાણીઓની કતલ પહેલાં નીચેનામાંથી શું ફરજિયાત છે?","o":["Stunning","Use of electric prods","Staining","Stripping"],"a":0,"exp":"કતલ પહેલાં stunning, એટલે પ્રાણીને બેભાન કરવું, ફરજિયાત છે. લાઇસન્સ-નોંધણી નિયમનો, 2011ના શેડ્યૂલ 4 ભાગ IV મુજબ તેનાથી પ્રાણીને પીડા ઓછી થાય છે અને લોહી સારી રીતે નીકળે છે. ધાર્મિક પદ્ધતિથી કતલ માટે પ્રાણી ક્રૂરતા નિવારણ કાયદા હેઠળ છૂટ છે. ઇલેક્ટ્રિક પ્રોડ (અણીવાળી લાકડી)થી પ્રાણીને હાંકવું ક્રૂરતા ગણાય અને પ્રતિબંધિત છે; staining કે stripping ફરજિયાત ક્રિયા નથી.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-I"},{"n":11,"q":"કતલખાનામાં વપરાતી કસોટીઓ અંગે નીચેનામાંથી કયું/કયાં વિધાન સાચું/સાચાં છે? 1. I. Malachite green test કારકસમાંથી અધૂરું લોહી નીકળ્યું હોય (imperfect bleeding) તે શોધવા વપરાય છે. 2. II. Rimington and Fowrie's test કારકસમાં કમળો શોધવા વપરાય છે. 3. III. Malachite green test કારકસમાં કમળો અને અધૂરું લોહી નીકળવું બંને શોધવા વપરાય છે. 4. IV. Rimington and Fowrie's test કારકસમાં અધૂરું લોહી નીકળવું શોધવા વપરાય છે.","o":["ફક્ત I અને III","ફક્ત I અને II","ફક્ત II","ઉપરનામાંથી એક પણ નહીં"],"a":1,"exp":"ફક્ત I અને II સાચાં છે. Malachite green કસોટી માંસના અર્કમાં રહેલા હિમોગ્લોબિનની પેરોક્સિડેઝ જેવી પ્રવૃત્તિ પર આધારિત છે, એટલે તે ફક્ત બતાવે કે લોહી બરાબર નીકળ્યું છે કે નહીં; કમળો તે શોધતી નથી, તેથી III ખોટું. Rimington and Fowrie કસોટી બિલિરુબિન શોધીને કમળો ઓળખે છે, અધૂરું લોહી નહીં, તેથી IV ખોટું. યાદ રાખવાની રીત: Malachite એટલે લોહી, Rimington એટલે કમળો.","exam":"કેરળ 2025"},{"n":12,"q":"માંસના ઝડપી ઠારણ (quick freezing) અંગે નીચેનામાંથી કયું/કયાં વિધાન સાચું/સાચાં છે? 1. I. ઝડપી ઠારણથી માંસમાં મોટા બરફના સ્ફટિક બને છે. 2. II. તે સ્નાયુ તંતુ તોડીને માંસનું પોચાપણું વધારે છે. 3. III. મોટા ભાગની ઝડપી ઠારણ પદ્ધતિઓમાં ઠારણ –30°Cથી નીચેના તાપમાને થાય છે. 4. IV. ઝડપી ઠારણ માંસ ઉત્પાદનોના સંવેદનાત્મક અને પોષક ગુણ જાળવવામાં મદદ કરે છે.","o":["ફક્ત I અને II","ફક્ત III અને IV","ફક્ત III","ઉપરનાં બધાં"],"a":1,"exp":"ફક્ત III અને IV સાચાં છે. ઝડપી ઠારણમાં તાપમાન –1થી –5°C વચ્ચેનો વિસ્તાર, જ્યાં સૌથી વધુ બરફ બને છે, ઝડપથી પાર થઈ જાય છે; તેથી કોષની અંદર નાના-નાના અસંખ્ય સ્ફટિક બને છે. કોષને ઓછું નુકસાન થાય, ઓગળતી વખતે ઓછું પાણી ટપકે (drip loss) અને સ્વાદ-પોષણ જળવાય. મોટા સ્ફટિક તો ધીમા ઠારણમાં બને છે (I ખોટું), અને ઝડપી ઠારણ તંતુ તોડી માંસ પોચું કરતું નથી (II ખોટું).","exam":"કેરળ 2025"},{"n":13,"q":"માંસના એજિંગ (ageing)ના ફાયદા અંગે નીચેનામાંથી કયાં વિધાન સાચાં છે? 1. I. એજિંગ માંસનું એકંદર બંધારણ (texture) અને સ્વાદ સુધારે છે. 2. II. તે માંસની પાણી પકડવાની ક્ષમતા ઘટાડે છે, તેથી માંસ ઓછું રસદાર બને છે. 3. III. માંસમાં એજિંગ મુખ્યત્વે કેથેપ્સિન ઉત્સેચકની ક્રિયાને કારણે થાય છે. 4. IV. એજિંગ સંવેદનાત્મક ગુણ સુધારીને માંસનું બજારમૂલ્ય વધારે છે.","o":["ફક્ત I અને III","ફક્ત I, III અને IV","ફક્ત I અને IV","ઉપરનાં બધાં"],"a":2,"exp":"ફક્ત I અને IV સાચાં છે. 0–4°C પર કેટલાક દિવસ રાખવાથી (એજિંગ) માંસ પોચું, સ્વાદિષ્ટ અને રસદાર બને છે, તેથી બજારમાં તેની કિંમત વધે છે. એજિંગમાં પ્રોટીન તૂટવાથી પાણી પકડવાની ક્ષમતા થોડી વધે છે, ઘટતી નથી, તેથી II ખોટું. પોચાપણા માટે મુખ્ય ઉત્સેચક કેલ્પેઇન છે, કેથેપ્સિન નહીં, તેથી III ખોટું; જૂનાં લખાણો કેથેપ્સિનને શ્રેય આપે છે, પણ આજની સમજ મુજબ કેલ્પેઇન જ મુખ્ય છે.","exam":"કેરળ 2025"},{"n":14,"q":"ભારતમાં ઓર્ગેનિક માંસના પ્રમાણન અંગે નીચેનામાંથી કયું/ કયાં વિધાન ખોટું/ખોટાં છે? 1. I. National Programme for Organic Production (NPOP) ઓર્ગેનિક પ્રમાણનનું સંચાલન કરે છે. 2. II. ઓર્ગેનિક માંસ ઉત્પાદનમાં રસી (vaccine) અને એન્ટિબાયોટિક બંનેનો ઉપયોગ પ્રતિબંધિત છે. 3. III. ઓર્ગેનિક પદ્ધતિમાં જવા માટે ખેડૂતે રૂપાંતર સમયગાળો (conversion period) પસાર કરવો પડે છે. 4. IV. પ્રમાણન ઓર્ગેનિક માંસ ઉત્પાદનમાં જનીન-સંશોધિત સજીવો (GMOs)ના ઉપયોગની છૂટ આપે છે.","o":["ફક્ત I અને II","ફક્ત II અને IV","ફક્ત II","ઉપરનાં બધાં"],"a":1,"exp":"ખોટાં વિધાનો II અને IV છે. NPOP, જેનો અમલ APEDA કરે છે, ભારતમાં ઓર્ગેનિક પ્રમાણનનું માળખું છે, અને ઓર્ગેનિક બનવા રૂપાંતર સમયગાળો પસાર કરવો પડે છે; એટલે I અને III સાચાં. ઓર્ગેનિક પશુપાલનમાં રોગ રોકવા રસી આપવાની છૂટ છે; પ્રતિબંધ ફક્ત નિયમિત કે વૃદ્ધિ માટે અપાતી એન્ટિબાયોટિક પર છે, અને સારવાર પછી લાંબો withdrawal સમય પાળવો પડે છે. GMO તો ઓર્ગેનિકમાં સંપૂર્ણ પ્રતિબંધિત છે. ઓર્ગેનિક ખોરાક માટે FSS (ઓર્ગેનિક ખોરાક) નિયમનો, 2017 અને ‘જૈવિક ભારત’ લોગો પણ યાદ રાખજો.","exam":"કેરળ 2025"},{"n":15,"q":"ક્યોર્ડ માંસના વિશિષ્ટ ગુલાબી રંગ માટે નીચેનામાંથી કયો/કયા ક્યોરિંગ ઘટક જવાબદાર છે? 1. I. સોડિયમ ક્લોરાઇડ 2. II. સોડિયમ નાઇટ્રાઇટ 3. III. એસ્કોર્બિક એસિડ 4. IV. પોટેશિયમ નાઇટ્રેટ","o":["ફક્ત II અને IV","ફક્ત II","ફક્ત II, III અને IV","ઉપરનાં બધાં"],"a":0,"exp":"ગુલાબી રંગ માટે સોડિયમ નાઇટ્રાઇટ અને પોટેશિયમ નાઇટ્રેટ જવાબદાર છે. રંગ NO અને માયોગ્લોબિન જોડાઈને નાઇટ્રોસોમાયોગ્લોબિન બને ત્યારે આવે છે; NO નાઇટ્રાઇટમાંથી સીધો મળે છે, અને નાઇટ્રેટ પહેલાં નાઇટ્રાઇટમાં ફેરવાઈને આપે છે. એસ્કોર્બિક એસિડ ફક્ત આ પ્રક્રિયા ઝડપી કરે છે, રંગ સ્થિર રાખે છે અને નાઇટ્રોસામાઇન ઘટાડે છે; તે રંગનો સ્રોત નથી. મીઠું પણ રંગ આપતું નથી.","exam":"કેરળ 2025"},{"n":16,"q":"ઇરેડિયેશનથી માંસમાં ________ અને ________નો નાશ કરવો ખૂબ મુશ્કેલ છે, અને ઇરેડિયેશન વખતે વિકસતી અણગમતી ગંધને ________ કહે છે.","o":["બેક્ટેરિયા, વાયરસ, ધાતુ જેવી ગંધ (metallic odour)","વાયરસ, ઉત્સેચકો, ભીના કૂતરા જેવી ગંધ (wet dog odour)","વાયરસ, ઉત્સેચકો, સડેલાં ઈંડાં જેવી ગંધ (rotten egg odour)","બેક્ટેરિયોફેજ, બેક્ટેરિયા, ભીના કૂતરા જેવી ગંધ"],"a":1,"exp":"સાચો જવાબ વાયરસ, ઉત્સેચકો અને ‘wet dog’ (ભીના કૂતરા જેવી) ગંધ છે. વિકિરણ સહન કરવાનો ક્રમ છે: ઉત્સેચકો > વાયરસ > બેક્ટેરિયાના બીજાણુ > સામાન્ય બેક્ટેરિયા. ઉત્સેચકો અને વાયરસ નાના અને સાદા હોવાથી તેમને નિષ્ક્રિય કરવા એટલી ઊંચી માત્રા જોઈએ કે ખોરાક જ બગડી જાય. માંસમાં ઇરેડિયેશનથી સલ્ફરવાળા એમિનો એસિડ અને ચરબીમાં પ્રક્રિયા થઈ ‘wet dog’ ગંધ આવે છે. બેક્ટેરિયા સૌથી સહેલાઈથી મરે છે, એટલે A અને D ખોટા છે.","exam":"કેરળ 2025"},{"n":17,"q":"PCR-RFLP દ્વારા પ્રાણીજ ઉત્પાદનોની જાતિ ઓળખ (species identiﬁcation)માં સામાન્ય રીતે કયા માઇટોકોન્ડ્રિયલ જનીનનો ક્રમ વપરાય છે?","o":["Cyt-b","Cyt-b2","12S rRNA","ઉપરનામાંથી એક પણ નહીં"],"a":0,"exp":"જાતિ ઓળખ માટે Cyt-b, એટલે માઇટોકોન્ડ્રિયલ cytochrome b જનીન વપરાય છે. તે કોષદીઠ સેંકડો નકલમાં હોય છે, રાંધેલા કે પ્રોસેસ કરેલા માંસમાં પણ ટકી રહે છે, અને જાતિઓ વચ્ચે પૂરતો ફરક બતાવે છે; ગોમાંસમાં ભૂંડનું માંસ ભેળવ્યું હોય તો તે પકડાઈ જાય. 12S rRNA પણ ક્યારેક વપરાય, પણ સામાન્ય પસંદગી Cyt-b છે. Cyt-b2 તો યીસ્ટનો ઉત્સેચક છે.","exam":"કેરળ 2025"},{"n":18,"q":"માંસમાં મળ દૂષણ (faecal contamination)નો સાચો સૂચક કયો છે? 1. I. E. coli 2. II. Salmonella 3. III. Streptococci 4. IV. Campylobacter","o":["ફક્ત I અને II","ફક્ત I, II અને IV","ફક્ત II અને III","ફક્ત I"],"a":3,"exp":"મળ દૂષણનો સાચો સૂચક ફક્ત E. coli છે. તે ગરમ લોહીવાળાં પ્રાણીઓના આંતરડાંમાં હંમેશાં મોટી સંખ્યામાં હોય છે અને બહાર લાંબું ટકતું નથી, એટલે તે મળે તો તાજું દૂષણ સમજવું; FSSAIનાં માંસના સૂક્ષ્મજીવ ધોરણોમાં પણ તે સ્વચ્છતાના સૂચક તરીકે છે. Salmonella અને Campylobacter પોતે રોગકારક છે, સૂચક નહીં. ફીકલ સ્ટ્રેપ્ટોકોકાઈ બહાર લાંબું ટકે છે, તેથી ઓછા ચોક્કસ છે.","exam":"કેરળ 2025"},{"n":19,"q":"મરઘાં પ્રક્રિયા અંગે નીચેનામાંથી કયું/કયાં વિધાન સાચું/સાચાં છે? 1. I. ચિકનમાં લોહી નીકળવાનો સમય આશરે 2-3 મિનિટ છે. 2. II. સોફ્ટ સ્કેલ્ડિંગમાં આશરે 50°C તાપમાન 1.5-2 મિનિટ માટે વપરાય છે. 3. III. હાર્ડ સ્કેલ્ડિંગ સામાન્ય રીતે પાણીનાં પક્ષીઓ અને બ્રીડર પક્ષીઓ માટે અપનાવાય છે. 4. IV. પુખ્ત પક્ષીઓનું સ્કેલ્ડિંગ તાપમાન આશરે 65°C (સબ-સ્કેલ્ડિંગ) છે.","o":["ફક્ત I","ફક્ત I, II અને III","I, II, III અને IV","ફક્ત II અને IV"],"a":1,"exp":"I, II અને III સાચાં છે. ચિકનમાં લોહી નીકળવા આશરે 1.5–3 મિનિટ લાગે છે. સોફ્ટ (સેમી) સ્કેલ્ડિંગ આશરે 50–53°C પર 1.5–2 મિનિટ થાય છે અને ચામડીનું પીળું પડ જળવાઈ રહે છે. બતક જેવાં પાણીનાં પક્ષીઓ અને મોટી ઉંમરનાં બ્રીડર પક્ષીઓનાં પીંછાં મજબૂત હોવાથી 60–65°C પર હાર્ડ સ્કેલ્ડિંગ કરાય છે. 65°C જેવું ઊંચું તાપમાન હાર્ડ સ્કેલ્ડિંગનું છે, ઓછા તાપમાનવાળા ‘સબ-સ્કેલ્ડિંગ’નું નહીં, તેથી IV ખોટું.","exam":"કેરળ 2025"},{"n":20,"q":"પાંખનો વિંગેટ (wingette) ભાગ ખૂટતો હોય તેવા ચિકન કારકસના ગ્રેડિંગ અંગે નીચેનામાંથી કયાં વિધાન સાચાં છે? 1. I. ખૂટતો વિંગેટ કારકસના દેખાવ પર અસર કરે છે. 2. II. વિંગેટ ખૂટતું ચિકન કારકસ 'A ગ્રેડ' ગણાય છે. 3. III. વિંગેટ જેવા ભાગ ખૂટે તો સામાન્ય રીતે 'B ગ્રેડ'માં ઉતારવામાં આવે છે. 4. IV. વધારાની ખામીઓ પર આધાર રાખી કારકસ 'C ગ્રેડ' પણ ગણાઈ શકે.","o":["ફક્ત I અને II","ફક્ત I, III અને IV","ફક્ત II અને IV","I, II, III અને IV"],"a":1,"exp":"I, III અને IV સાચાં છે. મરઘાંના કારકસનું ગ્રેડિંગ બંધારણ, માંસલતા, ચરબી, પીંછાં અને ખૂટતા કે તૂટેલા ભાગ જોઈને થાય છે; A ગ્રેડ માટે કારકસ અખંડ હોવું જોઈએ. વિંગેટ ખૂટે તો દેખાવ બગડે અને સામાન્ય રીતે B ગ્રેડ મળે, અને બીજી ખામીઓ પણ હોય તો C ગ્રેડ થઈ શકે. ભાગ ખૂટતો હોય ત્યારે A ગ્રેડ ન મળે, તેથી II ખોટું છે.","exam":"કેરળ 2025"},{"n":21,"q":"એવિયન ઇન્ફ્લુએન્ઝા, ફાઉલ પૉક્સ, એવિયન લ્યુકોસિસ અને ઇન્ફેક્શિયસ બર્સલ ડિસીઝથી અસરગ્રસ્ત મરઘાંના કારકસના નિર્ણય (carcass judgment) અંગે નીચેનામાંથી કયાં વિધાન સાચાં છે? 1. I. એવિયન ઇન્ફ્લુએન્ઝામાં સામાન્ય રીતે શ્વાસનળી, ફેફસાં અને પાચનમાર્ગમાં રક્તસ્રાવી જખમ થાય છે, જેથી કારકસ સંપૂર્ણ નકારાય છે. 2. II. ફાઉલ પૉક્સમાં ચામડી, કલગી (comb), ગલકંબલ (wattles) પર ગાંઠવાળા જખમ અને કૃશતા જોવા મળે છે, પણ આંતરિક અંગો અસરગ્રસ્ત ન હોય તો કારકસ સ્વીકાર્ય બની શકે. 3. III. એવિયન લ્યુકોસિસથી યકૃત અને અન્ય અંગોમાં ગાંઠ (tumour) થાય છે, જેથી કારકસ સંપૂર્ણ નકારાય છે. 4. IV. ઇન્ફેક્શિયસ બર્સલ ડિસીઝ ઘણી વાર બર્સા ઑફ ફેબ્રિશિયસને નુકસાન કરી રોગપ્રતિકારકતા ઘટાડે છે, અને ગૌણ ચેપને કારણે કારકસ નકારાઈ શકે.","o":["ફક્ત I અને II","ફક્ત I, III અને IV","ફક્ત II અને IV","ઉપરનાં બધાં"],"a":1,"exp":"આ પ્રશ્નની ચાવી I, III અને IV છે. એવિયન ઇન્ફ્લુએન્ઝા (પ્રાણીથી માણસમાં ફેલાતો ચેપ) અને એવિયન લ્યુકોસિસ (અનેક અંગોમાં ગાંઠ)માં આખું કારકસ નકારાય છે. ઇન્ફેક્શિયસ બર્સલ ડિસીઝમાં ગૌણ ચેપ અને આખા શરીરમાં જખમ હોય તો કારકસ નકારાય છે. ફાઉલ પૉક્સમાં કૃશતા સાથે આખા શરીર પર અસર હોય તો કારકસ નકારાય, તેથી II અહીં સ્વીકાર્યું નથી. જોકે ફક્ત ચામડી પર થોડા જખમ હોય તો અસરગ્રસ્ત ભાગ કાપી કારકસ પાસ થાય છે, એટલે II અંશતઃ બચાવી શકાય તેવું છે.","exam":"કેરળ 2025"},{"n":22,"q":"માંસ અને માંસ ઉત્પાદનોની પેકેજિંગ પદ્ધતિ અંગે નીચેનામાંથી કયાં વિધાન સાચાં છે? 1. I. Modiﬁed Atmosphere Packaging (MAP)માં નાઇટ્રોજન મુખ્યત્વે ફિલર વાયુ તરીકે વપરાય છે. 2. II. શ્રિંક ફિલ્મ પેકેજિંગ પર્જ (purge, ટપકતો રસ) એકઠો થવાનાં ખાલી સ્થાન દૂર કરે છે. 3. III. વેક્યૂમ પેકેજિંગમાં કાયમી બ્રાઉનિંગ અટકાવવા ઓક્સિજનનું સ્તર 500 ppmથી ઓછું હોવું જોઈએ. 4. IV. વેક્યૂમ પેકેજિંગ ફ્રીઝર બર્ન સામે ઉત્તમ રક્ષણ આપે છે.","o":["ફક્ત I અને II","ફક્ત II અને IV","ફક્ત I, II અને IV","ઉપરનાં બધાં"],"a":3,"exp":"ચારેય વિધાનો સાચાં છે. MAPમાં N₂ નિષ્ક્રિય વાયુ છે, તેથી પેકનું કદ જાળવતા ફિલર તરીકે વપરાય છે; CO₂ જીવાણુ રોકે છે અને O₂ લાલ રંગ જાળવે છે. શ્રિંક ફિલ્મ માંસને ચુસ્ત વીંટળાઈ જાય છે, તેથી રસ ભરાવાની ખાલી જગ્યા રહેતી નથી. વેક્યૂમ પેકમાં થોડો પણ ઓક્સિજન રહે તો મેટમાયોગ્લોબિન બની કાયમી ભૂરો રંગ આવે, એટલે શેષ O₂ 500 ppmથી ઓછો રાખવો પડે. સપાટીને હવા ન અડે તો બરફ ઊડી જતો નથી, તેથી ફ્રીઝર બર્ન થતું નથી.","exam":"કેરળ 2025"},{"n":23,"q":"ભૂંડમાં વાયુ દ્વારા બેભાન કરવા (gaseous stunning) અંગે નીચેનામાંથી કયાં વિધાન સાચાં છે? 1. I. કાર્બન ડાયોક્સાઇડ stunningથી કારકસ ઢીલું (relaxed) રહે છે, જેથી વાળ દૂર કરવાનું અને ડ્રેસિંગ સહેલું બને છે. 2. II. CO2 stunning PSE (pale, soft, exudative) માંસ અને સ્નાયુમાં લોહીના છાંટા (muscle splashes)નું પ્રમાણ ઘટાડે છે. 3. III. નિષ્ક્રિય વાયુ (inert gas) stunningમાં બેભાનપણું ઝડપથી આવે છે પણ ભાનમાં આવવાનું ધીમું હોય છે, તેથી અસરકારક થવા ઓછો સંપર્ક સમય જોઈએ. 4. IV. ક્લોનિક આંચકી (clonic convulsions) ન થતી હોવાથી CO2 stunningમાં ઓછો શ્રમ જોઈએ અને ઓપરેટર માટે જોખમ ન્યૂનતમ રહે છે.","o":["ફક્ત I","ફક્ત I, II અને IV","ફક્ત II અને III","ઉપરનાં બધાં"],"a":1,"exp":"I, II અને IV સાચાં છે. CO₂ stunning (80–90% CO₂)માં ભૂંડ જૂથમાં, ઓછી હેરાફેરીથી બેભાન થાય છે. વીજ stunning જેવી આંચકી આવતી નથી, તેથી કારકસ ઢીલું રહે, લોહીના છાંટા અને PSE માંસ ઓછાં થાય, અને શ્રમ તથા ઓપરેટરનું જોખમ ઘટે. આર્ગોન જેવા નિષ્ક્રિય વાયુથી બેભાનપણું ધીમે આવે છે અને પ્રાણી જલદી ભાનમાં આવી જાય છે, એટલે લાંબો સંપર્ક સમય જોઈએ; તેથી III ખોટું.","exam":"કેરળ 2025"},{"n":24,"q":"કતલ પહેલાંની સંભાળ (preslaughter care) દરમિયાન ભૂંડનું કલ્યાણ અને માંસની ગુણવત્તા શ્રેષ્ઠ રીતે કઈ પદ્ધતિઓથી જળવાય છે? 1. I. પરિવહન પહેલાં ભૂંડને મોલાસીસ-પાણીનું મિશ્રણ આપવાથી ગ્લાયકોજનનો ઘટાડો અટકે છે. 2. II. લેરેજ (lairage, કતલ પહેલાં આરામની જગ્યા)માં ભૂંડ પર ઠંડા પાણીનો છંટકાવ કરવાથી શરીરનું તાપમાન ઘટે છે અને તેઓ શાંત થાય છે. 3. III. પરિવહન પહેલાં તરત જ જુદાં સામાજિક જૂથોનાં ભૂંડ ભેગાં કરવાથી લડાઈ અને તણાવ ઘટે છે. 4. IV. ખરબચડી હેરાફેરી ટાળવી અને પ્રાણીઓને તેમના સામાજિક જૂથથી અલગ કરવાથી તણાવ ઘટે છે.","o":["ફક્ત I, II અને III","ફક્ત II, III અને IV","ફક્ત I અને II","ઉપરનાં બધાં"],"a":2,"exp":"ફક્ત I અને II સાચાં છે. પરિવહન પહેલાં મોલાસીસ જેવી ખાંડ આપવાથી ગ્લાયકોજનનો સંગ્રહ જળવાય છે, તેથી માંસનો અંતિમ pH બરાબર રહે અને DFD માંસ બનતું નથી. લેરેજમાં ઠંડા પાણીનો છંટકાવ ગરમીનો તણાવ ઘટાડી ભૂંડને શાંત કરે છે અને PSE ઓછું થાય છે. અજાણ્યાં જૂથ ભેગાં કરો તો લડાઈ, ઈજા અને તણાવ વધે, તેથી III ખોટું. ખરબચડી હેરાફેરી ટાળવી સાચું છે, પણ પોતાના જૂથથી છૂટા પાડવાથી તણાવ વધે છે, એટલે IV આખું વિધાન ખોટું ઠરે છે.","exam":"કેરળ 2025"},{"n":25,"q":"માંસનો લાલ રંગ કોની હાજરીને કારણે હોય છે?","o":["હિમોગ્લોબિન (Haemoglobin)","ગ્લોબ્યુલિન (Globulin)","માયોગ્લોબિન (Myoglobin)","આમાંથી એક પણ નહીં"],"a":2,"exp":"માંસનો લાલ રંગ માયોગ્લોબિનથી હોય છે. કતલ વખતે લોહી નીકળી જાય પછી માંસમાં બચેલા રંગદ્રવ્યમાંથી આશરે 80–90% માયોગ્લોબિન હોય છે; તે સ્નાયુમાં ઓક્સિજન સંઘરતું હીમ પ્રોટીન છે. હિમોગ્લોબિન લોહીનું રંગદ્રવ્ય છે, અને સારી રીતે લોહી નીકળેલા માંસમાં તે ઓછું હોય છે. એટલે જ વધુ માયોગ્લોબિનવાળું ગોમાંસ લાલ અને ઓછાવાળું ચિકન બ્રેસ્ટ સફેદ દેખાય છે.","exam":"ઝારખંડ 2024 પેપર-I"},{"n":26,"q":"Salmonella બેક્ટેરિયા મોટે ભાગે મરઘાંના ____માં જોવા મળે છે.","o":["રુધિરાભિસરણ તંત્ર","શ્વસન તંત્ર","પાચન તંત્ર","પ્રજનન તંત્ર"],"a":2,"exp":"Salmonella મોટે ભાગે મરઘાંના પાચન તંત્રમાં, ખાસ કરીને સીકમમાં, કોઈ લક્ષણ વગર રહે છે. આંતરડાં કાઢતી વખતે (evisceration) આંતરડું ફાટે કે મળ ફેલાય તો કારકસ દૂષિત થાય છે, અને સ્કેલ્ડિંગ તથા ચિલિંગ ટાંકી દ્વારા બીજાં પક્ષીઓ સુધી પહોંચે છે. S. Enteritidis અંડાશય દ્વારા ઈંડાંમાં પણ જઈ શકે, પણ મુખ્ય ઘર પાચન તંત્ર જ છે. એટલે કતલ પહેલાં 8–12 કલાક ખોરાક બંધ રખાય છે, જેથી આંતરડાં ખાલી રહે.","exam":"ઝારખંડ 2024 પેપર-I"},{"n":27,"q":"આથવણયુક્ત માંસ સોસેજની એસિડિટી સામાન્ય રીતે કઈ pH શ્રેણીમાં હોય છે?","o":["2.5-3.5","4.5-5.5","5.5-6.5","ઉપરનામાંથી એક પણ નહીં"],"a":1,"exp":"આથેલા સૉસેજનો pH આશરે 4.5–5.5 હોય છે. સલામી, પેપરોની જેવાં સૉસેજમાં Lactobacillus અને Pediococcus ખાંડમાંથી લેક્ટિક એસિડ બનાવી pH આશરે 4.6–5.3 સુધી લાવે છે; આ ખટાશ અને સૂકવણી મળીને રોગકારકોને રોકે છે. 5.5–6.5 તો તાજા માંસનો સામાન્ય pH છે, અને 2.5–3.5 માંસ માટે ખૂબ જ એસિડિક ગણાય.","exam":"ઝારખંડ 2024 પેપર-I"},{"n":28,"q":"નીચે એક વિધાન અને તેના બે વિકલ્પ 1 અને 2 આપેલા છે. તેના આધારે સાચો વિકલ્પ પસંદ કરો. 1. વિધાન: FSSAIએ માંસ અને માંસ ઉત્પાદનો માટે ખાદ્ય ધોરણો નક્કી કર્યાં છે. 2. વિકલ્પ 1: કમિન્યુટેડ માંસ ઉત્પાદનોમાં કુલ ફોર્મ્યુલેશનના ઓછામાં ઓછું 75% માંસ (લીન મીટ, ચરબી અને ખાદ્ય અંગો સહિત) હોવું જોઈએ. 3. વિકલ્પ 2: તૈયાર ઉત્પાદનમાં એક્સ્ટેન્ડર કે બાઇન્ડર 3.5% સુધી માન્ય છે.","o":["ફક્ત વિકલ્પ 1 સાચો હોય તો","ફક્ત વિકલ્પ 2 સાચો હોય તો","1 અને 2 બંને સાચા હોય તો","1 અને 2 બંને ખોટા હોય તો"],"a":1,"exp":"ફક્ત વિકલ્પ 2 સાચો છે. FSSAI ધોરણ 2.5.2 મુજબ કમિન્યુટેડ (બારીક પીસેલા) માંસ ઉત્પાદનમાં કુલ માંસ ઓછામાં ઓછું 50% જોઈએ, અને તેમાં લીન મીટ ઓછામાં ઓછું 25%; 75% નહીં, તેથી વિકલ્પ 1 ખોટો. સ્ટાર્ચ કે સોયા પ્રોટીન જેવા એક્સ્ટેન્ડર-બાઇન્ડર તૈયાર ઉત્પાદનમાં વધુમાં વધુ 3.5% સુધી માન્ય છે. આંકડા યાદ રાખવા: 50-25-3.5.","exam":"આંધ્રપ્રદેશ 2023"},{"n":29,"q":"કતલ પહેલાંના નિરીક્ષણ (ante-mortem inspection) વખતે જે પ્રાણીમાં એવા રોગનાં લક્ષણ દેખાય કે જેના કારણે કતલ પછીના નિરીક્ષણમાં તેનું કારકસ અંતે નકારાશે જ, તેને કઈ નિશાની આપવામાં આવે છે?","o":["Inspected","Diseased","Suspect","Condemned"],"a":3,"exp":"આવા પ્રાણીને ‘Condemned’ નિશાની અપાય છે. કતલ પહેલાંના નિરીક્ષણમાં જો રોગ એવો દેખાય કે કારકસ કોઈ પણ સંજોગે ખાવાલાયક નહીં રહે, તો પ્રાણીને ત્યાં જ નકારી અલગ કરાય છે અને નિયમ મુજબ નિકાલ થાય છે. ‘Suspect’ એટલે શંકાસ્પદ પ્રાણી, જેને અલગ કતલ કરી post-mortem તપાસ પછી નિર્ણય લેવાય; એટલે તેમાં નિર્ણય બાકી હોય છે. ‘Inspected’ તંદુરસ્ત અને પાસ થયેલા પ્રાણી માટે છે.","exam":"આંધ્રપ્રદેશ 2023"},{"n":30,"q":"રિગર મોર્ટિસ (rigor mortis) થાય તે પહેલાં માંસને 10°Cથી નીચે ઠંડું કરવાથી થતા અનિચ્છનીય ફેરફાર માટે કયો શબ્દ વપરાય છે?","o":["Collapse temperature","Cold shortening","Chilling injury","Dead folding"],"a":1,"exp":"આને કોલ્ડ શોર્ટનિંગ કહે છે. રિગર પહેલાંના સ્નાયુને 10°Cથી નીચે, ખાસ કરીને 0–5°C સુધી, ઝડપથી ઠંડો કરીએ તો સાર્કોપ્લાઝમિક રેટિક્યુલમ Ca² ⁺ પાછો ખેંચી શકતું નથી; સ્નાયુમાં હજુ ATP હોવાથી તે ખૂબ સંકોચાઈ જાય છે અને માંસ કઠણ બને છે. Chilling injury ફળ-શાકભાજીમાં ઠંડીથી થતું નુકસાન છે, અને Collapse temperature ફ્રીઝ ડ્રાઇંગનો શબ્દ છે. કોલ્ડ શોર્ટનિંગ રોકવા વીજ ઉત્તેજના વપરાય છે.","exam":"આંધ્રપ્રદેશ 2023"},{"n":31,"q":"માંસને ક્યોરિંગ ઘટકોના દ્રાવણમાં બોળીને ક્યોરિંગ ઘટકો અંદર દાખલ કરવાની પદ્ધતિને શું કહે છે?","o":["ડ્રાય ક્યોર પદ્ધતિ (Dry cure method)","પિકલ ક્યોર પદ્ધતિ (Pickle cure method)","ઇન્જેક્શન ક્યોર પદ્ધતિ (Injection cure method)","ડાયરેક્ટ એડિશન પદ્ધતિ (Direct-addition method)"],"a":1,"exp":"આ પિકલ ક્યોર પદ્ધતિ છે (immersion કે brine cure). માંસને મીઠું, નાઇટ્રાઇટ અને ખાંડના દ્રાવણમાં ડુબાડી રખાય છે, અને ઘટકો ધીમે ધીમે અંદર પ્રસરે છે. ડ્રાય ક્યોરમાં સૂકું મિશ્રણ ઘસાય છે, અને ઇન્જેક્શન ક્યોરમાં સોયથી દ્રાવણ અંદર નખાય છે. ટૂંકમાં: ઘસવું એટલે ડ્રાય, બોળવું એટલે પિકલ, સોય એટલે ઇન્જેક્શન.","exam":"આંધ્રપ્રદેશ 2023"},{"n":32,"q":"આરામની સ્થિતિમાં રહેલા સ્નાયુના સામાન્ય એક્ટિન તંતુ પરની સક્રિય જગ્યાઓ કોના દ્વારા અવરોધાય છે?","o":["કેલ્શિયમ આયન","મેગ્નેશિયમ આયન અને ATP","ટ્રોપોનિન-ટ્રોપોમાયોસિન સંકુલ","પોલિમરાઇઝ્ડ G-એક્ટિન અણુ"],"a":2,"exp":"આરામ વખતે ટ્રોપોનિન-ટ્રોપોમાયોસિન સંકુલ એક્ટિન પરની જોડાણ જગ્યા ઢાંકી રાખે છે, તેથી માયોસિન તેને પકડી શકતું નથી. Ca² ⁺ ટ્રોપોનિન C સાથે જોડાય ત્યારે ટ્રોપોમાયોસિન ખસી જાય છે અને સંકોચન શરૂ થાય છે. એટલે કેલ્શિયમ અવરોધ કરતું નથી, ઊલટું સંકોચન શરૂ કરાવે છે.","exam":"રાજસ્થાન 2022"},{"n":33,"q":"માંસમાં કમળા (jaundice) અને કેરોટીન રંગદ્રવ્ય વચ્ચે ભેદ પાડવાની કસોટી કઈ છે?","o":["Resazurin test","Peroxide test","Rimington and Fowrie test","Rothera's test"],"a":2,"exp":"કમળો અને કેરોટીન વચ્ચે ભેદ Rimington and Fowrie કસોટીથી પડે છે. ચરબી કે સીરમના અર્કમાં બિલિરુબિન હોય તો રીએજન્ટથી લીલો રંગ મળે છે, જ્યારે ખોરાકમાંથી આવેલા કેરોટીનનો પીળો રંગ અલગ સ્તરમાં જાય છે. આ ફરક મહત્ત્વનો છે: કમળાવાળું કારકસ નકારાય છે, પણ કેરોટીનથી પીળું કારકસ માન્ય છે. Resazurin દૂધની જીવાણુ ગુણવત્તાની, Peroxide ચરબીના ઓક્સિડેશનની અને Rothera's પેશાબમાં કીટોનની કસોટી છે.","exam":"કેરળ 2022"},{"n":34,"q":"માંસનું સંપૂર્ણ નકારણ (total condemnation) કઈ સ્થિતિમાં કરવું જોઈએ?","o":["Anasarca","Anthracosis","Abscess","ઉપરનાં બધાં"],"a":0,"exp":"સંપૂર્ણ નકારણ Anasarcaમાં થાય છે. Anasarca એટલે આખા શરીરમાં ફેલાયેલો સોજો, જે સામાન્ય રીતે હૃદય, કિડની કે ગંભીર ચેપની તકલીફ બતાવે છે; આખું કારકસ પાણીવાળું થઈ જાય છે. Anthracosis (ફેફસાં અને લસિકા ગાંઠમાં કાર્બનના કણ) અને સ્થાનિક abscess (પરુની ગાંઠ)માં ફક્ત અસરગ્રસ્ત ભાગ કાપીને નકારાય છે. Anthracosisને Anthrax સમજી લેશો નહીં; Anthraxમાં તો કારકસ ખોલ્યા વગર જ નાશ કરાય છે.","exam":"કેરળ 2022"},{"n":35,"q":"કતલ પછી માંસના પ્રોટીઓલિસિસ અને પોચાપણા માટે મુખ્ય જવાબદાર કોણ છે?","o":["લાયસોસોમલ કેથેપ્સિન (Lysosomal cathepsins)","કેલ્પેઇન તંત્ર (Calpain system)","હીટ શૉક પ્રોટીન (Heat shock proteins)","પ્રોટિયાસોમ (Proteasomes)"],"a":1,"exp":"કતલ પછી માંસ પોચું કરવામાં મુખ્ય ફાળો કેલ્પેઇન તંત્રનો છે. Ca² ⁺ થી સક્રિય થતા કેલ્પેઇન, ખાસ કરીને μ -કેલ્પેઇન, Z-ડિસ્ક, ડેસ્મિન, ટાઇટિન અને ટ્રોપોનિન-T જેવા પ્રોટીન તોડે છે; કેલ્પાસ્ટેટિન તેને રોકે છે. કેથેપ્સિન લાયસોસોમમાંથી નીકળી થોડી મદદ કરે છે, પણ સામાન્ય એજિંગના તાપમાન અને pH પર તેની ભૂમિકા ગૌણ છે.","exam":"કેરળ 2022"},{"n":36,"q":"ઊંચા ઓક્સિજનવાળા MAP પેકમાં પેક કરેલા માંસનો ચેરી જેવો લાલ રંગ કોને કારણે હોય છે?","o":["Myoglobin","Oxymyoglobin","Metmyoglobin","NO-myoglobin"],"a":1,"exp":"ચેરી જેવો લાલ રંગ ઓક્સિમાયોગ્લોબિનથી આવે છે. જાંબલી-લાલ માયોગ્લોબિન (Fe² ⁺ ) ઓક્સિજન સાથે જોડાય ત્યારે ઓક્સિમાયોગ્લોબિન બને છે, જે તેજસ્વી લાલ (bloom) રંગ આપે છે; એટલે છૂટક વેચાણ માટે 70–80% O₂વાળું MAP વપરાય છે. મેટમાયોગ્લોબિન (Fe³ ⁺ ) ભૂરો, અણગમતો રંગ છે, અને NO- માયોગ્લોબિન ક્યોર્ડ માંસનો ગુલાબી રંગ. ટૂંકમાં: વેક્યૂમ પેક જાંબલી, ઊંચો O₂ ચેરી લાલ, ઓક્સિડેશન ભૂરો.","exam":"કેરળ 2022"},{"n":37,"q":"સ્નાયુ તંતુઓનાં ઝૂમખાં વચ્ચે ચરબીના વિતરણને શું કહે છે?","o":["એજિંગ (Ageing)","રાઇપનિંગ (Ripening)","માર્બલિંગ (Marbling)","રિગર મોર્ટિસ"],"a":2,"exp":"આને માર્બલિંગ કહે છે. સ્નાયુની અંદર તંતુઓનાં ઝૂમખાં વચ્ચે રહેલી ઝીણી ચરબીથી કાપેલી સપાટી આરસપહાણ જેવી દેખાય છે. એજિંગ અને રાઇપનિંગ કતલ પછી ઠંડા તાપમાને માંસ પોચું કરવાની એક જ પ્રક્રિયાનાં બે નામ છે, અને રિગર મોર્ટિસ મૃત્યુ પછી સ્નાયુનું અક્કડ થવું છે.","exam":"તેલંગાણા 2022"},{"n":38,"q":"માંસ રાંધવામાં કાચું પપૈયું શા માટે વપરાય છે?","o":["પોચું બનાવવા (Tenderization)","ઇમલ્સિફાય કરવા","ઘટ્ટ બનાવવા","મેરિનેશન"],"a":0,"exp":"કાચું પપૈયું માંસ પોચું બનાવવા વપરાય છે. તેમાં રહેલો પેપેઇન ઉત્સેચક પ્રોટીનના બંધ તોડી સ્નાયુ તંતુ અને સંયોજક પેશી બંનેને નરમ કરે છે; એટલે જ ઘરે ઘણા લોકો કાચા પપૈયાની પેસ્ટ લગાવે છે. મેરિનેશન તો તેને લગાડવાની રીત છે, હેતુ નહીં.","exam":"તેલંગાણા 2022"},{"n":39,"q":"ગૌમાંસ અને થીજવેલા ઘેટાના માંસ પર ‘બ્લેક સ્પોટ’ કોનાથી થાય છે?","o":["Aspergillus niger","Staphylococcus aureus","Cladosporium herbarum","Talaromyces ﬂavus"],"a":2,"exp":"બ્લેક સ્પોટ Cladosporium herbarum ફૂગ કરે છે. તે નીચા તાપમાને પણ વધી શકે છે, તેથી ઠંડા અને થીજવેલા કારકસ પર કાળા ડાઘ પાડે છે. Aspergillus niger કાળી ફૂગ ખરી, પણ ઠંડા માંસના બ્લેક સ્પોટનું કારણ નથી, અને S. aureus તો બેક્ટેરિયા છે.","exam":"તેલંગાણા 2022"},{"n":40,"q":"નાઇટ્રેટ કોના રંગમાં ભૂમિકા ભજવે છે?","o":["ફળો","શાકભાજી","માંસ","મધ"],"a":2,"exp":"નાઇટ્રેટ માંસના રંગમાં ભાગ ભજવે છે. ક્યોરિંગમાં બેક્ટેરિયા નાઇટ્રેટને નાઇટ્રાઇટમાં ફેરવે છે; નાઇટ્રાઇટમાંથી બનતો NO માયોગ્લોબિન સાથે જોડાઈ નાઇટ્રોસોમાયોગ્લોબિન બનાવે છે, અને રાંધતાં તે સ્થિર ગુલાબી નાઇટ્રોસિલ હિમોક્રોમ બને છે. ફળ-શાકભાજીના રંગ ક્લોરોફિલ, કેરોટિનોઇડ અને એન્થોસાયનિનથી આવે છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":41,"q":"માંસમાં 'વ્હિસ્કર્સ' (Whiskers) ખામી કોના કારણે થાય છે?","o":["Rhizopus","Cladosporium","Penicillium","Sporotrichum"],"a":0,"exp":"વિકલ્પોમાં સાચો જવાબ Rhizopus છે. ઠંડા સંગ્રહમાં માંસ પર મૂછ જેવી લાંબી, રુવાંટીવાળી ફૂગ ઊગે તેને ‘whiskers’ કહે છે; તે Thamnidium, Mucor અને Rhizopus કરે છે. Cladosporium herbarum કાળા ડાઘ, Sporotrichum carnis સફેદ ડાઘ અને Penicillium લીલા ડાઘ કરે છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":42,"q":"ક્યોર્ડ માંસમાં કયો પ્રિઝર્વેટિવ વપરાય છે?","o":["સલ્ફર ડાયોક્સાઇડ","સોર્બિક એસિડ","બેન્ઝોઇક એસિડ","પોટેશિયમ નાઇટ્રેટ"],"a":3,"exp":"ક્યોર્ડ માંસમાં પોટેશિયમ નાઇટ્રેટ વપરાય છે. હેમ અને બેકનમાં પોટેશિયમ કે સોડિયમ નાઇટ્રેટ અને નાઇટ્રાઇટ Clostridium botulinumને રોકે છે અને નાઇટ્રોસોમાયોગ્લોબિનથી ગુલાબી રંગ આપે છે. SO₂, સોર્બિક એસિડ અને બેન્ઝોઇક એસિડ ક્યોરિંગ માટે વપરાતા નથી.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":43,"q":"કતલખાના/માંસ પ્રોસેસિંગ એકમના જંતુનાશન માટે વપરાતા પાણીનું તાપમાન કેટલું હોવું જોઈએ?","o":["65 °C","45 °C","82 °C","62 °C"],"a":2,"exp":"જંતુનાશન માટે પાણી 82 °C જોઈએ. શેડ્યૂલ 4 ભાગ IV મુજબ સાધનો અને છરી આ તાપમાનના પાણીમાં જંતુરહિત કરાય છે, અને છરી ઓછામાં ઓછી 2 મિનિટ ડુબાડવી પડે છે. 65 °C તો ફક્ત સફાઈ માટેના ગરમ પાણીનું તાપમાન છે, એટલે બંનેમાં ગૂંચવાશો નહીં.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":44,"q":"કતલખાના/માંસ પ્રોસેસિંગ એકમના કામના ઓરડામાં પ્રકાશની લઘુતમ તીવ્રતા કેટલાથી ઓછી ન હોવી જોઈએ?","o":["540 lux","450 lux","220 lux","110 lux"],"a":2,"exp":"કામના ઓરડામાં ઓછામાં ઓછો 220 lux (20 foot candles) પ્રકાશ જોઈએ, શેડ્યૂલ 4 ભાગ IV મુજબ. 540 lux નિરીક્ષણની જગ્યા માટે છે અને 110 lux બીજા વિસ્તારો માટે. એટલે પ્રશ્નમાં કઈ જગ્યાનો પ્રકાશ પૂછ્યો છે, તે ધ્યાનથી વાંચજો.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":45,"q":"ફિસિન (Ficin) કયા પ્રોસેસિંગમાં વપરાય છે?","o":["ડેરી","અનાજ","માંસ","ફળ"],"a":2,"exp":"ફિસિન માંસ પ્રોસેસિંગમાં વપરાય છે. અંજીરના દૂધમાંથી મળતો આ વનસ્પતિ પ્રોટીએઝ પેપેઇન અને બ્રોમેલિનની જેમ માંસને પોચું બનાવે છે. ડેરીમાં દૂધ જમાવવા તો કાયમોસિન (રેનેટ) વપરાય છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":46,"q":"નિયમનો મુજબ કમિન્યુટેડ (ઝીણું કરેલું) કે રિસ્ટ્રક્ચર્ડ માંસ ઉત્પાદનમાં લીન મીટ (lean meat)નું લઘુતમ પ્રમાણ કેટલું હોવું જોઈએ?","o":["25%","40%","50%","75%"],"a":0,"exp":"લીન મીટ ઓછામાં ઓછું 25% હોવું જોઈએ. FSS (ખાદ્ય ઉત્પાદન ધોરણ અને ઉમેરણ) નિયમનો, 2011ના ઉપ-નિયમન 2.5 મુજબ કમિન્યુટેડ માંસ ઉત્પાદનમાં કુલ માંસ (લીન મીટ, ચરબી અને ખાદ્ય અંગો મળીને) ઓછામાં ઓછું 50% જોઈએ, અને તેમાં લીન મીટ 25%. ઘણા 50% પસંદ કરે છે, પણ તે કુલ માંસનો આંકડો છે. યાદ રાખો: કુલ માંસ 50%, લીન 25%, બાઇન્ડર-એક્સ્ટેન્ડર વધુમાં વધુ 3.5%.","exam":"આંધ્રપ્રદેશ 2022"},{"n":47,"q":"ક્યોરિંગના ઘટકો માંસ પર ઘસીને લગાડવામાં આવે તે ક્યોરિંગ પદ્ધતિને શું કહે છે?","o":["ડાયરેક્ટ એડિશન પદ્ધતિ (Direct addition method)","ઇન્જેક્શન ક્યોર (Injection cure)","પિકલ ક્યોર (Pickle cure)","ડ્રાય ક્યોર (Dry cure)"],"a":3,"exp":"આ ડ્રાય ક્યોર પદ્ધતિ છે. મીઠું, નાઇટ્રાઇટ કે નાઇટ્રેટ અને ખાંડનું સૂકું મિશ્રણ માંસ પર ઘસાય છે, અને ઘટકો ધીમે ધીમે અંદર જાય છે; એટલે કન્ટ્રી હેમ જેવાં ઉત્પાદનમાં અઠવાડિયાં લાગે છે. પિકલ ક્યોરમાં માંસ દ્રાવણમાં બોળાય, ઇન્જેક્શન ક્યોરમાં સોયથી દ્રાવણ અંદર નખાય, અને ડાયરેક્ટ એડિશનમાં સૉસેજ જેવા ઝીણા માંસમાં ઘટકો સીધા ભેળવાય છે.","exam":"આંધ્રપ્રદેશ 2022"},{"n":48,"q":"માંસનો રંગ જાળવવામાં નીચેનામાંથી કયું મદદ કરે છે?","o":["સોડિયમ ક્લોરાઇડ","સોડિયમ બ્રોમાઇડ","સોડિયમ નાઇટ્રેટ","બ્યુટિલેટેડ હાઇડ્રોક્સીટોલ્યુઇન"],"a":2,"exp":"માંસનો રંગ સોડિયમ નાઇટ્રેટ જાળવે છે. બેક્ટેરિયા તેને નાઇટ્રાઇટમાં ફેરવે છે, અને નાઇટ્રાઇટમાંથી બનતો NO માયોગ્લોબિન સાથે જોડાઈ ક્યોર્ડ માંસનો સ્થિર ગુલાબી રંગ (નાઇટ્રોસોમાયોગ્લોબિન) આપે છે. મીઠું રંગ આપતું નથી, અને BHT તો ચરબીને ખોરી થતી અટકાવતો એન્ટિઓક્સિડન્ટ છે.","exam":"આસામ 2022"},{"n":49,"q":"માંસ ઉત્પાદનોમાં સંરક્ષક તરીકે ______ વપરાય છે.","o":["Sodium benzoate","Potassium metabisulphite","Sorbic acid","Sodium nitrite"],"a":3,"exp":"માંસ ઉત્પાદનોમાં સોડિયમ નાઇટ્રાઇટ વપરાય છે. FSSAIનાં ઉમેરણ ધોરણો મુજબ ક્યોર્ડ માંસમાં સોડિયમ કે પોટેશિયમ નાઇટ્રાઇટ સંરક્ષક અને રંગ સ્થિર કરનાર તરીકે મર્યાદિત પ્રમાણમાં માન્ય છે, અને તે C. botulinum સામે રક્ષણ આપે છે. સોડિયમ બેન્ઝોએટ અને પોટેશિયમ મેટાબાયસલ્ફાઇટ મુખ્યત્વે ફળ ઉત્પાદનો અને પીણાંના વર્ગ II સંરક્ષક છે. સલ્ફાઇટ માંસમાં થાયમિનનો નાશ કરે છે અને જૂના માંસનો રંગ છુપાવી દે છે, તેથી માંસમાં માન્ય નથી.","exam":"ત્રિપુરા 2022"},{"n":50,"q":"ઢોરને બેભાન (stunning) કરવાની સામાન્ય પદ્ધતિ કઈ છે?","o":["કૅપ્ટિવ બોલ્ટ પિસ્તોલ","વીજ stunning","CO₂ એનેસ્થેસિયા","ઉપરનામાંથી એક પણ નહીં"],"a":0,"exp":"ઢોર માટે સામાન્ય પદ્ધતિ કૅપ્ટિવ બોલ્ટ પિસ્તોલ છે. તેનો સળિયો ખોપરી પર વાગી મગજને આઘાત આપે છે અને પ્રાણી તરત બેભાન થાય છે. વીજ stunning મુખ્યત્વે ઘેટાં-બકરાં, ભૂંડ અને મરઘાં (વોટર-બાથ) માટે વપરાય છે, અને CO₂ ભૂંડ માટે પસંદગીની પદ્ધતિ છે.","exam":"કેરળ 2020"},{"n":51,"q":"નીચેનામાંથી ક્યોર કરેલું (cured) માંસ ઉત્પાદન કયું છે?","o":["સોસેજ","બેકન","કીમા","કટલેટ"],"a":1,"exp":"ક્યોર કરેલું ઉત્પાદન બેકન છે; તે ભૂંડના પેટ કે પડખાનું ક્યોર કરેલું અને સામાન્ય રીતે ધુમાડો આપેલું માંસ છે. સૉસેજ આવરણમાં ભરેલું ઉત્પાદન છે, જે ક્યોર્ડ હોય પણ ખરું અને ન પણ હોય. કીમા અને કટલેટ ક્યોર્ડ ઉત્પાદન નથી.","exam":"કેરળ 2020"},{"n":52,"q":"બોવાઇન સ્પોન્જિફોર્મ એન્સેફાલોપથી (BSE) પ્રાયોનથી કોનામાં થતો રોગ છે?","o":["માણસ","બટાકા","ગાય","ઘેટું"],"a":2,"exp":"BSE ગાયનો રોગ છે; ‘Bovine’ એટલે જ ગૌવંશ. આ ‘મેડ કાઉ’ રોગમાં પ્રાયોન મગજને સ્પંજ જેવું કાણાંવાળું બનાવી દે છે. માણસમાં તેનું સ્વરૂપ variant CJD કહેવાય છે, અને ઘેટામાં આવો પ્રાયોન રોગ સ્ક્રેપી. પ્રાયોન રાંધવાથી નાશ પામતો નથી.","exam":"હિમાચલ 2018"},{"n":53,"q":"સોસેજ અને હેમબર્ગર જેવા ખોરાકને દળવા અને મિશ્રણ કરવાથી શું થાય છે?","o":["ખોરાકનો સપાટી વિસ્તાર વધે છે","કોષીય બંધારણ બદલાય છે","દૂષિત કરતા સૂક્ષ્મજીવો આખા ખોરાકમાં ફેલાય છે","ઉપરનાં બધાં"],"a":3,"exp":"ત્રણેય અસર થાય છે. આખા માંસના ટુકડામાં જીવાણુ મુખ્યત્વે સપાટી પર હોય છે, પણ દળવાથી સપાટી વિસ્તાર ઘણો વધે છે, કોષ તૂટી પોષક રસ બહાર આવે છે, અને સપાટીના જીવાણુ આખા જથ્થામાં ભળી જાય છે. તેથી કીમો કે હેમબર્ગર આખા માંસ કરતાં જલદી બગડે છે, અને તેને અંદર સુધી બરાબર રાંધવું પડે છે.","exam":"મણિપુર 2014"},{"n":54,"q":"નાઇટ્રેટ સંરક્ષિત માંસનો લાલ રંગ જાળવે છે અને:","o":["સૌથી વધુ વપરાતાં સંરક્ષકોમાંનો એક છે","બોટ્યુલિઝમના બીજાણુના અંકુરણને અટકાવે છે","સૂક્ષ્મજીવોને મારવા ઊંચું ઓસ્મોટિક દબાણ જાળવે છે","ફૂગ અટકાવે છે"],"a":1,"exp":"નાઇટ્રેટ બોટ્યુલિઝમના બીજાણુ ઊગતા અટકાવે છે. ક્યોર્ડ માંસમાં નાઇટ્રેટ-નાઇટ્રાઇટ, ખાસ કરીને નાઇટ્રાઇટ, Clostridium botulinumના બીજાણુને ઊગવા અને વિષ બનાવવા દેતા નથી; સલામતીની દૃષ્ટિએ આ તેનું સૌથી મહત્ત્વનું કામ છે. ઊંચું ઓસ્મોટિક દબાણ મીઠાનું કામ છે, અને ફૂગ સામે સોર્બેટ જેવા સંરક્ષક વપરાય છે. ટૂંકમાં: નાઇટ્રાઇટ એટલે રંગ, સ્વાદ અને બોટ્યુલિનમ સામે રક્ષણ.","exam":"મણિપુર 2014"},{"n":55,"q":"માંસમાં પ્રારંભિક બગાડ (incipient spoilage) નક્કી કરવા સૌપ્રથમ વર્ણવાયેલી તકનીક કઈ હતી?","o":["Homogenate Extract Volume (HEV)","Agar Plate Count (APC)","Extract Release Volume (ERV)","ઉપરનામાંથી એક પણ નહીં"],"a":2,"exp":"સૌપ્રથમ વર્ણવાયેલી તકનીક Extract Release Volume (ERV) છે, જે J. M. Jayએ 1964માં આપી. માંસના હોમોજિનેટને ફિલ્ટર કાગળમાંથી ગાળીએ તો તાજા માંસમાંથી વધુ અર્ક નીકળે છે, પણ બગડવા લાગેલા માંસમાં પ્રોટીનની પાણી પકડવાની રીત બદલાતાં ઓછો અર્ક નીકળે છે. એટલે ERV ઘટે તો સમજવું કે બગાડ શરૂ થયો છે. Agar Plate Count તો સામાન્ય જીવાણુ ગણતરી છે, બગાડ માટેની ખાસ તકનીક નહીં.","exam":"મણિપુર 2014"},{"n":56,"q":"વેક્યૂમ પેક કરેલું માંસ કોના દ્વારા બગડે છે?","o":["B. thermosphacta","Lactobacilli","(a) અને (b) બંને","આમાંથી એક પણ નહીં"],"a":2,"exp":"બંને સાચા છે. વેક્યૂમ પેકમાં ઓક્સિજન ઓછો અને CO₂ વધુ હોય છે, તેથી Pseudomonas જેવા હવા માગતા જીવાણુ દબાઈ જાય છે. ત્યાં Lactobacilli અને Brochothrix thermosphacta છવાઈ જાય છે, જે ખાટી અને ચીઝ જેવી ગંધ લાવી માંસ બગાડે છે. માંસનો pH ઊંચો હોય (DFD માંસ) તો B. thermosphacta વધુ મહત્ત્વનો બને છે.","exam":"મણિપુર 2014"}]},"24":{"title":"માછલી અને ઈંડાં: સંભાળથી તૈયાર ઉત્પાદન સુધી","questions":[{"n":1,"q":"પારો, ડાયોક્સિન કે PCB સૌથી વધુ શેમાં હોવાની શક્યતા છે?","o":["નગરપાલિકાનું પાણી","જંતુનાશકવાળાં ફળ-શાક","ટ્રાન્સજેનિક ગાયનું દૂધ","નદી-સરોવરની માછલી"],"a":3,"exp":"સાચો જવાબ નદી-સરોવરની માછલી છે. પારો (મિથાઇલ મર્ક્યુરી), ડાયોક્સિન અને PCB ચરબીમાં ઓગળે છે અને શરીરમાંથી જલદી નીકળતાં નથી. ઉદ્યોગનો કચરો નદી-સરોવરમાં જાય, ત્યાંથી નાના જીવોમાં અને પછી માછલીમાં જમા થાય છે. ખાદ્ય શૃંખલામાં ઉપર જતાં તેનું પ્રમાણ વધતું જાય છે (જૈવ-વિસ્તરણ), તેથી મોટી શિકારી માછલીમાં જોખમ સૌથી વધુ રહે છે.","exam":"GMC 2021"},{"n":2,"q":"મોટી માછલીના કેનિંગમાં આંતરડાં (gut) અને માથું દૂર કરવાની પ્રક્રિયાને શું કહે છે?","o":["બ્રાઇનિંગ (Brining)","ફિલિંગ (Filling)","નોબિંગ (Nobbing)","ધોવું અને ભીંગડાં કાઢવાં (Washing & Descaling)"],"a":2,"exp":"આ પ્રક્રિયા નોબિંગ (nobbing) કહેવાય છે: એક જ પગલામાં માથું કાપીને આંતરડાં પણ ખેંચી કઢાય છે. સાર્ડિન, મેકરેલ જેવી માછલીના કેનિંગમાં તે વપરાય છે. બ્રાઇનિંગ એટલે મીઠાના પાણીમાં ડુબાડવું, ફિલિંગ એટલે ડબ્બામાં ભરવું, અને ધોવું-ભીંગડાં કાઢવાં તો શરૂઆતની સફાઈ છે. યાદ રાખો: નોબિંગ = માથું + આંતરડાં એકસાથે દૂર.","exam":"FSSAI CFSO 01-10-2022"},{"n":3,"q":"માછલીમાં મૃત્યુ પછીના (post mortem) ફેરફાર શેના કારણે થાય છે?","o":["રેટ્રોગ્રેડેશન (Retrogradation)","સ્ટરિલાઇઝેશન (Sterilization)","સ્વ-પાચન (Autolysis)","ઉપરનામાંથી એક પણ નહીં"],"a":2,"exp":"કારણ સ્વ-પાચન (autolysis) છે, એટલે માછલીના પોતાના ઉત્સેચકો જ તેના સ્નાયુ તોડવા લાગે. કેથેપ્સિન, કેલ્પેઇન જેવા ઉત્સેચકો માંસ નરમ કરે છે, અને પછી બેક્ટેરિયાને બગાડનો રસ્તો મળે છે. ATP → IMP → ઇનોસિન → હાઇપોઝેન્થિન આ જ ક્રિયાનો ભાગ છે, જેના પરથી K મૂલ્ય ગણાય. રેટ્રોગ્રેડેશન સ્ટાર્ચનો ફેરફાર છે અને સ્ટરિલાઇઝેશન જંતુરહિત કરવાની પદ્ધતિ છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":4,"q":"ઈંડાંની જરદી (yolk)માં રહેલું ફોસ્ફોપ્રોટીન કયું છે?","o":["Ovalbumin","Ovoglobulin","Ovovitellin","Avidin"],"a":2,"exp":"જરદીનું ફોસ્ફોપ્રોટીન ઓવોવિટેલિન (વિટેલિન) છે. તેમાં ફોસ્ફરસ ભરપૂર છે; તેનો ફોસ્વિટિન ભાગ લોહ સાથે જોડાઈ જાય છે, તેથી ઈંડાંનું લોહ ઓછું શોષાય છે. ઓવાલ્બ્યુમિન, ઓવોગ્લોબ્યુલિન અને એવિડિન તો સફેદ ભાગ (albumen)નાં પ્રોટીન છે. યાદ રાખો: વિટેલિન = જરદી, આલ્બ્યુમિન = સફેદી.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":5,"q":"માછલીની તાજગી માપવા કયો ઉત્સેચક વપરાય છે?","o":["Lipase","Xanthine oxidase","Transglutaminase","ઉપરનામાંથી એક પણ નહીં"],"a":1,"exp":"તાજગી માપવા ઝેન્થિન ઓક્સિડેઝ વપરાય છે. માછલી મર્યા પછી ATP તૂટે અને હાઇપોઝેન્થિન (Hx) જમા થાય છે; આ ઉત્સેચક તેનું ઓક્સિડેશન કરે ત્યારે બનતો H2O2 કે વપરાતો ઓક્સિજન બાયોસેન્સર માપે, અને તેના પરથી K મૂલ્ય મળે. K મૂલ્ય ઓછું એટલે માછલી તાજી. લાઇપેઝ ચરબી તોડે છે અને ટ્રાન્સગ્લુટામિનેઝ સુરીમીમાં પ્રોટીન જોડે છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":6,"q":"ઈંડાંના પાયસીકરણ (emulsifying) ગુણ વિશે નીચેનામાંથી કયું/કયાં વિધાન સાચું/સાચાં છે? 1. I. ઈંડાંની જરદીમાં લેસિથિન જેવા ઇમલ્સિફાયર છે, જે તેલ-પાણીના મિશ્રણને સ્થિર રાખવામાં મદદ કરે છે. 2. II. મેયોનેઝ અને સલાડ ડ્રેસિંગ જેવાં ઉત્પાદનોમાં પાયસીકરણ ગુણ જરૂરી છે. 3. III. મિશ્રણનું પાયસીકરણ કરવામાં ઈંડાંની સફેદી જરદી જેટલી જ અસરકારક છે. 4. IV. પાયસીકરણની ક્રિયા ખાદ્ય ઉત્પાદનોને સુંવાળું બંધારણ આપે છે.","o":["ફક્ત I","ફક્ત I, II અને IV","ફક્ત II અને III","ઉપરના બધા"],"a":1,"exp":"I, II અને IV સાચાં છે. જરદીનું લેસિથિન (ફોસ્ફેટિડાઇલકોલીન) અને લાઇપોપ્રોટીન (LDL) તેલનાં ટીપાં ફરતે પડ બનાવે છે, એટલે તેલ-પાણી છૂટાં પડતાં નથી; મેયોનેઝ આ ગુણથી જ બને અને સુંવાળું રહે. વિધાન III ખોટું છે: સફેદી ફીણ (foaming) બનાવવામાં સારી છે, પાયસીકરણમાં જરદી જેટલી નહીં. ટૂંકમાં: જરદી = ઇમલ્સિફાયર, સફેદી = ફીણ.","exam":"કેરળ 2025"},{"n":7,"q":"માછલીનું તેલ શેનો ઉત્તમ સ્રોત છે?","o":["વિટામિન C","ઓમેગા-3 ફેટી એસિડ","કેલ્શિયમ","લોહતત્ત્વ"],"a":1,"exp":"માછલીનું તેલ ઓમેગા-3 ફેટી એસિડનો ઉત્તમ સ્રોત છે, ખાસ કરીને EPA (C20:5) અને DHA (C22:6). માછલીમાં વિટામિન C લગભગ હોતું જ નથી. કેલ્શિયમ તો હાડકાં સાથે ખવાતી નાની માછલીમાંથી મળે, તેલમાંથી નહીં.","exam":"મેઘાલય 2023"},{"n":8,"q":"વૈજ્ઞાનિકોએ માછલીને કેટલા મુખ્ય પ્રકારમાં વહેંચી છે?","o":["ચાર","ત્રણ","બે","પાંચ"],"a":1,"exp":"જૈવિક વર્ગીકરણમાં માછલીના ત્રણ મુખ્ય પ્રકાર છે: જડબાં વગરની (Agnatha), કાસ્થિમય એટલે કૂર્ચાના હાડપિંજરવાળી (Chondrichthyes: શાર્ક, રે) અને અસ્થિમય (Osteichthyes: મોટા ભાગની ખાવાની માછલી). Finﬁsh-Shellﬁsh કે Lean-Fatty જેવા બે ભાગ તો ખોરાકની દૃષ્ટિએ પાડેલા છે, તેથી 'બે' પર અટકી ન જવું.","exam":"મેઘાલય 2023"},{"n":9,"q":"સાલ્મોનેલા (Salmonella spp.)નો ફેલાવો અટકાવવા ઈંડાંનું પાશ્ચરાઇઝેશન કયા તાપમાને થાય છે?","o":["70°C","64.4°C","72.5°C","69°C"],"a":1,"exp":"સાચો જવાબ 64.4°C છે. આખા પ્રવાહી ઈંડાં (whole liquid egg)ને લગભગ 64.4°C પર 2.5 મિનિટ રાખવાથી સાલ્મોનેલા મરે, પણ પ્રોટીન જામે નહીં. 69–72°C દૂધ (HTST 72°C) માટે બરાબર છે, ઈંડાંનું પ્રોટીન તો તેનાથી ગંઠાઈ જાય. અમેરિકામાં 60°C પર 3.5 મિનિટનો નિયમ છે, એટલે સમય-તાપમાન દેશ પ્રમાણે થોડું બદલાય.","exam":"ઝારખંડ 2024 પેપર-I"},{"n":10,"q":"ઈંડાંનો બગાડ વધુ પ્રમાણમાં કોનાથી થાય છે?","o":["ફૂગ કરતાં બેક્ટેરિયાથી","બેક્ટેરિયા કરતાં ફૂગથી","ફૂગ અને બેક્ટેરિયા બંનેથી સરખો","ઉપરમાંથી એક પણ નહીં"],"a":0,"exp":"ઈંડાં મોટે ભાગે બેક્ટેરિયાથી બગડે છે. લીલો સડો Pseudomonas ﬂuorescens, કાળો સડો Proteus અને રંગહીન સડો Acinetobacter-Alcaligenes કરે છે. Penicillium, Cladosporium જેવી ફૂગના 'પિન સ્પોટ' ડાઘ પણ થાય, પણ તે પ્રમાણમાં ઓછા જોવા મળે છે.","exam":"ઝારખંડ 2024 પેપર-II"},{"n":11,"q":"સ્કોમ્બ્રોઇડ વિષબાધા મુખ્યત્વે શેના બનવાથી થાય છે?","o":["સેરોટોનિન","પ્રોલામિન","હિસ્ટામિન","વેલીન"],"a":2,"exp":"સ્કોમ્બ્રોઇડ વિષબાધા હિસ્ટામિનથી થાય છે. ટ્યૂના, બાંગડા, સાર્ડિન જેવી માછલી પકડ્યા પછી ઠંડી ન રખાય તો Morganella morganii જેવા બેક્ટેરિયા માછલીના હિસ્ટિડિનમાંથી હિસ્ટામિન બનાવે છે. ધ્યાન રાખજો: હિસ્ટામિન ગરમીથી નાશ પામતું નથી, એટલે માછલી રાંધ્યા પછી પણ જોખમ રહે છે.","exam":"તેલંગાણા 2022"},{"n":12,"q":"માછલીની કઈ પ્રક્રિયામાં પોટેશિયમ સોર્બેટ, સોડિયમ બેન્ઝોએટ કે ફોસ્ફેટ ઉમેરાય?","o":["Smoking","Freeze dehydration","Chilling","Salting"],"a":3,"exp":"આ ઉમેરણ મીઠું ચડાવવા (Salting)માં વપરાય છે. મીઠું ઓસ્મોસિસથી માછલીમાંથી પાણી ખેંચે છે અને aw (સૂક્ષ્મજીવોને મળતું છૂટું પાણી) ઘટાડે છે; સાથે પોટેશિયમ સોર્બેટ, સોડિયમ બેન્ઝોએટ કે ફોસ્ફેટ નાખી રક્ષણ વધારાય છે. ધુમાડો આપવામાં તો ધુમાડાના ફિનોલ અને એસિડ જ સાચવવાનું કામ કરે છે.","exam":"તેલંગાણા 2022"},{"n":13,"q":"ઈંડાંના સફેદ ભાગનું પોષણવિરોધી તત્ત્વ કયું?","o":["ઓવાલ્બ્યુમિન","એવિડિન","લેસિથિન","ઓવોમ્યુસિન"],"a":1,"exp":"ઈંડાંના સફેદ ભાગનું પોષણવિરોધી તત્ત્વ એવિડિન છે. કાચા ઈંડાંનું એવિડિન બાયોટિન સાથે મજબૂત રીતે ચોંટી જાય છે અને તેનું શોષણ થવા દેતું નથી; ઈંડું રાંધીએ તો એવિડિન નિષ્ક્રિય થાય છે. લેસિથિન તો જરદીનો ઇમલ્સિફાયર છે.","exam":"તેલંગાણા 2022"},{"n":14,"q":"ઈંડાંના વજન સામે સફેદ ભાગની ઊંચાઈ પરથી પ્રોટીન- ગુણવત્તાનું માપ કયું?","o":["હાઉ યુનિટ (Haugh unit)","વ્હાઇટ ઇન્ડેક્સ","યોક ઇન્ડેક્સ","કેન્ડલિંગ"],"a":0,"exp":"આ માપ હાઉ યુનિટ (Haugh unit) છે: હાઉ યુનિટ = 100 × log₁₀ (H − 1.7 × W^0.37 + 7.6), જેમાં H ઘટ્ટ સફેદ ભાગની ઊંચાઈ અને W ઈંડાંનું વજન છે. ઈંડું જેટલું તાજું, તેટલો સફેદ ભાગ ઊંચો અને હાઉ યુનિટ વધુ. યોક ઇન્ડેક્સ જરદીની ઊંચાઈ ÷ વ્યાસ છે, અને કેન્ડલિંગમાં ઈંડું તોડ્યા વગર પ્રકાશથી તપાસાય છે.","exam":"તેલંગાણા 2022"},{"n":15,"q":"સોડિયમ સિલિકેટથી ઈંડાં સાચવવાની પદ્ધતિ કઈ?","o":["ઉષ્મીય પ્રક્રિયા","વોટર ગ્લાસ પદ્ધતિ","ચૂનાથી સીલ કરવું","તેલનું આવરણ"],"a":1,"exp":"આ વોટર ગ્લાસ પદ્ધતિ છે; સોડિયમ સિલિકેટના દ્રાવણને જ 'વોટર ગ્લાસ' કહે છે. તે કવચનાં છિદ્રોમાં સિલિકા જમાવી દે છે, એટલે અંદરથી CO₂ અને ભેજ ઊડી જતાં નથી. ચૂનાનું પાણી અને ખનિજ તેલનું આવરણ જુદી પદ્ધતિઓ છે.","exam":"કેરળ 2020"},{"n":16,"q":"ઈંડાંનાં કવચ પટલ શેનાં બનેલાં છે?","o":["પ્રોટીન, પોલિસેકેરાઇડ","લિપિડ, પોલિસેકેરાઇડ","પ્રોટીન, લિપિડ","લિપિડ, એમિનો એસિડ"],"a":0,"exp":"કવચ પટલ પ્રોટીન અને પોલિસેકેરાઇડનાં બનેલાં છે. બહારનો અને અંદરનો પટલ કેરાટિન જેવા પ્રોટીન તંતુ અને પોલિસેકેરાઇડ (ગ્લાયકોપ્રોટીન)ની જાળી છે. આ જાળી ગળણીની જેમ બેક્ટેરિયાને અંદર જતાં રોકે છે.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":17,"q":"ઈંડાંનો સફેદ ભાગ મુખ્યત્વે શેમાં સમૃદ્ધ છે?","o":["કાર્બોહાઇડ્રેટ","ખનિજ","પ્રોટીન","આમાંથી એક પણ નહીં"],"a":2,"exp":"સફેદ ભાગ મુખ્યત્વે પ્રોટીનથી સમૃદ્ધ છે. તેમાં આશરે 88% પાણી છે, અને બાકીના ઘન ભાગમાં મોટે ભાગે પ્રોટીન (10–11%: ઓવાલ્બ્યુમિન, કોનાલ્બ્યુમિન, ઓવોમ્યુકોઇડ વગેરે) છે. ચરબી લગભગ નથી અને કાર્બોહાઇડ્રેટ આશરે 0.5–1% જ છે.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":18,"q":"ઈંડાંનું પાશ્ચરાઇઝેશન કયા તાપમાને કરવું?","o":["60–62 °C","60–65 °C","40–50 °C","70–75 °C"],"a":0,"exp":"સાચો જવાબ 60–62 °C છે. આખા પ્રવાહી ઈંડાંને આ તાપમાને 3.5–4 મિનિટ રાખવાથી સાલ્મોનેલા મરે છે, પણ પ્રોટીન જામતું નથી. 65 °C આસપાસ સફેદ ભાગ જામવા લાગે છે, તેથી 60–65 °C અને 70–75 °C યોગ્ય નથી; 40–50 °C તો જીવાણુ મારવા માટે બહુ ઓછું છે.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":19,"q":"ઈંડાંનો બગાડ કરતી ફૂગમાં કઈ પ્રજાતિઓ (species) આવે છે?","o":["Cladosporium","Mucor","Thamnidium","ઉપરના બધા"],"a":3,"exp":"ત્રણેય ફૂગ ઈંડાં બગાડે છે, તેથી જવાબ 'ઉપરના બધા'. ભેજવાળી જગ્યાએ ફૂગ કવચનાં છિદ્રોમાંથી અંદર જાય છે: Cladosporium કાળા ડાઘ (black spot), Thamnidium 'વ્હિસ્કર્સ' જેવી રુંવાટી, અને Mucor, Penicillium 'પિન સ્પોટ' ડાઘ કરે છે. બચવા માટે ઈંડાં સૂકી-ઠંડી જગ્યાએ રાખવાં અને તિરાડવાળાં અલગ કરવાં.","exam":"મણિપુર 2014"}]}}};
+
+const $ = id => document.getElementById(id);
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtClock(sec){
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+}
+function fmtQClock(ms){
+  const sec = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function fmtDuration(ms){
+  const sec = ms / 1000;
+  if (sec < 60) return `${sec.toFixed(1)}s`;
+  const m = Math.floor(sec / 60);
+  const r = Math.round(sec % 60);
+  return `${m}m ${String(r).padStart(2,'0')}s`;
+}
+
+let selectedUnitId = null;
+let selectedBatch = 'ALL'; // 'ALL' or index 0,1,2... for 50-question slice
+let activePool = [];       // questions in active test
+let activeUnitObj = null;
+let answers = {};          // idx -> option index (0..3)
+let marked = {};           // idx -> bool
+let qTimesMs = [];         // accumulated ms per question idx
+let pos = 0;
+let submitted = false;
+let testStartMs = 0;
+let qEnterMs = 0;
+let pausedAtMs = null;
+let totalPausedMs = 0;
+let timerHandle = null;
+let reviewResults = [];    // computed result items for filtering
+let activeFilter = 'all';  // 'all' | 'wrong' | 'correct' | 'unattempted'
+let paletteFilter = 'all'; // 'all' | 'unanswered' | 'marked'
+let paletteOpen = false;
+let autoNextTimer = null;
+
+function getUnitQuestions(unitId, chapterFilter){
+  const u = DB.units.find(x => x.id === unitId);
+  if (!u) return [];
+  const chIds = chapterFilter === 'ALL' ? u.chapters : [parseInt(chapterFilter, 10)];
+  const list = [];
+  for (const chId of chIds){
+    const ch = DB.chapters[String(chId)];
+    if (!ch) continue;
+    for (const q of ch.questions){
+      list.push({
+        ch: chId,
+        chTitle: ch.title,
+        origN: q.n,
+        q: q.q,
+        o: q.o,
+        a: q.a,
+        exp: q.exp,
+        exam: q.exam
+      });
+    }
+  }
+  return list;
+}
+
+function showView(name){
+  ['home', 'setup', 'exam', 'result'].forEach(v => $(v).classList.toggle('hidden', v !== name));
+  if (document.body && document.body.classList){
+    document.body.classList.toggle('in-exam', name === 'exam');
+  }
+}
+
+function initHome(){
+  $('subjGrid').innerHTML = DB.units.map(u => {
+    const qs = getUnitQuestions(u.id, 'ALL');
+    const chRange = u.chapters.length === 1
+      ? `પ્રકરણ ${u.chapters[0]}`
+      : `પ્રકરણ ${u.chapters[0]}–${u.chapters[u.chapters.length - 1]}`;
+    return `
+      <button class="subjcard" onclick="openSetup(${u.id})">
+        <span class="utag">${esc(chRange)} · ${u.chapters.length} પ્રકરણ</span>
+        <span class="utitle">${esc(u.title)}</span>
+        <span class="umeta">કુલ ${qs.length} પ્રશ્નો (PYQs)</span>
+      </button>`;
+  }).join('');
+  if (DB.units.length === 1){
+    // Single-subject build opens straight to setup (still keeps back link optional)
+    $('backFromSetup').classList.add('hidden');
+    $('backHome').classList.add('hidden');
+    openSetup(DB.units[0].id);
+  }
+}
+
+function openSetup(unitId){
+  selectedUnitId = unitId;
+  activeUnitObj = DB.units.find(x => x.id === unitId);
+  selectedBatch = 'ALL';
+  $('setupUnitTag').textContent = activeUnitObj.chapters.length === 1
+    ? `પ્રકરણ ${activeUnitObj.chapters[0]}`
+    : `પ્રકરણ ${activeUnitObj.chapters[0]} થી ${activeUnitObj.chapters[activeUnitObj.chapters.length - 1]}`;
+  $('setupTitle').textContent = activeUnitObj.title;
+
+  const chSelect = $('chapterSelect');
+  const fullCount = getUnitQuestions(unitId, 'ALL').length;
+  let optsHtml = `<option value="ALL">બધા પ્રકરણો (${fullCount} પ્રશ્નો)</option>`;
+  for (const cid of activeUnitObj.chapters){
+    const ch = DB.chapters[String(cid)];
+    optsHtml += `<option value="${cid}">પ્રકરણ ${cid}: ${esc(ch.title)} (${ch.questions.length} પ્રશ્નો)</option>`;
+  }
+  chSelect.innerHTML = optsHtml;
+  chSelect.onchange = () => { selectedBatch = 'ALL'; refreshBatchGrid(); };
+
+  refreshBatchGrid();
+  showView('setup');
+  window.scrollTo(0, 0);
+}
+
+function refreshBatchGrid(){
+  const chVal = $('chapterSelect').value;
+  const pool = getUnitQuestions(selectedUnitId, chVal);
+  const total = pool.length;
+  $('setupMeta').textContent = `પસંદ કરેલ વિભાગમાં કુલ ${total} પ્રશ્નો છે.`;
+
+  let html = `<button type="button" class="chip-btn ${selectedBatch==='ALL'?'active':''}" onclick="selectBatch('ALL')">Full Test (${total} પ્રશ્નો)</button>`;
+  if (total > 50){
+    const numBatches = Math.ceil(total / 50);
+    for (let b = 0; b < numBatches; b++){
+      const start = b * 50 + 1;
+      const end = Math.min((b + 1) * 50, total);
+      html += `<button type="button" class="chip-btn ${selectedBatch===b?'active':''}" onclick="selectBatch(${b})">Set ${b + 1}: Q ${start}–${end}</button>`;
+    }
+  }
+  $('batchGrid').innerHTML = html;
+}
+
+function selectBatch(b){
+  selectedBatch = b;
+  refreshBatchGrid();
+}
+
+function shuffleArray(arr){
+  for (let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function flushActiveQuestionTime(){
+  if (submitted || qEnterMs === 0 || pausedAtMs !== null) return;
+  const now = Date.now();
+  qTimesMs[pos] = (qTimesMs[pos] || 0) + Math.max(0, now - qEnterMs);
+  qEnterMs = now;
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!timerHandle || submitted) return;
+  const now = Date.now();
+  if (document.hidden){
+    flushActiveQuestionTime();
+    pausedAtMs = now;
+  } else if (pausedAtMs !== null){
+    totalPausedMs += (now - pausedAtMs);
+    pausedAtMs = null;
+    qEnterMs = now;
+  }
+});
+
+$('startTestBtn').onclick = () => {
+  const chVal = $('chapterSelect').value;
+  let pool = getUnitQuestions(selectedUnitId, chVal);
+  let rangeLabel = `Full Test (${pool.length} પ્રશ્નો)`;
+  if (selectedBatch !== 'ALL' && pool.length > 50){
+    const s = selectedBatch * 50;
+    const e = Math.min(s + 50, pool.length);
+    pool = pool.slice(s, e);
+    rangeLabel = `Set ${selectedBatch + 1} (${s + 1}–${e})`;
+  }
+  if ($('optRandom').checked){
+    pool = shuffleArray([...pool]);
+    rangeLabel += ' · Randomized';
+  }
+  if (!pool.length) return;
+
+  activePool = pool;
+  answers = {};
+  marked = {};
+  qTimesMs = new Array(pool.length).fill(0);
+  pos = 0;
+  submitted = false;
+  pausedAtMs = null;
+  totalPausedMs = 0;
+  testStartMs = Date.now();
+  qEnterMs = testStartMs;
+
+  $('examTitle').textContent = activeUnitObj.title;
+  $('examMeta').textContent = `${pool.length} પ્રશ્નો · ${rangeLabel} · No Time Limit`;
+
+  clearInterval(timerHandle);
+  clearTimeout(autoNextTimer);
+  paletteOpen = false;
+  $('paletteOverlay').classList.add('hidden');
+  updateTimersUI();
+  timerHandle = setInterval(updateTimersUI, 250);
+
+  showView('exam');
+  renderExamQuestion(0, 0);
+  window.scrollTo(0, 0);
+};
+
+function updateTimersUI(){
+  if (submitted) return;
+  const now = pausedAtMs !== null ? pausedAtMs : Date.now();
+  const totalSec = (now - testStartMs - totalPausedMs) / 1000;
+  const curQMs = (qTimesMs[pos] || 0) + (pausedAtMs === null ? Math.max(0, now - qEnterMs) : 0);
+  $('totalTimerDisplay').textContent = fmtClock(totalSec);
+  $('qTimerDisplay').textContent = `⏱ ${fmtQClock(curQMs)}`;
+  $('progress').textContent = `જવાબ: ${Object.keys(answers).length}/${activePool.length}`;
+}
+
+function drawChapterPills(){
+  const curCh = activePool[pos].ch;
+  const seen = [];
+  for (let i = 0; i < activePool.length; i++){
+    if (!seen.some(x => x.ch === activePool[i].ch)){
+      seen.push({ch: activePool[i].ch, firstIdx: i});
+    }
+  }
+  const el = $('sections');
+  if (seen.length <= 1){
+    el.classList.add('hidden');
+    return;
+  }
+  el.classList.remove('hidden');
+  el.innerHTML = seen.map(s =>
+    `<button class="sec ${s.ch===curCh?'active':''}" onclick="jumpTo(${s.firstIdx})">પ્રકરણ ${s.ch}</button>`
+  ).join('');
+  const act = el.querySelector('.sec.active');
+  if (act && act.scrollIntoView) act.scrollIntoView({inline:'center', block:'nearest'});
+}
+
+function drawQStrip(){
+  const strip = $('qStrip');
+  if (!strip) return;
+  const total = activePool.length;
+  // Render a fast window of up to 41 pills centered around pos (instant even for 818 Qs on phone)
+  const half = 20;
+  let start = Math.max(0, pos - half);
+  let end = Math.min(total - 1, start + 40);
+  if (end - start < 40) start = Math.max(0, end - 40);
+
+  let html = '';
+  if (start > 0) html += `<button class="qp" onclick="openPalette()">1…</button>`;
+  for (let i = start; i <= end; i++){
+    const cls = ['qp'];
+    if (answers[i] !== undefined) cls.push('ans');
+    else if (marked[i]) cls.push('mark');
+    if (i === pos) cls.push('cur');
+    html += `<button class="${cls.join(' ')}" data-idx="${i}" onclick="jumpTo(${i})">${i + 1}</button>`;
+  }
+  if (end < total - 1) html += `<button class="qp" onclick="openPalette()">…${total}</button>`;
+  strip.innerHTML = html;
+  const curBtn = strip.querySelector('.qp.cur');
+  if (curBtn && curBtn.scrollIntoView) curBtn.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
+}
+
+function setPaletteFilter(f){
+  paletteFilter = f;
+  drawPalette();
+}
+
+function openPalette(){
+  paletteOpen = true;
+  paletteFilter = 'all';
+  $('paletteOverlay').classList.remove('hidden');
+  drawPalette();
+}
+
+function closePalette(){
+  paletteOpen = false;
+  $('paletteOverlay').classList.add('hidden');
+}
+
+function jumpFromPalette(i){
+  closePalette();
+  jumpTo(i);
+}
+
+function drawPalette(){
+  if (!paletteOpen) return;
+  const total = activePool.length;
+  const ansCount = Object.keys(answers).length;
+  const markCount = Object.keys(marked).filter(k => marked[k]).length;
+  const unansCount = total - ansCount;
+
+  $('paletteTitle').textContent = `પ્રશ્ન નેવિગેટર (${pos + 1} / ${total})`;
+  $('paletteLegend').innerHTML = `
+    <span><i class="dot" style="background:#dcfce7;border-color:#16a34a"></i>જવાબ આપેલ (${ansCount})</span>
+    <span><i class="dot" style="background:#fef3c7;border-color:#d97706"></i>માર્ક (${markCount})</span>
+    <span><i class="dot" style="background:#fff"></i>બાકી (${unansCount})</span>
+  `;
+  $('paletteFilters').innerHTML = `
+    <button class="fbtn ${paletteFilter==='all'?'active':''}" onclick="setPaletteFilter('all')">બધા (${total})</button>
+    <button class="fbtn f-skip ${paletteFilter==='unanswered'?'active':''}" onclick="setPaletteFilter('unanswered')">બાકી (${unansCount})</button>
+    <button class="fbtn f-wrong ${paletteFilter==='marked'?'active':''}" onclick="setPaletteFilter('marked')">★ માર્ક (${markCount})</button>
+  `;
+
+  // Chapter quick-jump inside drawer
+  const seen = [];
+  for (let i = 0; i < total; i++){
+    if (!seen.some(x => x.ch === activePool[i].ch)) seen.push({ch: activePool[i].ch, firstIdx: i});
+  }
+  const dc = $('drawerChapters');
+  if (seen.length > 1){
+    dc.classList.remove('hidden');
+    dc.innerHTML = seen.map(s => `<button class="sec ${s.ch===activePool[pos].ch?'active':''}" onclick="jumpFromPalette(${s.firstIdx})">પ્ર. ${s.ch}</button>`).join('');
+  } else {
+    dc.classList.add('hidden');
+  }
+
+  const btns = [];
+  for (let i = 0; i < total; i++){
+    if (paletteFilter === 'unanswered' && answers[i] !== undefined) continue;
+    if (paletteFilter === 'marked' && !marked[i]) continue;
+    const cls = ['pbtn'];
+    if (answers[i] !== undefined) cls.push('ans');
+    else if (marked[i]) cls.push('mark');
+    if (i === pos) cls.push('cur');
+    btns.push(`<button class="${cls.join(' ')}" onclick="jumpFromPalette(${i})">${i + 1}</button>`);
+  }
+  $('paletteGrid').innerHTML = btns.length ? btns.join('') : `<div class="muted" style="grid-column:1/-1;text-align:center;padding:12px">આ ફિલ્ટરમાં કોઈ પ્રશ્ન નથી.</div>`;
+}
+
+function jumpTo(newPos){
+  if (newPos < 0 || newPos >= activePool.length || newPos === pos) return;
+  clearTimeout(autoNextTimer);
+  const dir = newPos > pos ? 1 : -1;
+  flushActiveQuestionTime();
+  pos = newPos;
+  renderExamQuestion(pos, dir);
+  if (window.scrollY > 60) window.scrollTo(0, 0);
+}
+
+function renderExamQuestion(idx, dir = 0){
+  pos = idx;
+  const item = activePool[pos];
+  drawChapterPills();
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+
+  $('sectionLabel').innerHTML = `પ્રકરણ ${item.ch}: ${esc(item.chTitle)} (મૂળ #${item.origN})`
+    + (item.exam ? `<span class="exam-pill">${esc(item.exam)}</span>` : '');
+  $('qLabel').textContent = `પ્રશ્ન ${pos + 1} / ${activePool.length}`;
+
+  const stage = $('questionStage');
+  if (stage && stage.classList && dir !== 0){
+    stage.classList.remove('anim-next', 'anim-prev');
+    void stage.offsetWidth; // trigger CSS transition cleanly
+    stage.classList.add(dir > 0 ? 'anim-next' : 'anim-prev');
+  }
+
+  $('question').innerHTML = `<div class="qtitle">${esc(item.q)}</div>` + item.o.map((optText, j) => `
+    <label class="opt ${answers[pos]===j ? 'selected' : ''}">
+      <input type="radio" name="answer" value="${j}" ${answers[pos]===j ? 'checked' : ''}>
+      <span><b>${String.fromCharCode(65 + j)}.</b> ${esc(optText)}</span>
+    </label>
+  `).join('');
+
+  $('question').querySelectorAll('input').forEach(inp => {
+    inp.onchange = () => selectOption(parseInt(inp.value, 10));
+  });
+
+  $('prev').disabled = pos === 0;
+  $('markReview').classList.toggle('is-marked', !!marked[pos]);
+  $('saveNext').textContent = pos === activePool.length - 1 ? 'Save & Finish' : 'Save & Next ›';
+  updateTimersUI();
+}
+
+function selectOption(optIdx){
+  if (submitted) return;
+  clearTimeout(autoNextTimer);
+  answers[pos] = optIdx;
+  delete marked[pos];
+  $('question').querySelectorAll('.opt').forEach((lbl, k) => lbl.classList.toggle('selected', k === optIdx));
+  $('question').querySelectorAll('input').forEach((inp, k) => { inp.checked = (k === optIdx); });
+  $('markReview').classList.remove('is-marked');
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+  updateTimersUI();
+  if ($('optAutoNext') && $('optAutoNext').checked && pos < activePool.length - 1){
+    autoNextTimer = setTimeout(() => { if (!submitted) jumpTo(pos + 1); }, 170);
+  }
+}
+
+$('prev').onclick = () => { if (pos > 0) jumpTo(pos - 1); };
+$('clearAns').onclick = () => {
+  clearTimeout(autoNextTimer);
+  delete answers[pos];
+  $('question').querySelectorAll('input').forEach(inp => inp.checked = false);
+  $('question').querySelectorAll('.opt').forEach(lbl => lbl.classList.remove('selected'));
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+  updateTimersUI();
+};
+$('markReview').onclick = () => {
+  marked[pos] = !marked[pos];
+  $('markReview').classList.toggle('is-marked', !!marked[pos]);
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+};
+$('saveNext').onclick = () => {
+  clearTimeout(autoNextTimer);
+  if (pos < activePool.length - 1){
+    jumpTo(pos + 1);
+  } else {
+    if (confirm('આ છેલ્લો પ્રશ્ન છે. શું તમે પરીક્ષા Submit કરવા માંગો છો?')){
+      finishTest();
+    }
+  }
+};
+$('submit').onclick = () => {
+  if (confirm('શું તમે પરીક્ષા અંતિમ રીતે Submit કરવા માંગો છો?')){
+    finishTest();
+  }
+};
+$('openPaletteBtn').onclick = () => openPalette();
+$('closePaletteBtn').onclick = () => closePalette();
+$('paletteOverlay').onclick = (e) => { if (e.target === $('paletteOverlay')) closePalette(); };
+
+// Smooth horizontal touch swipe for phone question navigation
+let touchStartX = 0, touchStartY = 0;
+if ($('questionStage') && $('questionStage').addEventListener){
+  $('questionStage').addEventListener('touchstart', e => {
+    if (!e.changedTouches || !e.changedTouches.length) return;
+    touchStartX = e.changedTouches[0].clientX;
+    touchStartY = e.changedTouches[0].clientY;
+  }, {passive: true});
+  $('questionStage').addEventListener('touchend', e => {
+    if (submitted || !timerHandle || !e.changedTouches || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.8){
+      if (dx < 0 && pos < activePool.length - 1) jumpTo(pos + 1);
+      else if (dx > 0 && pos > 0) jumpTo(pos - 1);
+    }
+  }, {passive: true});
+}
+
+// Desktop keyboard navigation
+document.addEventListener('keydown', e => {
+  if (!timerHandle || submitted || paletteOpen) return;
+  if (e.key === 'ArrowRight' && pos < activePool.length - 1) jumpTo(pos + 1);
+  else if (e.key === 'ArrowLeft' && pos > 0) jumpTo(pos - 1);
+  else if (['1','2','3','4'].includes(e.key)) selectOption(parseInt(e.key, 10) - 1);
+});
+$('backFromSetup').onclick = () => showView('home');
+$('backHome').onclick = () => {
+  clearInterval(timerHandle);
+  timerHandle = null;
+  showView('home');
+  window.scrollTo(0, 0);
+};
+$('retakeSetup').onclick = () => {
+  clearInterval(timerHandle);
+  timerHandle = null;
+  openSetup(selectedUnitId);
+};
+
+function finishTest(){
+  if (submitted) return;
+  clearTimeout(autoNextTimer);
+  closePalette();
+  flushActiveQuestionTime();
+  submitted = true;
+  clearInterval(timerHandle);
+  timerHandle = null;
+
+  const negPenalty = $('optNeg').checked ? 0.25 : 0;
+  let score = 0, correct = 0, wrong = 0, unattempted = 0;
+  let totalTimeMs = 0, correctTimeMs = 0, wrongTimeMs = 0;
+  const letters = ['A', 'B', 'C', 'D'];
+
+  reviewResults = activePool.map((q, idx) => {
+    const uAns = answers[idx];
+    const tMs = qTimesMs[idx] || 0;
+    totalTimeMs += tMs;
+    let status = 'unattempted';
+    if (uAns === undefined){
+      unattempted++;
+    } else if (uAns === q.a){
+      correct++;
+      score += 1;
+      correctTimeMs += tMs;
+      status = 'correct';
+    } else {
+      wrong++;
+      score -= negPenalty;
+      wrongTimeMs += tMs;
+      status = 'wrong';
+    }
+    return { idx, q, uAns, tMs, status, letters };
+  });
+
+  const avgAllMs = activePool.length ? totalTimeMs / activePool.length : 0;
+  const avgCorrectMs = correct ? correctTimeMs / correct : 0;
+  const avgWrongMs = wrong ? wrongTimeMs / wrong : 0;
+  const pct = activePool.length ? ((correct / activePool.length) * 100).toFixed(1) : '0.0';
+
+  $('scoreBox').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div>
+        <div class="tag">${esc(activeUnitObj.title)}</div>
+        <strong style="font-size:26px;color:#142b4a">${score.toFixed(2)} / ${activePool.length}</strong>
+        <span class="muted" style="margin-left:8px;font-weight:700">(${pct}% ચોકસાઈ · Marking: +1 / ${negPenalty ? '−0.25' : '0'})</span>
+      </div>
+      <div class="time-badge" style="font-size:14px;padding:7px 14px">⏱ કુલ સમય: ${fmtDuration(totalTimeMs)}</div>
+    </div>
+    <div class="stat-cards">
+      <div class="stat-box"><div class="stat-val" style="color:#16a34a">${correct}</div><div class="stat-lbl">સાચા (True)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#dc2626">${wrong}</div><div class="stat-lbl">ખોટા (False)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#d97706">${unattempted}</div><div class="stat-lbl">જવાબ વગર</div></div>
+      <div class="stat-box"><div class="stat-val">${fmtDuration(avgAllMs)}</div><div class="stat-lbl">સરેરાશ સમય / પ્રશ્ન</div></div>
+      <div class="stat-box"><div class="stat-val" style="font-size:15px">${correct?fmtDuration(avgCorrectMs):'—'} / ${wrong?fmtDuration(avgWrongMs):'—'}</div><div class="stat-lbl">Avg સાચો / ખોટો</div></div>
+    </div>
+  `;
+
+  activeFilter = 'all';
+  if ($('exportWrongPdfBtn')) $('exportWrongPdfBtn').textContent = `📥 ખોટા પ્રશ્નો PDF ડાઉનલોડ (Wrong · ${wrong})`;
+  if ($('exportAllPdfBtn')) $('exportAllPdfBtn').textContent = `📥 બધા પ્રશ્નો PDF ડાઉનલોડ (All · ${activePool.length})`;
+  renderFilterBar();
+  renderReviewList();
+  showView('result');
+  window.scrollTo(0, 0);
+}
+
+let lastExportState = null;
+
+function makeDefaultPdfName(kindTag){
+  const rawSubj = (activeUnitObj && activeUnitObj.title) ? activeUnitObj.title : (document.title || 'Mock_Test');
+  const chSel = $('chapterSelect') ? $('chapterSelect').value : 'ALL';
+  const chPart = (chSel && chSel !== 'ALL') ? `_Ch${chSel}` : '';
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const clean = s => String(s || '').replace(/[\\/:*?"<>|·()[\],]+/g, ' ').trim().replace(/\s+/g, '_').slice(0, 48);
+  return `${clean(rawSubj)}${chPart}_${clean(kindTag)}_${y}-${m}-${d}.pdf`;
+}
+
+function pdfRoundedRect(ctx, x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+}
+
+function wrapCanvasText(ctx, text, maxW){
+  const lines = [];
+  const paras = String(text ?? '').split(/\r?\n/);
+  for (const para of paras){
+    if (!para.trim()){
+      lines.push('');
+      continue;
+    }
+    const words = para.split(/\s+/);
+    let cur = '';
+    for (const w of words){
+      const test = cur ? (cur + ' ' + w) : w;
+      if (ctx.measureText(test).width <= maxW){
+        cur = test;
+      } else {
+        if (cur){
+          lines.push(cur);
+          cur = '';
+        }
+        if (ctx.measureText(w).width <= maxW){
+          cur = w;
+        } else {
+          let part = '';
+          for (const ch of Array.from(w)){
+            if (ctx.measureText(part + ch).width <= maxW) part += ch;
+            else { if (part) lines.push(part); part = ch; }
+          }
+          cur = part;
+        }
+      }
+    }
+    if (cur) lines.push(cur);
+  }
+  return lines.length ? lines : [''];
+}
+
+function loadCanvasImage(src){
+  return new Promise(resolve => {
+    if (!src || typeof Image === 'undefined'){ resolve(null); return; }
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = () => resolve(null);
+    im.src = src;
+  });
+}
+
+function dataUrlToUint8(dataUrl){
+  const b64 = dataUrl.split(',')[1] || '';
+  const bin = atob(b64);
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+
+function buildPdfBlobFromJpegs(jpegPages){
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const pushStr = s => { const b = enc.encode(s); chunks.push(b); offset += b.length; };
+  const pushBin = b => { chunks.push(b); offset += b.length; };
+
+  pushStr('%PDF-1.4\n');
+  pushBin(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+  const offsets = [0];
+  const objTotal = 2 + jpegPages.length * 3;
+  const kidsRefs = jpegPages.map((_, i) => `${3 + i * 3} 0 R`).join(' ');
+
+  offsets[1] = offset;
+  pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  offsets[2] = offset;
+  pushStr(`2 0 obj\n<< /Type /Pages /Kids [ ${kidsRefs} ] /Count ${jpegPages.length} >>\nendobj\n`);
+
+  for (let i = 0; i < jpegPages.length; i++){
+    const pObj = 3 + i * 3, cObj = 4 + i * 3, iObj = 5 + i * 3;
+    const pg = jpegPages[i];
+    const cBytes = enc.encode('q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n');
+    offsets[pObj] = offset;
+    pushStr(`${pObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${iObj} 0 R >> >> /Contents ${cObj} 0 R >>\nendobj\n`);
+    offsets[cObj] = offset;
+    pushStr(`${cObj} 0 obj\n<< /Length ${cBytes.length} >>\nstream\n`);
+    pushBin(cBytes);
+    pushStr('\nendstream\nendobj\n');
+    offsets[iObj] = offset;
+    pushStr(`${iObj} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.bytes.length} >>\nstream\n`);
+    pushBin(pg.bytes);
+    pushStr('\nendstream\nendobj\n');
+  }
+
+  const xrefPos = offset;
+  pushStr(`xref\n0 ${objTotal + 1}\n0000000000 65535 f \n`);
+  for (let id = 1; id <= objTotal; id++){
+    pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
+  }
+  pushStr(`trailer\n<< /Size ${objTotal + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`);
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
+function triggerBlobDownload(blob, filename){
+  if (typeof navigator !== 'undefined' && typeof navigator.msSaveOrOpenBlob === 'function'){
+    navigator.msSaveOrOpenBlob(blob, filename);
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    if (a.parentNode) a.parentNode.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 60000);
+}
+
+async function generateAndDownloadPdf(items, title, metaLine, filename, btnEl){
+  const origBtnTxt = btnEl ? btnEl.textContent : '';
+  if (btnEl){ btnEl.disabled = true; btnEl.textContent = `⏳ PDF તૈયાર થઈ રહી છે (0/${items.length})...`; }
+  try {
+    if (typeof document.createElement !== 'function' || typeof Blob === 'undefined' || typeof TextEncoder === 'undefined' || typeof atob !== 'function'){
+      throw new Error('Canvas/Blob API unavailable');
+    }
+    const canvas = document.createElement('canvas');
+    if (!canvas || typeof canvas.getContext !== 'function') throw new Error('Canvas unsupported');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('2D context unsupported');
+
+    const W = 1240, H = 1754, M = 44, CW = W - 2 * M;
+    const FONT_BASE = "'Noto Sans Gujarati','Nirmala UI','Shruti',Arial,sans-serif";
+    canvas.width = W; canvas.height = H;
+
+    const jpegPages = [];
+    let pageNum = 1;
+    let curY = M;
+
+    const startPage = (isFirst) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      if (isFirst){
+        pdfRoundedRect(ctx, M, M, CW, 86, 10);
+        ctx.fillStyle = '#142b4a';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold 24px ${FONT_BASE}`;
+        ctx.fillText(title, M + 18, M + 36, CW - 36);
+        ctx.font = `16px ${FONT_BASE}`;
+        ctx.fillStyle = '#dbeafe';
+        ctx.fillText(metaLine, M + 18, M + 66, CW - 36);
+        curY = M + 102;
+      } else {
+        ctx.fillStyle = '#475569';
+        ctx.font = `bold 15px ${FONT_BASE}`;
+        ctx.fillText(title, M, M + 18, CW - 140);
+        ctx.textAlign = 'right';
+        ctx.fillText(`પાનું ${pageNum}`, W - M, M + 18);
+        ctx.textAlign = 'left';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(M, M + 28); ctx.lineTo(W - M, M + 28); ctx.stroke();
+        curY = M + 42;
+      }
+    };
+
+    const flushPage = () => {
+      jpegPages.push({ w: W, h: H, bytes: dataUrlToUint8(canvas.toDataURL('image/jpeg', 0.88)) });
+      pageNum++;
+      startPage(false);
+    };
+
+    startPage(true);
+
+    for (let idxItem = 0; idxItem < items.length; idxItem++){
+      if (btnEl && idxItem % 4 === 0){
+        btnEl.textContent = `⏳ PDF તૈયાર થઈ રહી છે (${idxItem + 1}/${items.length})...`;
+        await new Promise(r => setTimeout(r, 0));
+      }
+      const it = items[idxItem];
+      const { q, uAns, tMs, status, letters } = it;
+      const numLabel = (typeof it.idx === 'number') ? (it.idx + 1) : (idxItem + 1);
+      const isAnsRight = j => (typeof isCorrectAns === 'function')
+        ? isCorrectAns(q, j)
+        : (Array.isArray(q.a) ? q.a.includes(j) : j === q.a);
+      const corrLbl = (typeof correctLetters === 'function')
+        ? correctLetters(q, letters)
+        : (Array.isArray(q.a) ? q.a : [q.a]).map(i => letters[i]).join(' / ');
+
+      const qImgObj = await loadCanvasImage(q.img);
+      const sImgObj = await loadCanvasImage(q.simg);
+
+      // Measure sections cleanly
+      const pad = 16;
+      const innerW = CW - pad * 2 - 6;
+      const qImgDim = qImgObj ? (() => {
+        const s = Math.min(1.65, (innerW - 24) / qImgObj.naturalWidth, 390 / qImgObj.naturalHeight);
+        return { w: Math.round(qImgObj.naturalWidth * s), h: Math.round(qImgObj.naturalHeight * s) };
+      })() : null;
+      const sImgDim = sImgObj ? (() => {
+        const s = Math.min(1.65, (innerW - 28) / sImgObj.naturalWidth, 400 / sImgObj.naturalHeight);
+        return { w: Math.round(sImgObj.naturalWidth * s), h: Math.round(sImgObj.naturalHeight * s) };
+      })() : null;
+
+      ctx.font = `bold 21px ${FONT_BASE}`;
+      const stemLines = wrapCanvasText(ctx, q.q || '', innerW - 22);
+      const stemBoxH = 14 + stemLines.length * 29 + (qImgDim ? qImgDim.h + 14 : 0) + 10;
+
+      ctx.font = `19px ${FONT_BASE}`;
+      const optLayouts = q.o.map((oText, j) => {
+        const tag = isAnsRight(j) ? '  [✔ સાચો]' : (uAns === j ? '  [✘ તમારો]' : '');
+        const lines = wrapCanvasText(ctx, `${letters[j]}. ${oText}${tag}`, innerW - 24);
+        const h = Math.max(36, 12 + lines.length * 26 + 6);
+        return { lines, h, right: isAnsRight(j), userWrong: (!isAnsRight(j) && uAns === j) };
+      });
+      const optsTotalH = optLayouts.reduce((s, o) => s + o.h + 6, 0);
+
+      ctx.font = `18px ${FONT_BASE}`;
+      const expLines = wrapCanvasText(ctx, q.exp || 'સમજૂતી ઉપલબ્ધ નથી.', innerW - 28);
+      const wrongHdrH = (status === 'wrong') ? 26 : 0;
+      const expBoxH = 38 + wrongHdrH + expLines.length * 25 + (sImgDim ? sImgDim.h + 14 : 0) + 12;
+
+      const hdrRowH = 32;
+      const totalCardH = pad + hdrRowH + 8 + stemBoxH + 10 + optsTotalH + 6 + expBoxH + pad;
+
+      const pageMinY = (pageNum === 1 ? M + 102 : M + 42);
+      if (curY + totalCardH > H - M && curY > pageMinY + 10){
+        flushPage();
+      }
+
+      // Draw card frame & status stripe
+      let stripeCol = '#d97706';
+      let statusTxt = '− Not Attempted';
+      if (status === 'correct'){ stripeCol = '#16a34a'; statusTxt = '✔ True (સાચો)'; }
+      else if (status === 'wrong'){ stripeCol = '#dc2626'; statusTxt = '✘ False (ખોટો)'; }
+      else if (status === 'study'){ stripeCol = '#16a34a'; statusTxt = `✔ સાચો: ${corrLbl}`; }
+
+      const cardTop = curY;
+      pdfRoundedRect(ctx, M, cardTop, CW, totalCardH, 10);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = stripeCol;
+      ctx.fillRect(M, cardTop + 4, 6, totalCardH - 8);
+
+      let y = cardTop + pad;
+      const lx = M + 18;
+      // Top metadata row
+      ctx.fillStyle = '#142b4a';
+      ctx.font = `bold 20px ${FONT_BASE}`;
+      const headLeft = `પ્રશ્ન ${numLabel}  [પ્રકરણ ${q.ch} · #${q.origN}]` + (q.exam ? `  ·  ${q.exam}` : '');
+      ctx.fillText(headLeft, lx, y + 20, innerW - 260);
+      ctx.textAlign = 'right';
+      const tStr = (status !== 'study' && typeof tMs === 'number') ? `⏱ ${fmtDuration(tMs)}   ` : '';
+      ctx.font = `bold 17px ${FONT_BASE}`;
+      ctx.fillStyle = stripeCol;
+      ctx.fillText(`${tStr}${statusTxt}`, M + CW - pad, y + 20);
+      ctx.textAlign = 'left';
+      y += hdrRowH + 8;
+
+      // Stem box
+      pdfRoundedRect(ctx, lx, y, innerW, stemBoxH, 8);
+      ctx.fillStyle = '#f8faff';
+      ctx.fill();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `bold 21px ${FONT_BASE}`;
+      let sy = y + 29;
+      for (const ln of stemLines){ ctx.fillText(ln, lx + 12, sy); sy += 29; }
+      if (qImgObj && qImgDim){
+        const ix = lx + Math.round((innerW - qImgDim.w) / 2);
+        ctx.drawImage(qImgObj, ix, sy - 6, qImgDim.w, qImgDim.h);
+      }
+      y += stemBoxH + 10;
+
+      // Options
+      ctx.font = `19px ${FONT_BASE}`;
+      for (const ol of optLayouts){
+        pdfRoundedRect(ctx, lx, y, innerW, ol.h, 7);
+        if (ol.right){ ctx.fillStyle = '#ecfdf3'; ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2; }
+        else if (ol.userWrong){ ctx.fillStyle = '#fff1f2'; ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2; }
+        else { ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#dbe3ed'; ctx.lineWidth = 1; }
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = ol.right ? '#14532d' : (ol.userWrong ? '#7f1d1d' : '#1e293b');
+        let oy = y + 25;
+        for (const ln of ol.lines){ ctx.fillText(ln, lx + 12, oy); oy += 26; }
+        y += ol.h + 6;
+      }
+      y += 4;
+
+      // Explanation box
+      pdfRoundedRect(ctx, lx, y, innerW, expBoxH, 8);
+      ctx.fillStyle = status === 'wrong' ? '#fff8f8' : '#f8faff';
+      ctx.fill();
+      ctx.fillStyle = status === 'wrong' ? '#dc2626' : '#1d5fa7';
+      ctx.fillRect(lx, y + 3, 5, expBoxH - 6);
+      let ey = y + 24;
+      if (status === 'wrong'){
+        ctx.fillStyle = '#991b1b';
+        ctx.font = `bold 16px ${FONT_BASE}`;
+        ctx.fillText(`તમારો વિકલ્પ: ${letters[uAns]}  ·  સાચો વિકલ્પ: ${corrLbl}`, lx + 14, ey);
+        ey += 26;
+      }
+      ctx.fillStyle = status === 'wrong' ? '#b91c1c' : '#1d5fa7';
+      ctx.font = `bold 18px ${FONT_BASE}`;
+      ctx.fillText(status === 'wrong' ? '💡 ખોટા જવાબની સમજૂતી' : '💡 સમજૂતી (Solution)', lx + 14, ey);
+      ey += 26;
+      ctx.fillStyle = '#1e293b';
+      ctx.font = `18px ${FONT_BASE}`;
+      for (const ln of expLines){ ctx.fillText(ln, lx + 14, ey); ey += 25; }
+      if (sImgObj && sImgDim){
+        const sx = lx + Math.round((innerW - sImgDim.w) / 2);
+        ctx.drawImage(sImgObj, sx, ey - 4, sImgDim.w, sImgDim.h);
+      }
+
+      curY = cardTop + totalCardH + 14;
+      if (curY > H - M && idxItem < items.length - 1){
+        flushPage();
+      }
+    }
+
+    jpegPages.push({ w: W, h: H, bytes: dataUrlToUint8(canvas.toDataURL('image/jpeg', 0.88)) });
+    const pdfBlob = buildPdfBlobFromJpegs(jpegPages);
+    triggerBlobDownload(pdfBlob, filename);
+    if (btnEl){
+      btnEl.textContent = `✔ ડાઉનલોડ થઈ (${filename})`;
+      setTimeout(() => { btnEl.textContent = origBtnTxt; btnEl.disabled = false; }, 3500);
+    }
+    return pdfBlob;
+  } catch (err) {
+    if (btnEl){ btnEl.textContent = origBtnTxt; btnEl.disabled = false; }
+    // Graceful fallback to OS Save-as-PDF Print dialog with default filename pre-set
+    const oldTitle = document.title;
+    document.title = filename.replace(/\.pdf$/i, '');
+    if (typeof window !== 'undefined' && typeof window.print === 'function'){
+      window.print();
+    }
+    setTimeout(() => { document.title = oldTitle; }, 1000);
+    return null;
+  }
+}
+
+function buildPrintCardHtml(item, numLabel){
+  const { q, uAns, tMs, status, letters } = item;
+  const isAnsRight = j => (typeof isCorrectAns === 'function')
+    ? isCorrectAns(q, j)
+    : (Array.isArray(q.a) ? q.a.includes(j) : j === q.a);
+  const corrLbl = (typeof correctLetters === 'function')
+    ? correctLetters(q, letters)
+    : (Array.isArray(q.a) ? q.a : [q.a]).map(i => letters[i]).join(' / ');
+
+  let cardCls = 'card-skip';
+  let badgeHtml = `<span class="solution-status not-attempted">− Not Attempted</span>`;
+  if (status === 'correct'){
+    cardCls = 'card-correct';
+    badgeHtml = `<span class="solution-status correct-answer">✔ True (સાચો)</span>`;
+  } else if (status === 'wrong'){
+    cardCls = 'card-wrong';
+    badgeHtml = `<span class="solution-status wrong-answer">✘ False (ખોટો)</span>`;
+  } else if (status === 'study'){
+    cardCls = 'card-correct';
+    badgeHtml = `<span class="solution-status correct-answer">✔ સાચો જવાબ: ${corrLbl}</span>`;
+  }
+
+  const optsHtml = q.o.map((oText, j) => {
+    let cls = 'solution-option';
+    if (isAnsRight(j)) cls += ' correct';
+    else if (uAns === j) cls += ' user-incorrect';
+    return `<div class="${cls}" data-option="${letters[j]}">${esc(oText)}</div>`;
+  }).join('');
+
+  const wrongCallout = status === 'wrong'
+    ? `<div class="wrong-callout">તમારો પસંદ કરેલ વિકલ્પ: ${letters[uAns]} · સાચો વિકલ્પ: ${corrLbl}</div><br>`
+    : '';
+  const expTitle = status === 'wrong'
+    ? '💡 ખોટા જવાબની સમજૂતી (Why Wrong / Explanation)'
+    : '💡 સમજૂતી (Solution Explanation)';
+  const expClass = status === 'wrong' ? 'solution-explanation wrong-exp' : 'solution-explanation';
+  const timeBadge = (status !== 'study' && typeof tMs === 'number')
+    ? `<span class="time-badge">⏱ ${fmtDuration(tMs)}</span>`
+    : '';
+
+  return `
+    <article class="print-card ${cardCls}">
+      <div class="sol-top">
+        <div>
+          <b>પ્રશ્ન ${numLabel}</b>
+          <span class="muted" style="font-size:11.5px;margin-left:6px">[પ્રકરણ ${q.ch} · મૂળ #${q.origN}]</span>
+          ${q.exam ? `<span class="exam-pill">${esc(q.exam)}</span>` : ''}
+        </div>
+        <div class="sol-badges">
+          ${timeBadge}
+          ${badgeHtml}
+        </div>
+      </div>
+      <div class="solution-question">${esc(q.q)}${q.img ? `<div class="q-img-wrap"><img class="q-img" src="${q.img}" alt="પ્રશ્ન આકૃતિ"></div>` : ''}</div>
+      <div>${optsHtml}</div>
+      <div class="${expClass}">
+        ${wrongCallout}
+        <h6>${expTitle}</h6>
+        <div class="solution-explanation-content">${esc(q.exp || 'સમજૂતી ઉપલબ્ધ નથી.')}</div>
+        ${q.simg ? `<div class="q-img-wrap"><img class="q-img" src="${q.simg}" alt="સમજૂતી આકૃતિ"></div>` : ''}
+      </div>
+    </article>
+  `;
+}
+
+function triggerPrintArea(title, metaText, cardsHtml, defaultFilename){
+  const area = $('printArea');
+  if (!area) return;
+  area.innerHTML = `
+    <div class="print-sheet-hdr">
+      <h2>${esc(title)}</h2>
+      <div class="print-sheet-meta">${esc(metaText)}</div>
+    </div>
+    ${cardsHtml}
+  `;
+  lastExportState = { title, metaText, cardsHtml, filename: defaultFilename || 'Mock_Test_Revision.pdf' };
+}
+
+function runPrintDialog(){
+  if (!lastExportState && reviewResults && reviewResults.length){
+    const html = reviewResults.map(it => buildPrintCardHtml(it, it.idx + 1)).join('');
+    triggerPrintArea('સંપૂર્ણ રિવિઝન PDF', 'Save as PDF દ્વારા સેવ કરો', html, makeDefaultPdfName('Revision'));
+  }
+  const oldTitle = document.title;
+  if (lastExportState && lastExportState.filename){
+    document.title = lastExportState.filename.replace(/\.pdf$/i, '');
+  }
+  if (typeof window !== 'undefined' && typeof window.print === 'function'){
+    window.print();
+  }
+  setTimeout(() => { document.title = oldTitle; }, 1000);
+}
+
+function exportRevisionPDF(mode){
+  if (!reviewResults || !reviewResults.length) return;
+  const items = mode === 'wrong'
+    ? reviewResults.filter(r => r.status === 'wrong')
+    : reviewResults;
+  if (mode === 'wrong' && !items.length){
+    if (typeof alert === 'function'){
+      alert('આ ટેસ્ટમાં એક પણ ખોટો પ્રશ્ન નથી! બધા પ્રશ્નો જોવા માટે "બધા પ્રશ્નો PDF" પસંદ કરો.');
+    }
+    return;
+  }
+  const modeTitle = mode === 'wrong'
+    ? 'ખોટા પ્રશ્નો — રિવિઝન PDF (Wrong Questions Revision)'
+    : 'તમામ પ્રશ્નો અને સમજૂતી — સંપૂર્ણ રિવિઝન PDF (All Questions)';
+  const subjName = activeUnitObj ? activeUnitObj.title : 'Mock Test';
+  const metaLine = `${subjName} · કુલ પ્રશ્નો: ${items.length} · તારીખ: ${new Date().toLocaleDateString()}`;
+  const html = items.map(it => buildPrintCardHtml(it, it.idx + 1)).join('');
+  const fname = makeDefaultPdfName(mode === 'wrong' ? 'Wrong_Revision' : 'All_Revision');
+  triggerPrintArea(modeTitle, metaLine, html, fname);
+  const btn = mode === 'wrong' ? $('exportWrongPdfBtn') : $('exportAllPdfBtn');
+  return generateAndDownloadPdf(items, modeTitle, metaLine, fname, btn);
+}
+
+function exportSetupPDF(){
+  const chVal = $('chapterSelect').value;
+  let pool = getUnitQuestions(selectedUnitId, chVal);
+  let rangeLabel = `Full (${pool.length} પ્રશ્નો)`;
+  let batchTag = 'Full';
+  if (selectedBatch !== 'ALL' && pool.length > 50){
+    const s = selectedBatch * 50;
+    const e = Math.min(s + 50, pool.length);
+    pool = pool.slice(s, e);
+    rangeLabel = `Set ${selectedBatch + 1} (${s + 1}–${e})`;
+    batchTag = `Set${selectedBatch + 1}`;
+  }
+  if ($('optRandom') && $('optRandom').checked){
+    pool = shuffleArray([...pool]);
+    rangeLabel += ' · Randomized';
+  }
+  if (!pool.length) return;
+  const letters = ['A', 'B', 'C', 'D'];
+  const subjName = activeUnitObj ? activeUnitObj.title : 'Mock Test';
+  const metaLine = `${subjName} · ${rangeLabel} · જવાબ અને સમજૂતી સહિત રિવિઝન PDF · તારીખ: ${new Date().toLocaleDateString()}`;
+  const items = pool.map((q, i) => ({ idx: i, q, uAns: undefined, tMs: null, status: 'study', letters }));
+  const html = items.map((it, i) => buildPrintCardHtml(it, i + 1)).join('');
+  const fname = makeDefaultPdfName(`${batchTag}_Revision`);
+  triggerPrintArea(`${subjName} — Revision PDF`, metaLine, html, fname);
+  return generateAndDownloadPdf(items, `${subjName} — Revision PDF`, metaLine, fname, $('exportSetupPdfBtn'));
+}
+
+if ($('exportWrongPdfBtn')) $('exportWrongPdfBtn').onclick = () => exportRevisionPDF('wrong');
+if ($('exportAllPdfBtn')) $('exportAllPdfBtn').onclick = () => exportRevisionPDF('all');
+if ($('exportSetupPdfBtn')) $('exportSetupPdfBtn').onclick = () => exportSetupPDF();
+if ($('printFallbackBtn')) $('printFallbackBtn').onclick = () => runPrintDialog();
+
+function setResultFilter(f){
+  activeFilter = f;
+  renderFilterBar();
+  renderReviewList();
+}
+
+function renderFilterBar(){
+  const cAll = reviewResults.length;
+  const cWrong = reviewResults.filter(r => r.status === 'wrong').length;
+  const cTrue = reviewResults.filter(r => r.status === 'correct').length;
+  const cSkip = reviewResults.filter(r => r.status === 'unattempted').length;
+  $('filterBar').innerHTML = `
+    <button class="fbtn ${activeFilter==='all'?'active':''}" onclick="setResultFilter('all')">બધા (All) · ${cAll}</button>
+    <button class="fbtn f-wrong ${activeFilter==='wrong'?'active':''}" onclick="setResultFilter('wrong')">ખોટા (False) · ${cWrong}</button>
+    <button class="fbtn f-true ${activeFilter==='correct'?'active':''}" onclick="setResultFilter('correct')">સાચા (True) · ${cTrue}</button>
+    <button class="fbtn f-skip ${activeFilter==='unattempted'?'active':''}" onclick="setResultFilter('unattempted')">જવાબ વગર (Not Attempted) · ${cSkip}</button>
+  `;
+}
+
+function renderReviewList(){
+  const items = activeFilter === 'all'
+    ? reviewResults
+    : reviewResults.filter(r => r.status === activeFilter);
+
+  if (!items.length){
+    $('review').innerHTML = `<div class="panel" style="text-align:center;color:#64748b">આ ફિલ્ટરમાં કોઈ પ્રશ્ન નથી.</div>`;
+    return;
+  }
+
+  $('review').innerHTML = items.map(item => {
+    const { idx, q, uAns, tMs, status, letters } = item;
+    let cardCls = 'card-skip';
+    let badgeHtml = `<span class="solution-status not-attempted">− Not Attempted</span>`;
+    if (status === 'correct'){
+      cardCls = 'card-correct';
+      badgeHtml = `<span class="solution-status correct-answer">✔ True (સાચો જવાબ)</span>`;
+    } else if (status === 'wrong'){
+      cardCls = 'card-wrong';
+      badgeHtml = `<span class="solution-status wrong-answer">✘ False (ખોટો જવાબ)</span>`;
+    }
+
+    const optsHtml = q.o.map((oText, j) => {
+      let cls = 'solution-option';
+      if (j === q.a) cls += ' correct';
+      else if (uAns === j && j !== q.a) cls += ' user-incorrect';
+      return `<div class="${cls}" data-option="${letters[j]}">${esc(oText)}</div>`;
+    }).join('');
+
+    const wrongCallout = status === 'wrong'
+      ? `<div class="wrong-callout">તમારો પસંદ કરેલ વિકલ્પ: ${letters[uAns]} · સાચો વિકલ્પ: ${letters[q.a]}</div><br>`
+      : '';
+
+    const expTitle = status === 'wrong'
+      ? '💡 ખોટા જવાબની સમજૂતી (Why Wrong / Explanation)'
+      : '💡 સમજૂતી (Solution Explanation)';
+
+    const expClass = status === 'wrong' ? 'solution-explanation wrong-exp' : 'solution-explanation';
+
+    return `
+      <article class="solution-card ${cardCls}">
+        <div class="sol-top">
+          <div>
+            <b>પ્રશ્ન ${idx + 1}</b>
+            <span class="muted" style="font-size:12px;margin-left:6px">[પ્રકરણ ${q.ch} · મૂળ #${q.origN}]</span>
+            ${q.exam ? `<span class="exam-pill">${esc(q.exam)}</span>` : ''}
+          </div>
+          <div class="sol-badges">
+            <span class="time-badge">⏱ ${fmtDuration(tMs)}</span>
+            ${badgeHtml}
+          </div>
+        </div>
+        <div class="solution-question">${esc(q.q)}</div>
+        <div>${optsHtml}</div>
+        <div class="${expClass}">
+          ${wrongCallout}
+          <h6>${expTitle}</h6>
+          <div class="solution-explanation-content">${esc(q.exp || 'સમજૂતી ઉપલબ્ધ નથી.')}</div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+initHome();
+</script>
+</body>
+</html>

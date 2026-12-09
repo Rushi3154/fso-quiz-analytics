@@ -1,0 +1,1512 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>એકમ 5 · સંરક્ષણ, પેકેજિંગ અને સંગ્રહ</title>
+<style>
+:root{
+  --navy:#142b4a;
+  --primary:#1d5fa7;
+  --primary-soft:#eaf2fc;
+  --border:#dce3ec;
+  --bg:#f3f6fa;
+  --text:#172334;
+  --muted:#64748b;
+  --green:#16a34a;
+  --green-bg:#ecfdf3;
+  --red:#dc2626;
+  --red-bg:#fff1f2;
+  --amber:#d97706;
+  --amber-bg:#fffbeb;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,'Noto Sans Gujarati','Nirmala UI',sans-serif;color:var(--text);background:var(--bg);line-height:1.5;-webkit-tap-highlight-color:transparent}
+button,label,select,input{touch-action:manipulation}
+body.in-exam .top{display:none}
+body.in-exam .foot{display:none}
+body.in-exam{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.top{background:var(--navy);color:#fff;padding:15px 18px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.top h1{font-size:20px;margin:0 0 4px;line-height:1.3}
+.top p{font-size:13px;margin:0;opacity:.88}
+.wrap{max-width:1000px;margin:0 auto;padding:12px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 1px 4px rgba(15,23,42,.04)}
+.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+
+/* Home subject grid (GSSSB reference style) */
+.subjgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.subjcard{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:14px;text-align:left;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:6px;min-height:84px}
+.subjcard:hover,.subjcard:active{background:var(--primary-soft);border-color:var(--primary)}
+.subjcard .utag{font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.3px}
+.subjcard .utitle{font-size:15px;font-weight:700;color:#142b4a;line-height:1.4}
+.subjcard .umeta{font-size:12px;color:var(--muted);margin-top:auto}
+
+/* Setup screen */
+.setup-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px}
+.setup-group{margin:14px 0}
+.setup-label{display:block;font-weight:700;font-size:14px;color:#142b4a;margin-bottom:8px}
+.select-box{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;font-family:inherit;background:#fff;color:var(--text)}
+.batch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:6px}
+.chip-btn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:11px 10px;font-size:13px;font-weight:700;color:#1d3554;cursor:pointer;text-align:center;transition:.15s;min-height:44px}
+.chip-btn:hover{background:var(--primary-soft)}
+.chip-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.toggle-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.chk-card{display:flex;align-items:center;gap:10px;border:1px solid #cbd5e1;border-radius:9px;padding:11px 13px;cursor:pointer;background:#fafcff;font-size:14px;font-weight:700;min-height:46px}
+.chk-card input{width:18px;height:18px;accent-color:var(--primary)}
+
+/* Sticky compact Exam Topbar */
+.exam-sticky{position:sticky;top:0;z-index:40;background:#142b4a;color:#fff;margin:-12px -12px 10px;padding:10px 14px;box-shadow:0 2px 10px rgba(15,23,42,.18)}
+.exam-top-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.exam-top-left{min-width:0;flex:1}
+.exam-top-title{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exam-top-sub{font-size:11px;opacity:.85;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.exam-top-right{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.timer{font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);padding:5px 9px;border-radius:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qtimer{font-size:12px;font-weight:800;color:#bbf7d0;background:rgba(22,163,74,.25);border:1px solid rgba(134,239,172,.35);padding:5px 8px;border-radius:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top-icon-btn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:7px 11px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px;white-space:nowrap}
+.top-submit-btn{border:0;background:#dc2626;color:#fff;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:800;cursor:pointer;min-height:36px;white-space:nowrap}
+
+/* Horizontal quick question strip + chapter pills */
+.qstrip-bar{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}
+.qstrip{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;flex:1;padding:2px 0}
+.qstrip::-webkit-scrollbar{display:none}
+.qp{flex:0 0 auto;min-width:34px;height:32px;padding:0 8px;border-radius:7px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#e2e8f0;font-size:12px;font-weight:700;cursor:pointer}
+.qp.ans{background:#16a34a;border-color:#22c55e;color:#fff}
+.qp.mark{background:#d97706;border-color:#f59e0b;color:#fff}
+.qp.cur{background:#fff;color:#142b4a;border-color:#fff;box-shadow:0 0 0 2px #60a5fa}
+
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sections{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
+.sec{white-space:nowrap;border:1px solid #cbd5e1;border-radius:20px;background:#fff;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;color:#1d3554}
+.sec.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* Question card + seamless transition */
+.q-stage{position:relative;overflow:hidden}
+@keyframes qSlideNext{from{opacity:.35;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes qSlidePrev{from{opacity:.35;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+.anim-next{animation:qSlideNext .16s cubic-bezier(.2,.8,.2,1)}
+.anim-prev{animation:qSlidePrev .16s cubic-bezier(.2,.8,.2,1)}
+
+.tag{font-size:12px;color:#475569;font-weight:700}
+.exam-pill{display:inline-block;background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;margin-left:6px}
+.qtitle{font-size:17px;font-weight:700;line-height:1.6;white-space:pre-wrap;margin:10px 0 14px;color:#0f172a}
+.opt{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1.5px solid #dbe3ed;border-radius:10px;margin:9px 0;line-height:1.5;cursor:pointer;transition:background .1s,border-color .1s,transform .08s;min-height:50px;background:#fff}
+.opt:hover{background:#f8fbff;border-color:#93c5fd}
+.opt:active{transform:scale(.992)}
+.opt.selected{border-color:var(--primary);background:#edf5ff;box-shadow:inset 4px 0 0 var(--primary)}
+.opt input{margin-top:4px;width:17px;height:17px;accent-color:var(--primary);flex-shrink:0}
+.swipe-hint{font-size:11px;color:#94a3b8;text-align:center;margin-top:8px}
+
+/* Sticky Bottom Action Bar for thumb-first phone control */
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;z-index:45;background:#fff;border-top:1px solid #cbd5e1;box-shadow:0 -3px 14px rgba(15,23,42,.08);padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+.bottom-inner{max-width:1000px;margin:0 auto;display:flex;gap:7px;align-items:center}
+.bbtn{border:0;border-radius:9px;padding:12px 12px;font-weight:800;font-size:14px;cursor:pointer;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;transition:transform .08s}
+.bbtn:active{transform:scale(.97)}
+.bbtn:disabled{opacity:.42;cursor:not-allowed}
+.bbtn-prev{background:#e7edf5;color:#1d3554;flex:1}
+.bbtn-clear{background:#f1f5f9;color:#475569;padding:12px 11px}
+.bbtn-mark{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:12px 11px}
+.bbtn-mark.is-marked{background:#d97706;color:#fff;border-color:#d97706}
+.bbtn-next{background:var(--primary);color:#fff;flex:1.7}
+
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;border-radius:8px;padding:11px 16px;font-weight:700;font-size:14px;background:var(--primary);color:#fff;cursor:pointer;min-height:44px}
+.btn:hover{filter:brightness(.95)}
+.btn.secondary{background:#e7edf5;color:#1d3554}
+.btn.warn{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.btn.danger{background:#b42318;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Slide-up Question Palette Drawer */
+.drawer-backdrop{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.52);backdrop-filter:blur(2px);display:flex;align-items:flex-end;justify-content:center}
+.drawer-sheet{background:#fff;width:100%;max-width:720px;max-height:82vh;border-radius:16px 16px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -8px 30px rgba(0,0,0,.22)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:8px}
+.drawer-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#475569;font-weight:700}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:middle;margin-right:4px;border:1px solid #cbd5e1}
+.drawer-filters{display:flex;gap:6px;flex-wrap:wrap}
+.palette-scroll{overflow-y:auto;padding:2px 2px 8px}
+.palette-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:7px}
+.pbtn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;height:40px;font-size:13px;font-weight:700;cursor:pointer;color:#334155}
+.pbtn.ans{background:#dcfce7;border-color:#16a34a;color:#14532d}
+.pbtn.mark{background:#fef3c7;border-color:#d97706;color:#78350f}
+.pbtn.cur{outline:2.5px solid var(--primary);outline-offset:1px;background:#eff6ff}
+@media(min-width:720px){
+  .drawer-backdrop{align-items:center;padding:16px}
+  .drawer-sheet{border-radius:14px;max-height:78vh}
+}
+
+/* Result & STEREOCHEMISTRY-style explanation cards */
+.score-hero{background:#eff6ff;border:1px solid #bfdbfe;padding:16px;border-radius:12px;margin-bottom:14px}
+.stat-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.stat-box{background:#fff;border:1px solid #dbeafe;border-radius:9px;padding:10px 8px;text-align:center}
+.stat-val{font-size:20px;font-weight:800;color:#142b4a;font-variant-numeric:tabular-nums}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:2px;font-weight:700}
+
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.fbtn{border:1px solid #cbd5e1;background:#fff;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;color:#334155}
+.fbtn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.fbtn.f-wrong.active{background:#dc2626;border-color:#dc2626}
+.fbtn.f-true.active{background:#16a34a;border-color:#16a34a}
+.fbtn.f-skip.active{background:#d97706;border-color:#d97706}
+
+/* Solution Card (STEREOCHEMISTRY.html style) */
+.solution-card{background:#fff;border:1px solid #dce3ec;border-radius:12px;padding:16px;margin:14px 0;box-shadow:0 3px 10px rgba(15,23,42,.04)}
+.solution-card.card-wrong{border-left:4px solid #dc2626}
+.solution-card.card-correct{border-left:4px solid #16a34a}
+.solution-card.card-skip{border-left:4px solid #d97706}
+.sol-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sol-badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.time-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#eef2ff;color:#1e3a8a;font-variant-numeric:tabular-nums}
+.solution-status{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:700}
+.solution-status.correct-answer{background:#e8f5e9;color:#2e7d32}
+.solution-status.wrong-answer{background:#ffebee;color:#c62828}
+.solution-status.not-attempted{background:#fff3e0;color:#e65100}
+.solution-question{background:#f8faff;border:1px solid #e2e8f0;border-radius:9px;padding:12px;margin-bottom:10px;font-size:15px;font-weight:700;color:#1e293b;line-height:1.55}
+
+.solution-option{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:9px 10px 9px 44px;margin-bottom:6px;position:relative;font-size:14px;color:#334155}
+.solution-option::before{content:attr(data-option);position:absolute;left:0;top:0;width:34px;height:100%;background:#f8faff;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--primary);border-right:1px solid #e2e8f0;border-radius:7px 0 0 7px}
+.solution-option.correct{background:#e8f5e9;border-color:#16a34a;border-width:2px;font-weight:700;color:#14532d}
+.solution-option.correct::before{background:#16a34a;color:#fff;border-right-color:#16a34a}
+.solution-option.user-incorrect{background:#ffebee;border-color:#dc2626;border-width:2px;color:#7f1d1d}
+.solution-option.user-incorrect::before{background:#dc2626;color:#fff;border-right-color:#dc2626}
+
+.solution-explanation{margin-top:12px;padding:13px 14px;background:#f8faff;border-radius:9px;border-left:4px solid var(--primary)}
+.solution-explanation.wrong-exp{background:#fff8f8;border-left-color:#dc2626}
+.solution-explanation h6{margin:0 0 6px;font-size:14px;font-weight:800;color:var(--primary);display:flex;align-items:center;gap:6px}
+.solution-explanation.wrong-exp h6{color:#b91c1c}
+.solution-explanation-content{color:#1e293b;font-size:14px;line-height:1.6}
+.wrong-callout{font-size:12px;font-weight:700;color:#991b1b;background:#fee2e2;padding:5px 9px;border-radius:6px;margin-bottom:8px;display:inline-block}
+
+.foot{font-size:12px;color:var(--muted);padding:10px 4px 24px;text-align:center}
+
+@media(max-width:640px){
+  .subjgrid{grid-template-columns:1fr}
+  .stat-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wrap{padding:8px}
+  .panel{padding:12px}
+  .qtitle{font-size:16px}
+  .btn{flex:1;min-width:110px}
+  .exam-sticky{margin:-8px -8px 8px;padding:8px 10px}
+  .exam-top-title{font-size:13px}
+  .qtimer,.timer{font-size:11px;padding:4px 7px}
+  .top-icon-btn,.top-submit-btn{font-size:12px;padding:6px 9px}
+  .opt{padding:12px;font-size:15px}
+  .bbtn{padding:11px 8px;font-size:13px}
+}
+/* Export / Print PDF Bar */
+.pdf-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px;padding:10px 12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px}
+.pdf-bar-lbl{font-size:12px;font-weight:800;color:#334155;margin-right:4px}
+.pdf-btn{border:1px solid #1d5fa7;background:#fff;color:#1d5fa7;border-radius:8px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:38px}
+.pdf-btn:hover{background:#eff6ff}
+.pdf-btn.pdf-wrong{border-color:#dc2626;color:#b91c1c;background:#fff5f5}
+.pdf-btn.pdf-wrong:hover{background:#fee2e2}
+.pdf-btn.pdf-all{background:#142b4a;border-color:#142b4a;color:#fff}
+.pdf-btn.pdf-all:hover{background:#1e3a5f}
+
+/* Print / Save-as-PDF Revision Sheet */
+#printArea{display:none}
+.print-sheet-hdr{border-bottom:2px solid #142b4a;padding-bottom:8px;margin-bottom:12px}
+.print-sheet-hdr h2{margin:0 0 4px;font-size:17px;color:#142b4a}
+.print-sheet-meta{font-size:12px;color:#334155;line-height:1.5}
+.print-card{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:0 0 10px;background:#fff;break-inside:avoid;page-break-inside:avoid}
+.print-card.card-wrong{border-left:4px solid #dc2626}
+.print-card.card-correct{border-left:4px solid #16a34a}
+.print-card.card-skip{border-left:4px solid #d97706}
+@media print{
+  @page{margin:10mm 11mm}
+  body,html{background:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;padding:0!important;margin:0!important}
+  header.top,#home,#setup,#exam,#result,.foot,.bottom-bar,.drawer-backdrop{display:none!important}
+  .wrap{max-width:none!important;padding:0!important;margin:0!important}
+  #printArea{display:block!important}
+  .print-card .solution-question{background:#f8faff!important;padding:8px 10px;margin-bottom:7px;font-size:13.5px}
+  .print-card .solution-option{padding:6px 8px 6px 38px;margin-bottom:4px;font-size:12.5px}
+  .print-card .solution-option.correct::after{content:' ✔ સાચો';font-weight:800;color:#15803d}
+  .print-card .solution-option.user-incorrect::after{content:' ✘ તમારો જવાબ';font-weight:800;color:#b91c1c}
+  .print-card .solution-explanation{margin-top:8px;padding:8px 10px;font-size:12.5px}
+  .print-card .solution-explanation-content{font-size:12.5px;white-space:pre-line}
+  .print-card .q-img{max-height:310px;width:auto;max-width:100%;display:block;margin:4px auto}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>એકમ 5 · સંરક્ષણ, પેકેજિંગ અને સંગ્રહ</h1>
+  <p>2 પ્રકરણ · 255 પ્રશ્નો · No Time Limit + પ્રશ્ન મુજબ સમય + ખોટા જવાબની સમજૂતી</p>
+</header>
+
+<main class="wrap">
+  <!-- HOME: Subject Selection -->
+  <section id="home" class="panel">
+    <b>પરીક્ષા શરૂ કરવા વિષય (Subject / એકમ) પસંદ કરો</b>
+    <p class="muted">કોઈ સમય મર્યાદા નથી · દરેક પ્રશ્નનો સમય અલગથી નોંધાશે · Full Test અથવા 50-50 MCQ ના સેટ અને Randomize વિકલ્પ ઉપલબ્ધ છે.</p>
+    <div id="subjGrid" class="subjgrid"></div>
+  </section>
+
+  <!-- SETUP: Range (Full vs 50 MCQ), Chapter & Randomize -->
+  <section id="setup" class="panel hidden">
+    <div class="setup-head">
+      <div>
+        <div class="tag" id="setupUnitTag"></div>
+        <h2 id="setupTitle" style="margin:4px 0;font-size:19px;color:#142b4a"></h2>
+        <div class="muted" id="setupMeta"></div>
+      </div>
+      <button class="btn secondary" id="backFromSetup">← બધા વિષયો</button>
+    </div>
+
+    <div class="setup-group">
+      <label class="setup-label" for="chapterSelect">પ્રકરણ પસંદ કરો (Chapter Filter):</label>
+      <select id="chapterSelect" class="select-box"></select>
+    </div>
+
+    <div class="setup-group">
+      <span class="setup-label">પ્રશ્નોની સંખ્યા / મોડ પસંદ કરો (Full Test અથવા 50 MCQ ના ક્રમિક સેટ):</span>
+      <div id="batchGrid" class="batch-grid"></div>
+    </div>
+
+    <div class="setup-group">
+      <span class="setup-label">વધારાના વિકલ્પો (Test Options):</span>
+      <div class="toggle-row">
+        <label class="chk-card"><input type="checkbox" id="optRandom"> પ્રશ્નોનો ક્રમ રેન્ડમ કરો (Randomize MCQs)</label>
+        <label class="chk-card"><input type="checkbox" id="optNeg" checked> નેગેટિવ માર્કિંગ (+1 / −0.25)</label>
+        <label class="chk-card"><input type="checkbox" id="optAutoNext"> વિકલ્પ પસંદ કરતા જ આગળનો પ્રશ્ન (Auto Next)</label>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="startTestBtn" style="font-size:15px;padding:12px 24px">પરીક્ષા શરૂ કરો (Start Test) →</button>
+      <button type="button" class="pdf-btn" id="exportSetupPdfBtn">📥 પસંદ કરેલ પ્રશ્નો PDF ડાઉનલોડ</button>
+    </div>
+  </section>
+
+  <!-- EXAM -->
+  <section id="exam" class="hidden">
+    <div class="exam-sticky">
+      <div class="exam-top-row">
+        <div class="exam-top-left">
+          <div class="exam-top-title" id="examTitle">Test</div>
+          <div class="exam-top-sub">
+            <span id="examMeta"></span>
+            <span id="progress"></span>
+          </div>
+        </div>
+        <div class="exam-top-right">
+          <div class="qtimer" id="qTimerDisplay">00:00</div>
+          <div class="timer" id="totalTimerDisplay">00:00:00</div>
+          <button class="top-icon-btn" id="openPaletteBtn" title="બધા પ્રશ્નો">☰ Grid</button>
+          <button class="top-submit-btn" id="submit">Submit</button>
+        </div>
+      </div>
+      <div class="qstrip-bar">
+        <div id="qStrip" class="qstrip"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:8px">
+      <div id="sections" class="sections"></div>
+      <div class="bar">
+        <span class="tag" id="sectionLabel"></span>
+        <span class="tag" id="qLabel" style="color:var(--primary);font-size:13px"></span>
+      </div>
+      <div id="questionStage" class="q-stage">
+        <div id="question"></div>
+      </div>
+      <div class="swipe-hint">ટિપ: ફોનમાં ડાબે/જમણે Swipe કરીને અથવા નીચેના બટનથી સરળતાથી પ્રશ્ન બદલી શકો છો</div>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="bottom-inner">
+        <button class="bbtn bbtn-prev" id="prev">‹ પાછળ</button>
+        <button class="bbtn bbtn-clear" id="clearAns" title="જવાબ સાફ કરો">Clear</button>
+        <button class="bbtn bbtn-mark" id="markReview" title="બાદમાં જોવા માટે માર્ક કરો">★</button>
+        <button class="bbtn bbtn-next" id="saveNext">Save &amp; Next ›</button>
+      </div>
+    </div>
+
+    <!-- Slide-up Palette Drawer -->
+    <div id="paletteOverlay" class="drawer-backdrop hidden">
+      <div class="drawer-sheet" role="dialog" aria-label="Question Palette">
+        <div class="drawer-head">
+          <b style="font-size:15px;color:#142b4a" id="paletteTitle">પ્રશ્ન નેવિગેટર</b>
+          <button class="btn secondary" id="closePaletteBtn" style="min-height:36px;padding:6px 12px;font-size:13px">✕ બંધ કરો</button>
+        </div>
+        <div class="drawer-legend" id="paletteLegend"></div>
+        <div class="drawer-filters" id="paletteFilters"></div>
+        <div class="sections" id="drawerChapters" style="padding:2px 0"></div>
+        <div class="palette-scroll">
+          <div id="paletteGrid" class="palette-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT & REVIEW -->
+  <section id="result" class="panel hidden">
+    <div id="scoreBox" class="score-hero"></div>
+    <div class="actions">
+      <button class="btn secondary" id="backHome">બધા વિષયો પર પાછા જાઓ</button>
+      <button class="btn" id="retakeSetup">ફરીથી આ વિષય સેટ કરો</button>
+    </div>
+    <div id="pdfBar" class="pdf-bar">
+      <span class="pdf-bar-lbl">📥 Direct PDF Download:</span>
+      <button type="button" class="pdf-btn pdf-wrong" id="exportWrongPdfBtn">📥 ખોટા પ્રશ્નો PDF ડાઉનલોડ (Wrong Revision)</button>
+      <button type="button" class="pdf-btn pdf-all" id="exportAllPdfBtn">📥 બધા પ્રશ્નો PDF ડાઉનલોડ (All + Solutions)</button>
+      <button type="button" class="pdf-btn" id="printFallbackBtn" title="બ્રાઉઝર Print ડાયલોગ દ્વારા Save as PDF">🖨 Print / Save PDF</button>
+    </div>
+    <div id="filterBar" class="filter-bar"></div>
+    <div id="review"></div>
+  </section>
+
+  <!-- DEDICATED PRINT / PDF SHEET -->
+  <section id="printArea" aria-hidden="true"></section>
+
+  <div class="foot">FSO All PYQs (ગુજરાત + FSSAI + અન્ય રાજ્યો) · કોઈ સમય મર્યાદા નથી · દરેક પ્રશ્નનો સમય અને ખોટા જવાબની સમજૂતી Submit પછી જોવા મળશે.</div>
+</main>
+
+<script>
+const DB = {"units":[{"id":5,"title":"એકમ 5 · સંરક્ષણ, પેકેજિંગ અને સંગ્રહ","chapters":[16,17]}],"chapters":{"16":{"title":"ખાદ્ય સંરક્ષણ: ગરમી, ઠંડી અને અન્ય પદ્ધિતઓ","questions":[{"n":1,"q":"ખોરાકમાં દૂષણ અટકાવવા સૂક્ષ્મજીવોને ખોરાકથી દૂર રાખવાની પ્રક્રિયાને શું કહેવાય?","o":["નિર્જલીકરણ (Dehydration)","ગાળણ (Filtration)","એસેપ્સિસ (Asepsis)","આસૃતિ (Osmosis)"],"a":2,"exp":"એસેપ્સિસ એટલે સૂક્ષ્મજીવોને ખોરાકમાં ઘૂસવા જ ન દેવા: સ્વચ્છ દોહન, બંધ પાઇપલાઇન, એસેપ્ટિક પેકિંગ. ગાળણ હાજર જીવો દૂર કરે છે અને નિર્જલીકરણ વૃદ્ધિ રોકે છે; બંને અલગ સિદ્ધાંત છે.","exam":"GMC 2024"},{"n":2,"q":"ચોક્કસ માધ્યમમાં 250 °F તાપમાને સૂક્ષ્મજીવોનો નાશ કરવા જરૂરી સમય (મિનિટમાં)ને શું કહેવાય?","o":["F મૂલ્ય","Z મૂલ્ય","D મૂલ્ય","Q-10 મૂલ્ય"],"a":0,"exp":"F મૂલ્ય. ચોક્કસ માધ્યમમાં 250 °F (121.1 °C) પર નક્કી સંખ્યાના જીવો મારવા જરૂરી કુલ મિનિટ F મૂલ્ય છે; z = 10 °C સાથે તે F₀ કહેવાય. D એક log (90%) ઘટાડાનો સમય અને z તાપમાનનો ફેરફાર છે.","exam":"GMC 2024"},{"n":3,"q":"તડકે સૂકવતાં પહેલાં આલ્કલાઇન ડીપ તરીકે સોડિયમ કાર્બોનેટ શેના માટે વપરાય છે?","o":["અનાજ","સૂકો મેવો (Nuts)","શાકભાજી","દ્રાક્ષ"],"a":3,"exp":"દ્રાક્ષ સાચો જવાબ છે. દ્રાક્ષની છાલ પર મીણ જેવું પડ હોય છે; સોડિયમ કાર્બોનેટ (અને ઇથાઇલ ઓલિએટ)ના આલ્કલાઇન દ્રાવણમાં બોળવાથી તેમાં બારીક તિરાડો પડે, એટલે કિસમિસ ઝડપથી અને સારા રંગ સાથે સુકાય.","exam":"GMC 2024"},{"n":4,"q":"નીચેનામાંથી કયો મધ્યમ ભેજવાળો ખોરાક (Intermediate moisture food) નથી?","o":["જામ","જેલી","RTS","મધ"],"a":2,"exp":"RTS મધ્યમ ભેજવાળો ખોરાક નથી. IMFની aw આશરે 0.60–0.90 હોય છે, જેમ કે જામ, જેલી, મધ અને સૂકાં ફળ. RTS પીણામાં લગભગ પાણી જ હોય, એટલે તેની aw ઊંચી છે.","exam":"GMC 2024"},{"n":5,"q":"FSSR, 2011 મુજબ ખોરાક માટેની પેકેજિંગ સામગ્રીના સૂક્ષ્મજીવીય શુદ્ધીકરણ (microbial decontamination) માટે વિકિરણની મહત્તમ માત્રા કેટલી નક્કી કરેલી છે?","o":["5.0 kGy","8.0 kGy","10.0 kGy","12.0 kGy"],"a":2,"exp":"સાચો જવાબ 10.0 kGy છે. FSSRના નિયમન 2.13 (કોષ્ટક 2) મુજબ પેકેજિંગ સામગ્રીના સૂક્ષ્મજીવીય શુદ્ધીકરણ માટે માત્રા 5.0–10.0 kGy, એટલે મહત્તમ 10 kGy છે. નિર્જંતુકરણ માટેની 10–25 kGy અલગ હેતુ છે.","exam":"GMC 2024"},{"n":6,"q":"UHT પ્રક્રિયામાં કયું તાપમાન વપરાય છે?","o":["90–100 °C","100–120 °C","120–125 °C","130–140 °C"],"a":3,"exp":"સાચો જવાબ 130–140 °C છે. UHTમાં દૂધને સતત પ્રવાહમાં 135–150 °C પર 2–4 સેકન્ડ ગરમ કરીને એસેપ્ટિક પેક કરાય છે; FSSAI ઓછામાં ઓછું 135 °C, 1 સેકન્ડ માગે છે. વિકલ્પોમાં ફક્ત 130–140 °C આ ગાળાને સ્પર્શે છે.","exam":"GSSSB 2018"},{"n":7,"q":"દૂધનું પાશ્ચરાઇઝેશન કેવી રીતે થાય છે?","o":["LTLT","HTST","UHT","ઉપરના બધા"],"a":3,"exp":"અપેક્ષિત જવાબ ‘ઉપરના બધા’ છે, કારણ કે LTLT (63 °C/30 મિનિટ), HTST (72 °C/15 સેકન્ડ) અને UHT ત્રણેય દૂધની ગરમી પ્રક્રિયા તરીકે ભણાવાય છે. ચોકસાઈથી કહીએ તો પાશ્ચરાઇઝેશન 100 °Cથી નીચે જ થાય છે, અને UHT ‘વ્યાપારી નિર્જંતુકરણ’ ગણાય છે.","exam":"GSSSB 2018"},{"n":8,"q":"નીચેનામાંથી કઈ રસોઈ પદ્ધતિમાં ખોરાકનું અંદરનું તાપમાન 100 °C થી વધી જાય છે?","o":["સ્ટ્યૂને ધીમા તાપે ઉકાળવું (Simmering)","માંસ શેકવું (Roasting)","ઓવનમાં કેક બેક કરવી","રિટોર્ટમાં 5 lb દબાણે વરાળથી રાંધવું"],"a":3,"exp":"રિટોર્ટમાં 5 lb દબાણે વરાળથી રાંધવું સાચો જવાબ છે. 5 lb (આશરે 0.34 bar) વધારાના દબાણે પાણી આશરે 108–109 °C પર ઊકળે છે, એટલે ખોરાકની અંદર પણ તાપમાન 100 °Cથી ઉપર જાય; પ્રેશર કૂકર આ જ સિદ્ધાંતે ચાલે છે. સિમરિંગ 100 °Cથી નીચે રહે છે, અને શેકેલું માંસ કે કેક અંદરનો ભેજ ઊડતો રહેવાથી અંદર 100 °Cથી ઓછાં રહે છે.","exam":"FSSAI TO 01-10-2022"},{"n":9,"q":"ઊંચી માત્રાની સારવારથી ઉત્પાદનને સંગ્રહ-સ્થિર (shelf stable) બનાવતા વિકિરણ નિર્જંતુકરણ માટે કયો શબ્દ વપરાય છે?","o":["Picowaved","Radicidation","Radurization","Radappertization"],"a":3,"exp":"રેડએપર્ટાઇઝેશન સાચો જવાબ છે. તેમાં 25–45 kGy જેવી ઊંચી માત્રાથી વ્યાપારી નિર્જંતુકરણ થાય, એટલે ઉત્પાદન ઓરડાના તાપમાને ટકે. રેડિસિડેશન (2.5–10 kGy) બીજાણુ ન બનાવતા રોગકારક મારે છે, અને રેડ્યુરાઇઝેશન (0.75–2.5 kGy) બગાડકારક ઘટાડી ઠંડા સંગ્રહની આયુ વધારે છે. ‘Picowaved’ ઇરેડિયેશનનો જૂનો બોલચાલનો શબ્દ છે.","exam":"FSSAI TO 01-10-2022"},{"n":10,"q":"થીજવેલા માંસ અને મરઘાં પર દેખાતી સૂકી, દાણાદાર અને કથ્થઈ રંગની વિકૃતિને શું કહે છે?","o":["Dehydrofreezing","Freeze drying","Sharp freezing","Freezer burn"],"a":3,"exp":"આ વિકૃતિને ફ્રીઝર બર્ન કહે છે. પેકિંગ બરાબર ન હોય કે તાપમાન વધઘટ થાય ત્યારે સપાટીનો બરફ સીધો વરાળ બની ઊડી જાય; સપાટી સુકાઈ, છિદ્રાળુ બને અને ઓક્સિડેશનથી કથ્થઈ થાય. ડિહાઇડ્રોફ્રીઝિંગ અને ફ્રીઝ ડ્રાયિંગ જાણીજોઈને કરાતી પ્રક્રિયાઓ છે, અને શાર્પ ફ્રીઝિંગ સ્થિર હવામાં ધીમું ફ્રીઝિંગ છે. તેને રોકવા હવાચુસ્ત પેક અને સ્થિર તાપમાન જોઈએ.","exam":"FSSAI TO 01-10-2022"},{"n":11,"q":"ખોરાકમાં જ ઉત્પન્ન થતા (developed) પ્રિઝર્વેટિવનાં ઉદાહરણ કયાં છે?","o":["ખાંડ અને મીઠું","આલ્કોહોલ અને નાઇટ્રાઇટ","એસિટેટ અને બેન્ઝોઇક એસિડ","લેક્ટિક એસિડ અને આલ્કોહોલ"],"a":3,"exp":"લેક્ટિક એસિડ અને આલ્કોહોલ સાચો જવાબ છે. આથવણ વખતે સૂક્ષ્મજીવો ખોરાકની અંદર જ લેક્ટિક એસિડ (દહીં, અથાણાં, સાર્વક્રાઉટ) અને આલ્કોહોલ (વાઇન) બનાવે છે, તેથી તેને ‘developed’ પ્રિઝર્વેટિવ કહે છે. ખાંડ-મીઠું, નાઇટ્રાઇટ અને બેન્ઝોઇક એસિડ તો બહારથી ઉમેરાતા (added) પ્રિઝર્વેટિવ છે.","exam":"FSSAI TO 01-10-2022"},{"n":12,"q":"બેક્ટેરિયાના વાનસ્પતિક કોષોની ગરમી-પ્રતિરોધકતા વિશે કયાં વિધાન સાચાં છે? 1. કેપ્સ્યૂલ બનાવતા બેક્ટેરિયા કેપ્સ્યૂલ ન બનાવતા બેક્ટેરિયા કરતાં મારવા વધુ મુશ્કેલ છે 2. વૃદ્ધિ માટેનું ઇષ્ટતમ કે મહત્તમ તાપમાન જેટલું ઊંચું, તેટલી ગરમી- પ્રતિરોધક હોવાની શક્યતા વધુ 3. વધુ લિપિડ ધરાવતા કોષો બીજા કોષો કરતાં સહેલાઈથી નાશ પામે છે 4. કોકાઈ (Cocci) સામાન્ય રીતે સળિયા આકારના (rods) બેક્ટેરિયા કરતાં ઓછા ગરમી-પ્રતિરોધક હોય છે","o":["ફક્ત 1 અને 2 સાચાં છે","1, 2, 3 અને 4 બધાં સાચાં છે","ફક્ત 1, 2 અને 3 સાચાં છે","1, 2, 3 અને 4 બધાં ખોટાં છે"],"a":0,"exp":"ફક્ત 1 અને 2 સાચાં છે. કેપ્સ્યૂલ કોષને રક્ષણ આપે છે, અને ઊંચા તાપમાને વધતા (થર્મોફિલિક) બેક્ટેરિયા ગરમી વધુ સહન કરે છે. વિધાન 3 અને 4 ઊંધાં છે: વધુ લિપિડ ગરમી સામે ટકવાની શક્તિ વધારે છે, અને ગોળ કોકાઈ સળિયા આકારના બેક્ટેરિયા કરતાં વધુ ટકે છે. ટૂંકમાં કેપ્સ્યૂલ, લિપિડ, કોકાઈ આકાર અને થર્મોફિલિક સ્વભાવ, ચારેય પ્રતિરોધકતા વધારે.","exam":"FSSAI TO 01-10-2022"},{"n":13,"q":"વિકિરણનો એકમ ગ્રે (Gray, Gy) છે, જે ______ rad બરાબર થાય છે.","o":["100","10","1000","10000"],"a":0,"exp":"સાચો જવાબ 100 છે. 1 Gy એટલે 1 kg પદાર્થે શોષેલી 1 જૂલ ઊર્જા, જે 100 rad બરાબર છે; એટલે 1 kGy = 100 krad = 0.1 Mrad. જૂનો એકમ rad (= 0.01 Gy) હવે SI એકમ Gyથી બદલાયો છે. ‘10’નો વિકલ્પ ગૂંચવે છે, કારણ કે 1 krad = 10 Gy થાય.","exam":"FSSAI TO 01-10-2022"},{"n":14,"q":"યાદી-I ના તાપમાનને યાદી-II ના યોગ્ય ખોરાક સાથે જોડો. યાદી-I યાદી-II P. 1 °C થી 5 °C 1. ફ્રોઝન ખોરાક Q. 1 °C થી 9 °C 2. કોલ્ડ સ્ટોરેજમાં માંસ R. −18 °C થી ઓછું 3. આઇસક્રીમ S. −18 °C થી −23 °C કે તેથી ઓછું 4. કોલ્ડ સ્ટોરમાં ફળ અને શાકભાજી","o":["P-1, Q-2, R-3, S-4","P-4, Q-2, R-3, S-1","P-4, Q-3, R-2, S-1","P-2, Q-4, R-1, S-3"],"a":3,"exp":"સાચું જોડાણ P-2, Q-4, R-1, S-3 છે. કોલ્ડ સ્ટોરેજમાં માંસ 1–5 °C પર રખાય છે. ફળ-શાકભાજીને ઠંડીથી ઇજા (chilling injury) ન થાય તે માટે જાત પ્રમાણે થોડા ઊંચા 1–9 °C પર રખાય. સામાન્ય ફ્રોઝન ખોરાક −18 °C કે નીચે રહે, જ્યારે આઇસક્રીમના સ્ફટિક નાના રાખવા −18 થી −23 °C કે તેથી નીચું તાપમાન જોઈએ.","exam":"FSSAI TO 01-10-2022"},{"n":15,"q":"રેડએપર્ટાઇઝેશન (Radappertization) શબ્દનો અર્થ શું છે?","o":["ગામા કિરણોનું ઓછું ભેદન","વિકિરણથી પાશ્ચરાઇઝેશન (Radiation Pasteurization)","વિકિરણથી પાકવાનું નિયંત્રણ","વિકિરણથી નિર્જંતુકરણ (Radiation sterilisation)"],"a":3,"exp":"વિકિરણથી નિર્જંતુકરણ. રેડએપર્ટાઇઝેશનમાં આશરે 25–45 kGy જેવી ઊંચી માત્રા વપરાય છે; નામ કેનિંગના શોધક નિકોલસ એપર્ટ પરથી છે. વિકિરણ પાશ્ચરાઇઝેશનના બે પ્રકાર જુદા છે: રેડ્યુરાઇઝેશન (બગાડકારક ઘટાડવા, 0.75–2.5 kGy) અને રેડિસિડેશન (રોગકારક નાશ, 2.5–10 kGy). Rad-APPERT = કેનિંગ જેવું sterile.","exam":"FSSAI CFSO 01-10-2022"},{"n":16,"q":"ક્રાયોજેનિક ફ્રીઝિંગમાં પ્રવાહી નાઇટ્રોજનનું તાપમાન કેટલું હોય છે?","o":["−100 °C","−195 °C","−315 °C","−40 °C"],"a":1,"exp":"સાચો જવાબ −195 °C છે. પ્રવાહી નાઇટ્રોજન −195.8 °C (આશરે −196 °C) પર ઊકળે છે, એટલે ખોરાક પર છાંટતાં તે ખૂબ ઝડપથી થીજાવી દે છે. −40 °C બ્લાસ્ટ ફ્રીઝરની હવાનું અને −78.5 °C ડ્રાય આઇસ (ઘન CO2)નું તાપમાન છે. −315 °C તો શક્ય જ નથી, કારણ કે તે નિરપેક્ષ શૂન્ય (−273 °C)થી પણ નીચું છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":17,"q":"સંગ્રહ તાપમાન સંદર્ભે નીચેનામાંથી કયું વાક્ય ખોટું છે?","o":["ખોરાકજન્ય ઝેર (food poisoning) ફેલાવતા જીવાણુઓ 10 °C થી વધુ તાપમાને વધે છે","ફ્રોઝન સંગ્રહમાં શ્વસન ક્રિયા શૂન્ય હતી","ફ્રોઝન સંગ્રહમાં ઉત્સેચકીય ક્રિયા મધ્યમ હતી","ફ્રોઝન સંગ્રહ સૂક્ષ્મજીવીય પ્રવૃત્તિ દબાવે છે"],"a":2,"exp":"ખોટું વાક્ય ‘ઉત્સેચકીય ક્રિયા મધ્યમ હતી’ છે. −18 °C કે નીચે ઉત્સેચકો ખૂબ ધીમા પડી જાય છે, મધ્યમ નહીં; છતાં લાંબા ગાળે સ્વાદ ન બગડે એ માટે શાકભાજી થીજવતાં પહેલાં બ્લાંચ કરાય છે. બાકીનાં વિધાન સાચાં છે: મોટા ભાગના રોગકારક 10 °Cથી ઉપર ઝડપથી વધે, થીજેલી પેશીમાં શ્વસન લગભગ બંધ થાય અને સૂક્ષ્મજીવો વધી શકતા નથી.","exam":"FSSAI CFSO 01-10-2022"},{"n":18,"q":"પસંદગીના સૂક્ષ્મજીવો નષ્ટ કરવા અને ઉત્સેચકો નિષ્ક્રિય કરવા ખોરાકને અપાતી હળવી ગરમીની સારવારને શું કહે છે?","o":["નિર્જલીકરણ (Dehydration)","સાંદ્રણ (Concentration)","પાશ્ચરાઇઝેશન (Pasteurization)","સ્ટરિલાઇઝેશન (Sterilization)"],"a":2,"exp":"પાશ્ચરાઇઝેશન સાચો જવાબ છે. તે 100 °Cથી નીચેની હળવી ગરમી છે, જે રોગકારક અને મોટા ભાગના બગાડ કરનાર જીવો તથા કેટલાક ઉત્સેચકો, જેમ કે દૂધનો આલ્કલાઇન ફોસ્ફેટેઝ, નષ્ટ કરે છે. સ્ટરિલાઇઝેશન તીવ્ર ગરમીથી બીજાણુ સહિત બધા જીવો મારે છે, અને નિર્જલીકરણ તથા સાંદ્રણ પાણી દૂર કરે છે. દૂધ બરાબર પાશ્ચરાઇઝ થયું છે કે નહીં તે ફોસ્ફેટેઝ ટેસ્ટથી જણાય છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":19,"q":"ખોરાકનું સ્વ-વિઘટન (self decomposition) અટકાવવું કે વિલંબિત કરવું શેના દ્વારા શક્ય છે?","o":["ગાળણ (Filtration)","બ્લાંચિંગ (Blanching)","દળવું (Grinding)","નિચોવવું (Squeezing)"],"a":1,"exp":"બ્લાંચિંગ સાચો જવાબ છે. ખોરાકનું સ્વ-વિઘટન (autolysis) તેના પોતાના ઉત્સેચકોથી થાય છે, અને બ્લાંચિંગની ટૂંકી ગરમી આ ઉત્સેચકો નિષ્ક્રિય કરે છે. ગાળણ ફક્ત કણો કે જીવો દૂર કરે, જ્યારે દળવા- નિચોવવાથી કોષો તૂટે અને ઉત્સેચકો ઊલટા ઝડપથી કામ કરે.","exam":"FSSAI CFSO 01-10-2022"},{"n":20,"q":"ફળ અને શાકભાજીની સપાટી પરની કઈ ભૌતિક સારવાર ઓસ્મોટિક ડિહાઇડ્રેશન (Osmotic dehydration) સુધારે છે? 1. છિદ્ર પાડવાં (Puncture) 2. ઘસારો (Abrasion) 3. ખાદ્ય આવરણ (Edible coatings) 4. ઉત્સેચક આવરણ (Enzymes coating)","o":["ફક્ત 1, 2 અને 3 સાચાં છે","1, 2, 3 અને 4 બધાં ખોટાં છે","ફક્ત 1 અને 2 સાચાં છે","1, 2, 3 અને 4 બધાં સાચાં છે"],"a":2,"exp":"ફક્ત 1 અને 2 સાચાં છે. છિદ્ર પાડવાથી અને ઘસવાથી છાલનું મીણ જેવું પડ તૂટે છે, એટલે ખાંડ કે મીઠાના દ્રાવણમાં ફળનું પાણી ઝડપથી બહાર નીકળે; આ બંને ભૌતિક સારવાર છે. ખાદ્ય આવરણ તો ખાંડને અંદર જતી રોકવા લગાવાય છે, અને ઉત્સેચક સારવાર ભૌતિક નહીં પણ રાસાયણિક- જૈવિક છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":21,"q":"પ્રોપિયોનિક એસિડ અને તેના ક્ષાર ______ બનાવવામાં વપરાય છે.","o":["બીયર (Beer)","બ્રેડ (Bread)","ચીઝ (Cheese)","સોસેજ (Sausages)"],"a":1,"exp":"બ્રેડ સાચો જવાબ છે. કેલ્શિયમ કે સોડિયમ પ્રોપિયોનેટ બ્રેડમાં ફૂગ અને Bacillusથી થતો ચીકણો બગાડ (‘રોપ’) અટકાવે છે. તે યીસ્ટ પર ઓછી અસર કરે છે, એટલે કણક બરાબર ફૂલે છે; તેથી બેકરીમાં તે ખાસ વપરાય છે. ચીઝ માટે સોર્બેટ-નાઇસિન અને સોસેજ માટે નાઇટ્રાઇટ વધુ જાણીતા છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":22,"q":"નોન-થર્મલ પ્રક્રિયા ટેક્નિક ઓળખો.","o":["ઘનીભવન / સાંદ્રણ (Condensation/Concentration)","Modiﬁed atmospheric processing","Pasteurization","Sterilization"],"a":1,"exp":"મોડિફાઇડ એટમોસ્ફિયર પ્રોસેસિંગ સાચો જવાબ છે. તેમાં ગરમી વગર પેકની હવાને N2, CO2 અને O2ના મિશ્રણથી બદલી જીવોની વૃદ્ધિ ધીમી કરાય છે. પાશ્ચરાઇઝેશન અને સ્ટરિલાઇઝેશન ગરમી પ્રક્રિયા છે, અને સાંદ્રણમાં પણ સામાન્ય રીતે પાણી ઉડાડવા ગરમી વપરાય છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":23,"q":"બગાડ અને જાહેર આરોગ્ય બંને માટે ચિંતાજનક સૂક્ષ્મજીવોનો નાશ કરવા અપાતી તીવ્ર ગરમીની સારવારને શું કહે છે?","o":["Pasteurization","Extrusion Cooking","Ohmic heating","Sterilization"],"a":3,"exp":"સ્ટરિલાઇઝેશન સાચો જવાબ છે. તે આશરે 121 °C કે વધુ તાપમાનની તીવ્ર ગરમી છે, જે રોગકારક અને બગાડ કરનાર બંને પ્રકારના જીવો, તેમના બીજાણુ સહિત, નષ્ટ કરે છે; ખોરાકમાં તેને ‘વ્યાપારી નિર્જંતુકતા’ કહે છે. પાશ્ચરાઇઝેશન હળવી ગરમી છે. એક્સટ્રુઝન કુકિંગ અને ઓહ્મિક હીટિંગ ગરમી આપવાની રીતો છે, ગરમીના સ્તરનું નામ નથી.","exam":"FSSAI CFSO 01-10-2022"},{"n":24,"q":"નીચેના પ્રિઝર્વેટિવને તે જે ખોરાકમાં વપરાય છે તેની સાથે જોડો. યાદી-I યાદી-II P. Sorbic acid 1. બ્રેડ Q. Propionic acid 2. જામ R. Nitrites 3. ચીઝ S. Benzoic acid 4. હેમ (Ham)","o":["P-1, Q-2, R-3, S-4","P-3, Q-1, R-4, S-2","P-4, Q-3, R-2, S-1","P-4, Q-1, R-2, S-3"],"a":1,"exp":"સાચું જોડાણ P-3, Q-1, R-4, S-2 છે. સોર્બિક એસિડ ઓછા એસિડવાળા ખોરાકમાં પણ ફૂગ રોકે છે, તેથી ચીઝમાં વપરાય. પ્રોપિયોનિક એસિડ બ્રેડમાં ફૂગ અને રોપ રોકે છે. નાઇટ્રાઇટ હેમ જેવા ક્યોર્ડ માંસમાં C. botulinum રોકે અને ગુલાબી રંગ આપે છે. બેન્ઝોઇક એસિડ pH 2.5– 4.0ના ખાટા જામ-સ્ક્વોશમાં યીસ્ટ-ફૂગ સામે સારું કામ કરે છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":25,"q":"FSSR મુજબ કેરી માટે માન્ય ઇરેડિયેશનની મહત્તમ માત્રા કેટલી છે?","o":["0.09 kGy","0.75 kGy","0.09 Rad","0.75 Rad"],"a":1,"exp":"0.75 kGy. પરીક્ષા વખતે ઉત્પાદનવાર યાદીમાં કેરી માટે (જીવાત નાશ અને પાકવામાં વિલંબ) 0.25–0.75 kGy, એટલે મહત્તમ 0.75 kGy હતી. 2016ના સુધારા પછી નિયમન 2.13માં વર્ગ મુજબ માત્રા છે; વર્ગ 2 (તાજાં ફળ-શાકભાજી) માટે પાકવામાં વિલંબ અને જીવાત નાશ માટે 0.2–1.0 kGy (શેલ્ફ લાઇફ વધારવા 1.0–2.5 kGy). Radવાળા વિકલ્પો ખોટા છે, કારણ કે 0.75 Rad = 0.0075 Gy થાય.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021 · FSSAI ફૂડ એનાલિસ્ટ 2016-I"},{"n":26,"q":"આપેલા pH પર નીચેનામાંથી કયા એસિડની જીવાણુ- અવરોધક (bacteriostatic) અસર વધુ હશે?","o":["Acetic acid","Tartaric acid","Citric acid","Malic acid"],"a":0,"exp":"એસિટિક એસિડ સાચો જવાબ છે. એસિડ મોટે ભાગે આખા (અવિયોજિત) અણુ રૂપે કોષમાં ઘૂસી અંદરનું pH ઘટાડે છે. એસિટિક એસિડનો pKa (4.76) ટાર્ટરિક, સાઇટ્રિક અને મેલિક કરતાં વધુ છે, એટલે સરખા pH પર તેનો વધુ ભાગ આખા અણુ રૂપે રહે અને અસર વધુ થાય. ક્રમ એસિટિક > લેક્ટિક > સાઇટ્રિક; એટલે જ સરકો અથાણાંમાં ઉત્તમ છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021 · FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":27,"q":"ખોરાકની સારવાર માટેની ઇરેડિયેશન સુવિધા કેવી હોવી જોઈએ?","o":["Atomic Energy (Control of Irradiation of Food) Rules હેઠળ લાઇસન્સ ધરાવતી","Atomic Energy (Control of Irradiation of Food) Rules ની જોગવાઈઓ મુજબ ઇરેડિયેશન કરતી","A અને B બંને","FSSAI લાઇસન્સ ધરાવતી"],"a":2,"exp":"‘A અને B બંને’. પરીક્ષા વખતે ઇરેડિયેશન સુવિધા માટે અણુ ઊર્જાના નિયમો હેઠળ લાઇસન્સ અને એ જ નિયમો પ્રમાણે પ્રક્રિયા, બંને ફરજિયાત હતાં. હવે 1996ના નિયમોની જગ્યાએ Atomic Energy (Radiation Processing of Food and Allied Products) Rules, 2012 લાગુ છે, અને FSSRનું નિયમન 2.13 ફક્ત આ નિયમો હેઠળ મંજૂર સુવિધામાં ઇરેડિયેશનની છૂટ આપે છે. સપ્ટેમ્બર 2021થી FSSAIનું કેન્દ્રીય લાઇસન્સ પણ જોઈએ, પણ તે એકલું પૂરતું નથી.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":28,"q":"જામ, જેલી અને ફળના પ્રિઝર્વ (preserves)માં ઓછામાં ઓછી કેટલી સાંદ્રતામાં ખાંડ ઉમેરીને તેને સંરક્ષિત કરી શકાય?","o":["65%","70%","40%","30%"],"a":0,"exp":"65%. આટલી ખાંડ પાણી બાંધી aw આશરે 0.80–0.85 સુધી ઘટાડે છે, એટલે બેક્ટેરિયા વધતા નથી અને ફૂગ-યીસ્ટ ખૂબ ધીમાં પડે; સંરક્ષણ માટે આ જ પ્રમાણભૂત આંકડો છે. FSSAIના ધોરણમાં પણ જામ માટે TSS ઓછામાં ઓછું 65% અને જેલી-માર્મલેડ માટે 60% છે. 30–40% ખાંડ સંરક્ષણ માટે અપૂરતી છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021 · મણિપુર 2014"},{"n":29,"q":"ઇરેડિયેશન પ્રક્રિયા કયા એકમમાં મપાય છે?","o":["Kilohertz (kHz)","Kilogray (kGy)","Kilo cm-1","Kilocalorie (kcal)"],"a":1,"exp":"કિલોગ્રે (kGy). ઇરેડિયેશનમાં શોષાયેલી માત્રા ગ્રે (Gy = 1 J/kg)માં મપાય, અને ખોરાક માટે kGy (1000 Gy) વપરાય છે; જેમ કે અંકુરણ અવરોધ 0.02–0.2 kGy. kHz આવૃત્તિનો, cm ⁻ ¹ તરંગસંખ્યાનો અને kcal ઊર્જાનો એકમ છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":30,"q":"કેનિંગની પ્રક્રિયા યોગ્ય રીતે ન થાય, તો ડબ્બાબંધ ખોરાકમાં કયા પ્રકારનો સૂક્ષ્મજીવ વધવાની સૌથી વધુ શક્યતા છે?","o":["ફરજિયાત વાયુજીવી (Obligate aerobe)","એસિડ-પ્રિય (Acidophile)","મધ્યમ તાપમાનપ્રિય (Mesophile)","ફરજિયાત અવાયુજીવી (Obligate anaerobe)"],"a":3,"exp":"ફરજિયાત અવાયુજીવી. સીલ કરેલા ડબ્બામાં ઓક્સિજન નથી; ગરમી ઓછી મળે (under-processing) તો Clostridium botulinum જેવા બીજાણુ બનાવતા અવાયુજીવી બચે, વધે અને ઝેર બનાવે. વાયુજીવી ઓક્સિજન વગર વધી ન શકે. ઘણા ક્લોસ્ટ્રિડિયા મેસોફાઇલ પણ છે, પણ ડબ્બાની સ્થિતિ સાથે મેળ ખાતું મુખ્ય લક્ષણ અવાયુજીવી હોવું છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":31,"q":"ખોરાકના ઇરેડિયેશન સંદર્ભે નીચેનામાંથી કયું એક ખોટું છે?","o":["તેનો ઉપયોગ GMP ના વિકલ્પ તરીકે થઈ શકે છે","સીલ કરેલા પાત્રમાં રહેલા ખોરાકનું ઇરેડિયેશન થઈ શકે છે","લેબલ પર રેડુરા (Radura) ચિહ્ન દર્શાવવું જોઈએ","સંવેદનાત્મક ગુણોમાં નોંધપાત્ર ફેરફાર થતો નથી"],"a":0,"exp":"ખોટું વિધાન ‘GMPના વિકલ્પ તરીકે’ છે. ઇરેડિયેશન ગંદા કે બગડેલા ખોરાકને ‘સાફ’ કરવાનો રસ્તો નથી; તે GMP અને સ્વચ્છતા સાથે વધારાના રક્ષણ તરીકે જ વપરાય. ગામા કિરણો પેકને ભેદે છે, એટલે સીલ કરેલો ખોરાક પણ ઇરેડિયેટ થાય. FSSRના નિયમન 2.13 મુજબ રેડુરા લોગો અને ‘PROCESSED BY RADIATION’ ફરજિયાત છે, અને માન્ય માત્રામાં સ્વાદ-રંગ ખાસ બદલાતાં નથી.","exam":"FSSAI TO 31-03-2022"},{"n":32,"q":"પ્રક્રિયા દરમિયાન ફળો અને શાકભાજીનું બ્લાંચિંગ મુખ્યત્વે શા માટે કરવામાં આવે છે?","o":["ઉત્સેચકો અને સૂક્ષ્મજીવો દૂર કરવા","જંતુઓ અને જંતુનાશક અવશેષો નષ્ટ કરવા","ડાંખળાં અને માટી જેવા બાહ્ય પદાર્થો દૂર કરવા","પ્રક્રિયાનો સમય ઘટાડવા"],"a":0,"exp":"ઉત્સેચકો અને સૂક્ષ્મજીવો દૂર કરવા. બ્લાંચિંગ (70–100 °C, થોડી મિનિટ)નો મુખ્ય હેતુ પેરોક્સિડેઝ, PPO જેવા ઉત્સેચકો નિષ્ક્રિય કરવાનો અને સપાટીના જીવો ઘટાડવાનો છે. જંતુનાશક અવશેષ કે માટી નીકળવી તો આડલાભ છે; માટી-ડાંખળાં ધોવા-છટણીથી દૂર થાય છે.","exam":"FSSAI TO 31-03-2022"},{"n":33,"q":"0.6 થી 0.84 જળ સક્રિયતા (aw) ધરાવતા, ફરી પાણી ઉમેર્યા વગર ખાઈ શકાય તેવા સંગ્રહ-સ્થિર ઉત્પાદનોને શું કહે છે?","o":["વધુ ભેજવાળા ખોરાક (High moisture foods)","મધ્યમ ભેજવાળા ખોરાક (Intermediate moisture foods)","તૈયાર સુવિધાજનક ખોરાક (Convenience foods)","ઓછા ભેજવાળા ખોરાક (Low moisture foods)"],"a":1,"exp":"આને મધ્યમ ભેજવાળા ખોરાક (IMF) કહે છે. તેમાં 20–50% ભેજ અને aw આશરે 0.6–0.85 હોય છે; ખાંડ, મીઠું કે ગ્લિસરોલ પાણી બાંધી રાખે, એટલે મોટા ભાગના બેક્ટેરિયા વધતા નથી, છતાં ખોરાક નરમ અને સીધો ખાવા લાયક રહે (જામ, સૂકાં અંજીર, ખજૂર). ઓછા ભેજવાળા ખોરાકની aw 0.6થી ઓછી અને વધુ ભેજવાળાની 0.9થી વધુ હોય.","exam":"FSSAI TO 31-03-2022"},{"n":34,"q":"ખોરાકનું તાપમાન 0 °C થી 8 °C ની વચ્ચે જાળવવાને શું કહે છે?","o":["ઠંડું કરવું (Cooling)","Freeze Drying","ચિલિંગ (Chilling)","ફ્રીઝિંગ (Freezing)"],"a":2,"exp":"ચિલિંગ સાચો જવાબ છે. ચિલિંગ એટલે ખોરાકને ઠારબિંદુથી થોડું ઉપર, આશરે 0–8 °C પર રાખવો, જેથી સૂક્ષ્મજીવો અને ઉત્સેચકો ધીમા પડે પણ ખોરાક થીજે નહીં. ફ્રીઝિંગ −18 °C કે નીચે થાય છે, ‘કૂલિંગ’ 8–15 °C જેવો થોડો ઊંચો સંગ્રહ છે, અને ફ્રીઝ ડ્રાયિંગ સૂકવણીની પદ્ધતિ છે.","exam":"FSSAI CFSO 30-03-2022"},{"n":35,"q":"નીચેનામાંથી કઈ ખાદ્ય સંરક્ષણની ભૌતિક પદ્ધતિ નથી?","o":["આથવણ (Fermentation)","ફ્રીઝિંગ (Freezing)","સ્ટરિલાઇઝેશન (Sterilization)","પાશ્ચરાઇઝેશન (Pasteurization)"],"a":0,"exp":"આથવણ ભૌતિક પદ્ધતિ નથી. તેમાં સૂક્ષ્મજીવો પોતે એસિડ કે આલ્કોહોલ બનાવી ખોરાક સાચવે છે, એટલે તે જૈવિક પદ્ધતિ છે; દહીં અને ઢોકળાંનો આથો તેના દાખલા છે. ફ્રીઝિંગ નીચા તાપમાનથી, અને સ્ટરિલાઇઝેશન- પાશ્ચરાઇઝેશન ગરમીથી કામ કરે છે, એટલે ત્રણેય ભૌતિક છે.","exam":"FSSAI CFSO 30-03-2022"},{"n":36,"q":"FSS નિયમો મુજબ વર્ગ II (Class II) પ્રિઝર્વેટિવમાં નીચેનામાંથી કયાનો સમાવેશ થાય છે?","o":["Dextrose","Glucose","Acetic acid","Nisin"],"a":3,"exp":"નાઇસિન. પરીક્ષા વખતે FSSR, 2011ના નિયમન 3.1.4 મુજબ ડેક્સ્ટ્રોઝ, ગ્લુકોઝ સિરપ, સરકો-એસિટિક એસિડ, મીઠું, ખાંડ, મસાલા, મધ વર્ગ Iમાં હતા, અને નાઇસિન, બેન્ઝોએટ, SO2, સોર્બેટ, નાઇટ્રાઇટ જેવા રાસાયણિક પ્રિઝર્વેટિવ વર્ગ IIમાં નક્કી મર્યાદામાં માન્ય હતા. હવે 2016ના સુધારા પછી પ્રિઝર્વેટિવ ખાદ્ય શ્રેણી મુજબ પરિશિષ્ટ A (Appendix A)માં INS નંબર અને મર્યાદા સાથે છે. ટૂંકમાં: રસોડાના પદાર્થ વર્ગ I, રાસાયણિક વર્ગ II.","exam":"FSSAI CFSO 2019"},{"n":37,"q":"સલ્ફર ડાયોક્સાઇડ (SO2) શેના સંરક્ષણ માટે વ્યાપક રીતે વપરાય છે?","o":["નેક્ટર (Nectar)","પાપડ","દૂધ","પનીર"],"a":0,"exp":"નેક્ટર. SO2 (KMS રૂપે) રસ, નેક્ટર, સ્ક્વોશ, પલ્પ અને સૂકાં ફળમાં યીસ્ટ-ફૂગ-બેક્ટેરિયા રોકવા અને રંગ કાળો પડતો અટકાવવા વપરાય છે. દૂધ-પનીરમાં પ્રિઝર્વેટિવની છૂટ નથી, અને પાપડ ઓછી awથી જ ટકે છે. SO2 થાયમિન (B1) નષ્ટ કરે છે, એટલે થાયમિનના સ્રોત ખોરાકમાં વપરાતો નથી.","exam":"FSSAI CFSO 2019"},{"n":38,"q":"કુદરતી રંગવાળા રસના સંરક્ષણ માટે સલ્ફર ડાયોક્સાઇડ તેના કયા ગુણને કારણે વાપરી શકાતો નથી?","o":["લાક્ષણિક ગંધ","વિરંજન ક્રિયા (Bleaching action)","CO2 મુક્ત કરવો","લાક્ષણિક સ્વાદ"],"a":1,"exp":"વિરંજન ક્રિયા. SO2 એન્થોસાયનિન જેવા કુદરતી રંગને રંગહીન કરી દે છે, એટલે દ્રાક્ષ, જાંબુ, ફાલસા, શેતૂરના રસમાં સોડિયમ બેન્ઝોએટ વપરાય છે. SO2ની તીખી ગંધ ગરમ કરીને કે હલાવીને દૂર થઈ શકે; તે CO2 મુક્ત કરતો નથી.","exam":"FSSAI CFSO 2019"},{"n":39,"q":"વિકિરણ માત્રા (Radiation dose)ની વ્યાખ્યા શું છે?","o":["પ્રક્રિયા દરમિયાન વિકિરણ ક્ષેત્રમાંથી પસાર થતી વખતે ખોરાક દ્વારા મુક્ત થતી વિકિરણ ઊર્જાનો જથ્થો","પ્રક્રિયા દરમિયાન વિકિરણ ક્ષેત્રમાંથી પસાર થતી વખતે ખોરાક દ્વારા શોષાતી વિકિરણ ઊર્જાનો જથ્થો","પ્રક્રિયા દરમિયાન વિકિરણ ક્ષેત્રમાંથી પસાર થતી વખતે ખોરાક દ્વારા વિખેરાતી (scattered) વિકિરણ ઊર્જાનો જથ્થો","પ્રક્રિયા દરમિયાન વિકિરણ ક્ષેત્રમાંથી પસાર થતી વખતે ખોરાક દ્વારા ફેલાવાતી (dispersed) વિકિરણ ઊર્જાનો જથ્થો"],"a":1,"exp":"બીજો વિકલ્પ સાચો છે: વિકિરણ માત્રા એટલે ખોરાકે ‘શોષેલી’ ઊર્જા (absorbed dose). ખોરાક પર અસર ફક્ત શોષાયેલી ઊર્જાથી જ થાય છે; જે ઊર્જા બહાર નીકળી જાય, વિખેરાય કે ફેલાય તે માત્રામાં ગણાતી નથી. તેનો એકમ ગ્રે છે: 1 Gy = 1 J/kg = 100 rad.","exam":"FSSAI CFSO 2019"},{"n":40,"q":"ઠારબિંદુથી ઉપરના (રેફ્રિજરેશનના) તાપમાને ખોરાકજન્ય સૂક્ષ્મજીવોની પ્રવૃત્તિ કેવી હોય છે?","o":["ઝડપી","ધીમી","બંધ","તીવ્ર"],"a":1,"exp":"ધીમી સાચો જવાબ છે. ફ્રિજના 0–5 °C તાપમાને સૂક્ષ્મજીવો અને ઉત્સેચકો ધીમા પડે છે, બંધ થતા નથી; Listeria monocytogenes, Yersinia અને બીજા સાઇક્રોટ્રોફ ફ્રિજમાં પણ ધીમે વધે છે. એટલે ફ્રિજનો ખોરાક પણ થોડા દિવસ જ ટકે. વૃદ્ધિ લગભગ બંધ ફક્ત −18 °C કે નીચે થાય છે.","exam":"FSSAI CFSO 2019"},{"n":41,"q":"રાસાયણિક પ્રિઝર્વેટિવની વ્યાખ્યા એવા રાસાયણિક સંયોજન તરીકે થાય છે, જે ______.","o":["ખોરાકમાં સૂક્ષ્મજીવોથી થતા ફેરફારને વિલંબિત કરે છે","પાકવાની ક્રિયા ઝડપી બનાવે છે","ખોરાકમાં સૂક્ષ્મજીવોથી થતા ફેરફારને ઝડપી બનાવે છે","ફળનું પોષણ મૂલ્ય વધારે છે"],"a":0,"exp":"પહેલો વિકલ્પ. FSS નિયમનો મુજબ પ્રિઝર્વેટિવ એવો પદાર્થ છે, જે ખોરાકમાં આથવણ, ખટાશ કે બીજું વિઘટન અટકાવે, ધીમું કરે કે રોકે; આ ફેરફાર મોટે ભાગે સૂક્ષ્મજીવો કરે છે. પાકવાની ક્રિયા ઝડપી કરનાર (જેમ કે ઇથિલીન) ripening agent છે, અને પોષણ વધારનાર ફોર્ટિફિકન્ટ છે.","exam":"FSSAI CFSO 2019"},{"n":42,"q":"‘વ્યાપારી રીતે નિર્જંતુ’ (commercially sterile) ઉત્પાદનનું ઉદાહરણ કયું છે?","o":["અથાણું","ઉકાળેલું દૂધ","ડબ્બાબંધ ખોરાક (Canned food)","ફળોના રસ"],"a":2,"exp":"ડબ્બાબંધ ખોરાક. બરાબર રિટોર્ટ કરેલા ડબ્બામાં રોગકારક નથી, અને સામાન્ય સંગ્રહમાં વધે તેવા બગાડકારક પણ નથી; થોડા નિષ્ક્રિય થર્મોફિલિક બીજાણુ બચ્યા હોય તો પણ તે વધતા નથી, એટલે ડબ્બો ઓરડામાં ટકે. અથાણું મીઠું-તેલ-એસિડથી ટકે, ઉકાળેલા દૂધમાં બીજાણુ બચે, અને રસ સામાન્ય રીતે ફક્ત પાશ્ચરાઇઝ થાય છે.","exam":"FSSAI CFSO 2019"},{"n":43,"q":"જેમાં ખોરાકને પહેલાં ટ્રે પર −18 °C પર થીજવી પછી ઊંચા વેક્યુમ હેઠળ સૂકવવામાં આવે છે, તે પ્રક્રિયાને શું કહે છે?","o":["Cryogenic freezing","Freeze drying","Quick freezing","Dehydro-freezing"],"a":1,"exp":"Freeze drying સાચો જવાબ છે. તેમાં બે તબક્કા છે: પહેલાં ખોરાક થીજવવો, પછી ઊંચા વેક્યુમમાં હળવી ગરમી આપી બરફને સીધો વરાળમાં ફેરવવો (ઊર્ધ્વપાતન). ડિહાઇડ્રોફ્રીઝિંગમાં ક્રમ ઊલટો છે: પહેલાં આશરે 50% પાણી સૂકવવું અને પછી થીજવવું. ક્રાયોજેનિક અને ક્વિક ફ્રીઝિંગ તો ફક્ત થીજવવાની રીતો છે, તેમાં સૂકવણી નથી.","exam":"FSSAI CFSO 2019"},{"n":44,"q":"ચોક્કસ તાપમાને સૂક્ષ્મજીવોની વસ્તીના 90% કોષો નષ્ટ કરવા જરૂરી સમય (મિનિટમાં)ને શું કહે છે?","o":["Z-value","D-value","F-value","T-value"],"a":1,"exp":"D-value સાચો જવાબ છે. D મૂલ્ય (Decimal reduction time) એટલે ચોક્કસ તાપમાને જીવોની સંખ્યા 90% ઘટાડવા, એટલે કે 10 ગણી ઓછી કરવા, જરૂરી મિનિટ; જેમ કે C. botulinum માટે D121 ≈ 0.21 મિનિટ. z મૂલ્ય D ને 10 ગણું બદલવા જરૂરી તાપમાન ફેરફાર છે, અને F મૂલ્ય ઇચ્છિત ઘટાડા માટેનો કુલ સમય છે. યાદ રાખો: D = સમય, z = તાપમાન.","exam":"FSSAI TO 2019"},{"n":45,"q":"ચોક્કસ તાપમાને કોઈ પણ સૂક્ષ્મજીવના ઇચ્છિત સંખ્યાના કોષો નષ્ટ કરવા જરૂરી મિનિટોની સંખ્યા કઈ છે?","o":["T-value","D-value","Z-value","F-value"],"a":3,"exp":"F-value. F મૂલ્ય ચોક્કસ તાપમાને ઇચ્છિત log ઘટાડા માટેનો કુલ સમય છે: F = D × (log N₀ − log N); 12D પ્રક્રિયા માટે F₀ = 12 × 0.21 ≈ 2.52 મિનિટ. D ફક્ત એક log (90%) ઘટાડાનો સમય અને z તાપમાનનો ફેરફાર છે. ‘ઇચ્છિત સંખ્યા’ = F, ‘90%’ = D.","exam":"FSSAI TO 2019"},{"n":46,"q":"સૂક્ષ્મજીવોના બધા વાનસ્પતિક કોષો નષ્ટ કરવા જરૂરી ગરમીના સમયને શું કહે છે?","o":["મૃત્યુનો લઘુગણકીય ક્રમ (logarithmic order of death)","ગરમીથી નાશની ગતિવિજ્ઞાન (Kinetics of heat destruction)","બેક્ટેરિયા નાશનો દર","થર્મલ ડેથ ટાઇમ (Thermal death time)"],"a":3,"exp":"થર્મલ ડેથ ટાઇમ (TDT) સાચો જવાબ છે. TDT એટલે ચોક્કસ તાપમાને બધા જીવો મારવા જરૂરી સૌથી ઓછો સમય. ‘લઘુગણકીય ક્રમ’ જીવો કઈ રીતે મરે છે તેનો સિદ્ધાંત છે, અને ‘ગતિવિજ્ઞાન’ આખા વિષયનું નામ છે; બંને સમયનું માપ નથી. TDP સાથે ગૂંચવશો નહીં: TDT = સમય (તાપમાન નક્કી), TDP = તાપમાન (સમય નક્કી, 10 મિનિટ).","exam":"FSSAI TO 2019"},{"n":47,"q":"ખાદ્ય સંરક્ષણની સૌથી સામાન્ય પદ્ધતિ કઈ છે?","o":["ફ્રીઝિંગ","આથવણ","ગરમી (heating)","ફ્રીઝ ડ્રાયિંગ"],"a":2,"exp":"ગરમી. રાંધવું, દૂધ ઉકાળવું, પાશ્ચરાઇઝેશન અને કેનિંગ જેવી રીતો ઘરથી ઉદ્યોગ સુધી સૌથી વધુ વપરાય છે, કારણ કે ગરમી સૂક્ષ્મજીવો અને ઉત્સેચકો બંનેને સસ્તામાં નષ્ટ કરે છે. ફ્રીઝિંગને સતત વીજળી-કોલ્ડ ચેઇન જોઈએ, અને ફ્રીઝ ડ્રાયિંગ ખૂબ મોંઘી છે.","exam":"FSSAI TO 2019"},{"n":48,"q":"ખાદ્ય સંરક્ષણમાં વપરાતા કાર્બનિક એસિડમાં નીચેનામાંથી કયો સમાવેશ થાય છે?","o":["Sulphuric acid","Boric acid","Hydrochloric acid","Sorbic acid"],"a":3,"exp":"Sorbic acid સાચો જવાબ છે. સોર્બિક એસિડ (C6H8O2) કાર્બનિક એસિડ છે અને ફૂગ-યીસ્ટ સામે માન્ય પ્રિઝર્વેટિવ છે; બેન્ઝોઇક, પ્રોપિયોનિક, એસિટિક, લેક્ટિક અને સાઇટ્રિક પણ કાર્બનિક એસિડ છે. સલ્ફ્યુરિક અને હાઇડ્રોક્લોરિક અકાર્બનિક ખનિજ એસિડ છે. બોરિક એસિડ પણ અકાર્બનિક છે અને ખોરાકમાં તેના પર પ્રતિબંધ છે.","exam":"FSSAI TO 2019"},{"n":49,"q":"થર્મોબેક્ટેરિયોલોજી (Thermobacteriology) કોની વચ્ચેનો સંબંધ છે?","o":["ગરમી અને વાયરસ","ગરમી અને બેક્ટેરિયા","ગરમી અને સૂક્ષ્મજીવો","ગરમી-પ્રતિરોધક બેક્ટેરિયા અને થર્મોડાયનેમિક્સ"],"a":1,"exp":"ગરમી અને બેક્ટેરિયા. નામમાં જ અર્થ છે: Thermo (ગરમી) + bacteriology (બેક્ટેરિયાનું વિજ્ઞાન). તે ગરમીથી બેક્ટેરિયાના નાશનો સંબંધ (D, z, F, TDT) સમજાવે છે અને કેનિંગનો આધાર છે. ‘સૂક્ષ્મજીવો’ વ્યાપક શબ્દ છે, અને થર્મોડાયનેમિક્સ ભૌતિકશાસ્ત્ર છે.","exam":"FSSAI TO 2019"},{"n":50,"q":"બિન-એસિડિક (Non-acidic) ખોરાકનો pH ગાળો કેટલો હોય છે?","o":["5.3 − 4.6","4.6 − 3.7","< 3.7","7.0 − 5.3"],"a":3,"exp":"સાચો જવાબ 7.0 − 5.3 છે. કેનિંગના વર્ગીકરણમાં માંસ, માછલી, દૂધ અને મોટા ભાગની શાકભાજી જેવા બિન-એસિડિક (ઓછા એસિડિક) ખોરાકનો pH 5.3 થી 7.0 હોય છે. 4.6–5.3 મધ્યમ એસિડિક, 3.7–4.6 એસિડિક અને 3.7થી ઓછો ઊંચો એસિડિક ગણાય. pH 4.6થી ઉપરના ખોરાકમાં C. botulinum વધી શકે છે, એટલે તેમને રિટોર્ટમાં 121 °C પર પ્રક્રિયા જોઈએ.","exam":"FSSAI TO 2019"},{"n":51,"q":"એક log ચક્ર પસાર કરવા (D મૂલ્યને 10 ગણું બદલવા) જરૂરી ડિગ્રી તાપમાનને શું કહે છે?","o":["Z-value","D-value","F-value","T-value"],"a":0,"exp":"Z-value સાચો જવાબ છે. z મૂલ્ય એટલે D મૂલ્યને 10 ગણું (એક log ચક્ર) બદલવા માટે તાપમાન કેટલું વધારવું-ઘટાડવું પડે તે (°C કે °F); C. botulinum માટે z = 10 °C (18 °F). D એક log ઘટાડાનો સમય છે અને F કુલ પ્રક્રિયા સમય. ઓળખવાની સહેલી રીત: વ્યાખ્યામાં ‘ડિગ્રી’ હોય તો z, ‘મિનિટ’ હોય તો D.","exam":"FSSAI TO 2019"},{"n":52,"q":"ખાંડ અને મીઠું પ્રિઝર્વેટિવ તરીકે કઈ રીતે કામ કરે છે?","o":["સૂક્ષ્મજીવોને સીધા મારીને","ખોરાકમાં એસિડનું પ્રમાણ વધારીને","ખોરાકમાં પાણીનું પ્રમાણ વધારીને","પાણીને બાંધી દઈને, જેથી તે સૂક્ષ્મજીવોને ઉપલબ્ધ ન રહે"],"a":3,"exp":"ખાંડ અને મીઠું પાણીને બાંધી દે છે, એટલે જળ સક્રિયતા (aw, સૂક્ષ્મજીવોને મળતું છૂટું પાણી) ઘટે; ઉપરાંત આસૃતિથી જીવાણુ કોષનું પાણી બહાર ખેંચાય (plasmolysis). તે જીવોને સીધા મારતાં નથી કે એસિડ વધારતાં નથી. જામમાં 65–68% ખાંડ અને અથાણામાં 15–20% મીઠું આ જ કારણે નાખીએ છીએ.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-I"},{"n":53,"q":"FSS (ખાદ્ય ઉત્પાદન ધોરણો અને ખાદ્ય ઉમેરણદ્રવ્યો) નિયમનો, 2011 માં ચીઝ અને ચીઝ ઉત્પાદનોમાં પ્રિઝર્વેટિવ તરીકે માન્ય જીવાણુરોધી પોલિપેપ્ટાઇડ કયું છે?","o":["Nukacin","Nisin","Bisin","Lysozyme"],"a":1,"exp":"નાઇસિન. નાઇસિન (INS 234) Lactococcus lactis બનાવે છે; તે બેક્ટેરિયોસિન, એટલે જીવાણુ સામે લડતું નાનું પ્રોટીન (પોલિપેપ્ટાઇડ), છે. પ્રોસેસ્ડ ચીઝમાં તે Clostridiumના બીજાણુ અને ગ્રામ-પોઝિટિવ બેક્ટેરિયા રોકે છે અને FSSRમાં ચીઝ માટે માન્ય છે. લાયસોઝાઇમ ઉત્સેચક છે, ન્યુકાસિન ખાદ્ય પ્રિઝર્વેટિવ નથી, અને ‘બિસિન’ ગૂંચવવા મૂકેલું નામ છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-I"},{"n":54,"q":"જેમાં ખોરાકમાંનો ભેજ પહેલાં થીજવવામાં આવે અને પછી વેક્યુમ હેઠળ સીધો વરાળમાં ઊર્ધ્વપાતન (sublime) કરવામાં આવે, તે સૂકવણી પદ્ધતિને શું કહે છે?","o":["તડકે સૂકવણી (Sun-drying)","Lyophilization","Spray drying","Drum drying"],"a":1,"exp":"Lyophilization સાચો જવાબ છે; તેનું બીજું નામ ફ્રીઝ ડ્રાયિંગ છે. ખોરાક થીજવીને ખૂબ નીચા દબાણે રખાય છે, એટલે બરફ પાણી બન્યા વગર સીધો વરાળ બની જાય છે. સ્પ્રે અને ડ્રમ ડ્રાયિંગમાં ગરમ હવા કે ગરમ સપાટીથી પ્રવાહી પાણી ઉડાડાય છે, અને તડકે સૂકવણીમાં તો કોઈ નિયંત્રણ જ નથી.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-I"},{"n":55,"q":"નીચેનામાંથી કઈ ખાદ્ય પ્રક્રિયાને ‘કોલ્ડ સ્ટરિલાઇઝેશન’ કહે છે?","o":["માન્ય પ્રિઝર્વેટિવ ઉમેરવા","ફક્ત ઉકાળવાની સારવાર","ઇરેડિયેશન (Irradiation)","વેક્યુમ હેઠળ સાંદ્રણ"],"a":2,"exp":"ઇરેડિયેશન સાચો જવાબ છે. તેમાં ખોરાકનું તાપમાન લગભગ વધતું નથી, છતાં સૂક્ષ્મજીવો અને જીવાત નાશ પામે છે; એટલે તેને ‘કોલ્ડ સ્ટરિલાઇઝેશન’ કહે છે. ઉકાળવું ગરમી પ્રક્રિયા છે, વેક્યુમ સાંદ્રણ ઓછા તાપમાને પાણી કાઢે છે, અને પ્રિઝર્વેટિવ રાસાયણિક સંરક્ષણ છે; આમાંથી કોઈ ‘નિર્જંતુકરણ’ નથી.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-I"},{"n":56,"q":"FSSR મુજબ ફળોના જામમાં વાપરવા માટે માન્ય ફૂગરોધી (antifungal) પદાર્થ કયો છે?","o":["Benzoates","Glacial acetic acid","Vinegar","Nisin"],"a":0,"exp":"બેન્ઝોએટ સાચો જવાબ છે. ખાટા જામમાં બેન્ઝોઇક એસિડ અને તેના ક્ષાર યીસ્ટ તથા ફૂગ સામે સારું કામ કરે છે અને માન્ય છે. 2011ના મૂળ નિયમનમાં જામ માટે 200 ppm બેન્ઝોઇક એસિડ (અથવા 40 ppm SO2)ની મર્યાદા હતી; હવે મર્યાદા પરિશિષ્ટ Aમાં ખાદ્ય શ્રેણી મુજબ છે. એસિટિક એસિડ અને સરકો જામનો સ્વાદ બગાડે, અને નાઇસિન બેક્ટેરિયા સામે છે, ફૂગ સામે નહીં.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-I"},{"n":57,"q":"સૂ-વીડ (Sous-vide) શું છે?","o":["ગરમી પ્રક્રિયા કરેલા ખોરાક માટેનો વિશ્લેષણાત્મક અભિગમ","ચોક્કસ નિયંત્રિત તાપમાને રાંધવાની અને ઠંડું કરવાની પદ્ધતિ","રિટોર્ટની અંદરનું તાપમાન માપવાનું સાધન","ઉપરનામાંથી એક પણ નહીં"],"a":1,"exp":"બીજો વિકલ્પ સાચો છે. ‘સૂ-વીડ’ (ફ્રેન્ચ: વેક્યુમ હેઠળ)માં કાચો ખોરાક વેક્યુમ પેકમાં સીલ કરી આશરે 55–95 °Cના પાણીમાં લાંબો સમય રંધાય, પછી ઝડપથી ઠંડો કરી ફ્રિજમાં રખાય છે. ગરમી ઓછી અને ઓક્સિજન નથી, એટલે C. botulinumનું જોખમ રહે; તેથી 3 °C કે નીચે ઠંડક અને ટૂંકી શેલ્ફ લાઇફ જરૂરી છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-I"},{"n":58,"q":"સોર્બેટ અને બેન્ઝોએટ પ્રિઝર્વેટિવ ખાદ્ય પ્રણાલીના કયા pH પર સૌથી વધુ સક્રિય હોય છે?","o":["7.0","9.0","4.5","2.0"],"a":2,"exp":"સાચો જવાબ pH 4.5 છે. સોર્બેટ અને બેન્ઝોએટ નબળા કાર્બનિક એસિડ છે, જે ફક્ત આખા (અવિયોજિત) અણુ રૂપે કોષમાં ઘૂસે; આ રૂપ ખાટા pH પર વધુ હોય છે. બેન્ઝોએટ pH 2.5–4.0 અને સોર્બેટ pH 6.5 સુધી કામ કરે, એટલે બંને માટે સામાન્ય અસરકારક pH 4.5ની આસપાસ છે. pH 7 અને 9 પર બંને લગભગ બિનઅસરકારક છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":59,"q":"કઈ પ્રક્રિયા ખોરાકમાં મુક્ત મૂલકો (free radicals) બનાવે છે, જે કોષપટલનો નાશ કરે અને DNA તથા પ્રોટીન પર હુમલો કરી સૂક્ષ્મજીવોની વૃદ્ધિ અટકાવે છે?","o":["Pasteurization","Reduction","Irradiation","Oxidation"],"a":2,"exp":"ઇરેડિયેશન સાચો જવાબ છે. ગામા, ઇલેક્ટ્રોન બીમ કે X-ray જેવું આયનકારી વિકિરણ ખોરાકના પાણીને તોડી (radiolysis) OH•, H• જેવા મુક્ત મૂલકો બનાવે છે. આ મૂલકો DNAની સાંકળ તોડે અને પટલ- પ્રોટીનને નુકસાન કરે, એટલે જીવો વિભાજન કરી શકતા નથી. પાશ્ચરાઇઝેશન ગરમીથી પ્રોટીન બગાડે છે. ઓક્સિડેશન અને રિડક્શન તો રાસાયણિક ક્રિયાઓ છે, સંરક્ષણની પ્રક્રિયા નથી.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":60,"q":"મોટા ભાગના ખાદ્ય અને સૂક્ષ્મજીવીય ઉત્સેચકો ______ °C પર નાશ પામે છે.","o":["62.5","65.2","74.9","79.4"],"a":3,"exp":"સાચો જવાબ 79.4 °C છે. પ્રમાણભૂત મૂલ્ય મુજબ મોટા ભાગના ખાદ્ય અને સૂક્ષ્મજીવીય ઉત્સેચકો 79.4 °C (175 °F) પર નાશ પામે છે. 62.5–65 °C પર ઘણા જીવો મરી જાય, પણ પેરોક્સિડેઝ જેવા ગરમી સહન કરતા ઉત્સેચકો બચી જાય છે; એટલે જ બ્લાંચિંગ 80–100 °C પર થાય છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":61,"q":"સાચું વિધાન પસંદ કરો.","o":["ઊંચું ફ્રીઝિંગ તાપમાન વધુ ઘાતક છે, એટલે −15 થી −30 °C કરતાં −4 થી −10 °C પર વધુ સૂક્ષ્મજીવો નિષ્ક્રિય થાય છે","ઊંચું ફ્રીઝિંગ તાપમાન વધુ ઘાતક છે, એટલે −4 થી −10 °C કરતાં −15 થી −30 °C પર વધુ સૂક્ષ્મજીવો નિષ્ક્રિય થાય છે","નીચું ફ્રીઝિંગ તાપમાન વધુ ઘાતક છે, એટલે −15 થી −30 °C કરતાં −4 થી −10 °C પર વધુ સૂક્ષ્મજીવો નિષ્ક્રિય થાય છે","નીચું ફ્રીઝિંગ તાપમાન વધુ ઘાતક છે, એટલે −4 થી −10 °C કરતાં −15 થી −30 °C પર વધુ સૂક્ષ્મજીવો નિષ્ક્રિય થાય છે"],"a":0,"exp":"પહેલું વિધાન સાચું છે. −4 થી −10 °C જેવા ‘ઊંચા’ ફ્રીઝિંગ તાપમાને પાણી ધીમે થીજે, થોડું પ્રવાહી રહે અને તેમાં ક્ષાર ખૂબ ઘટ્ટ થાય; આ કોષપટલ અને પ્રોટીનને વધુ નુકસાન કરે છે. −15 થી −30 °C પર જીવો ઝડપથી ‘સ્થિર’ થઈ વધુ ટકે છે. બાકીના વિકલ્પોમાં ઊંચું-નીચું કે ગાળા ઊલટા છે. યાદ રાખો: ફ્રીઝિંગ જીવો મારવાની નહીં, વૃદ્ધિ રોકવાની પદ્ધતિ છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":62,"q":"મોટા ભાગના બેક્ટેરિયાની વૃદ્ધિ અટકાવવા સોડિયમ બેન્ઝોએટ કયા pH પર સૌથી વધુ અસરકારક છે?","o":["2.5 − 4.0","4.5 − 5.5","6.5","7.0"],"a":0,"exp":"સાચો જવાબ pH 2.5 − 4.0 છે. બેન્ઝોઇક એસિડનો pKa આશરે 4.2 છે, એટલે pH 2.5–4.0 પર તેનો મોટો ભાગ આખા અણુ રૂપે રહે અને તે સૌથી અસરકારક બને. તેથી તે સોસ, સ્ક્વોશ, જામ અને અથાણાં જેવા ખાટા ખોરાકમાં વપરાય છે. pH 4.5થી ઉપર તેની અસર ઝડપથી ઘટે છે, અને pH 6.5ની આસપાસ સોર્બેટ વધુ યોગ્ય છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":63,"q":"મધ્યમ એસિડિક (medium acid) ખોરાકનો pH કેટલા વચ્ચે હોય છે?","o":["6.5 થી વધુ","6.5 થી 5.3","5.3 થી 4.5","4.5 થી ઓછો"],"a":2,"exp":"સાચો જવાબ 5.3 થી 4.5 છે. કેનિંગના વર્ગીકરણ મુજબ શાક-માંસનું મિશ્રણ, સૂપ અને સોસ જેવા મધ્યમ એસિડિક ખોરાકનો pH 4.5–5.3 હોય છે. 5.3થી ઉપર ઓછો એસિડિક, 3.7–4.5 એસિડિક અને 3.7થી ઓછો ઊંચો એસિડિક ખોરાક ગણાય. મધ્યમ એસિડિક ખોરાક પણ 4.5– 4.6થી ઉપર છે, એટલે C. botulinumના જોખમને કારણે તેને રિટોર્ટ પ્રક્રિયા જોઈએ.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":64,"q":"ફળ અને શાકભાજીના ઓસ્મોટિક ડિહાઇડ્રેશનમાં વપરાતું અતિસાંદ્ર (hypertonic) દ્રાવણ શેનું બનેલું હોય છે?","o":["NaOH","બેકિંગ પાવડર","ખાંડ (Sugar)","લેક્ટિક એસિડ"],"a":2,"exp":"ખાંડ સાચો જવાબ છે. ઓસ્મોટિક ડિહાઇડ્રેશનમાં ફળના ટુકડા ખાંડના (શાકભાજી માટે મીઠાના) ઘટ્ટ દ્રાવણમાં ડુબાડાય છે; આસૃતિથી પાણી બહાર નીકળે અને થોડી ખાંડ અંદર જાય, એટલે ગરમી વગર 30–50% પાણી ઘટે. NaOH છાલ ઉતારવા (lye peeling), લેક્ટિક એસિડ ખટાશ લાવવા અને બેકિંગ પાવડર ખમીર લાવવા વપરાય છે.","exam":"કેરળ 2025"},{"n":65,"q":"જેમાં પહેલેથી પેક કરેલા ખોરાકને સૂક્ષ્મજીવો અને જીવાત મારવા તથા અંકુર ફૂટતાં અટકાવવા વિકિરણ ઊર્જા આપવામાં આવે છે, તે પ્રક્રિયા કઈ છે?","o":["Cold sterilization","Hot sterilization","Ultra pasteurization","Batch pasteurization"],"a":0,"exp":"Cold sterilization સાચો જવાબ છે, એટલે ઇરેડિયેશન. ગામા કિરણો પેકને ભેદીને અંદરના ખોરાકમાં સૂક્ષ્મજીવો અને જીવાત મારે અને અંકુર ફૂટતા રોકે છે, અને તાપમાન લગભગ વધતું નથી. FSSRના નિયમન 2.13 મુજબ ઇરેડિયેટેડ ખોરાક પહેલેથી પેક કરેલા રૂપમાં જ વેચાય છે. બાકીના ત્રણ વિકલ્પો ગરમી પ્રક્રિયાઓ છે અને અંકુરણ રોકવા વપરાતા નથી.","exam":"કેરળ 2025"},{"n":66,"q":"______ માં ડબ્બાનો એક છેડો ફૂલી શકે છે અને ફૂલેલા છેડાને દબાવીને અંદર કરતાં બીજો છેડો ફૂલી જાય છે.","o":["Springer","Flipper","Gun puff","Soft swell"],"a":0,"exp":"Springer સાચો જવાબ છે. સ્પ્રિંગરમાં એક છેડો ફૂલેલો હોય અને તેને દબાવતાં બીજો છેડો બહાર આવે; તે વધુ ભરણ કે થોડા વાયુથી થાય. ફ્લિપરમાં ડબ્બો સામાન્ય દેખાય પણ ઠોકતાં છેડો ‘ફ્લિપ’ થાય; સોફ્ટ સ્વેલમાં બંને છેડા ફૂલેલા પણ દબાવી શકાય, હાર્ડ સ્વેલમાં નહીં. ક્રમ: ફ્લિપર → સ્પ્રિંગર → સોફ્ટ સ્વેલ → હાર્ડ સ્વેલ.","exam":"કેરળ 2025"},{"n":67,"q":"નરમ ફળોનું સંરક્ષણ ફ્રીઝિંગથી શા માટે થઈ શકતું નથી?","o":["થીજવતાં હાઇડ્રોજન બંધ વધે છે અને કોષીય બંધારણને નુકસાન થાય છે","થીજવતાં ફળની પેશીઓમાંનું પાણી કદમાં ઘટે છે અને કોષીય બંધારણને નુકસાન થાય છે","પેક્ટિનની હાજરીને કારણે થીજવતાં કોષોમાંનું પાણી જેલ બને છે","થીજવતાં ફળની પેશીઓમાંનું પાણી કદમાં વિસ્તરે છે અને કોષીય બંધારણને નુકસાન થાય છે"],"a":3,"exp":"છેલ્લો વિકલ્પ સાચો છે: થીજતી વખતે પાણી ફૂલે છે અને કોષો તૂટે છે. પાણી બરફ બને ત્યારે તેનું કદ આશરે 9% વધે છે; નરમ ફળોની પાતળી કોષદીવાલ આ ફુલાવા અને બરફના સ્ફટિકથી ફાટી જાય છે. એટલે પીગળ્યા પછી ફળ પોચું અને પાણીવાળું થઈ જાય. થીજતાં પાણીનું કદ ઘટતું નથી, અને પેક્ટિનથી જેલ તો ગરમી અને ખાંડથી બને છે, ફ્રીઝિંગથી નહીં.","exam":"કેરળ 2025"},{"n":68,"q":"ખોરાકના ફ્રીઝ ડ્રાયિંગના ત્રણ તબક્કા યોગ્ય ક્રમમાં કયા છે?","o":["ફ્રીઝિંગ, ઊર્ધ્વપાતન (sublimation), દ્વિતીય સૂકવણી (secondary drying)","ઊર્ધ્વપાતન, ફ્રીઝિંગ, દ્વિતીય સૂકવણી","દ્વિતીય સૂકવણી, ફ્રીઝિંગ, ઊર્ધ્વપાતન","દ્વિતીય સૂકવણી, ઊર્ધ્વપાતન, ફ્રીઝિંગ"],"a":0,"exp":"સાચો ક્રમ છે: ફ્રીઝિંગ, ઊર્ધ્વપાતન, દ્વિતીય સૂકવણી. પહેલાં ખોરાક થીજવાય; પછી પ્રાથમિક સૂકવણીમાં વેક્યુમ હેઠળ બરફ સીધો વરાળ બને (આશરે 90% પાણી નીકળે); છેલ્લે દ્વિતીય સૂકવણીમાં થોડી વધુ ગરમીથી બંધાયેલું પાણી કાઢી ભેજ 1–4% સુધી લવાય છે. થીજવ્યા વગર ઊર્ધ્વપાતન શક્ય જ નથી, એટલે બાકીના ક્રમ ખોટા છે.","exam":"કેરળ 2025"},{"n":69,"q":"SO2 ની પ્રવૃત્તિ કઈ રીતે વધે છે?","o":["pH ઘટવાથી","pH વધવાથી","pH માં સતત વધારો થવાથી","pH ની કોઈ અસર નથી"],"a":0,"exp":"pH ઘટવાથી SO2ની અસર વધે છે. SO2 મુખ્યત્વે આખા અણુ રૂપે (મોલેક્યુલર SO2 / H2SO3) જીવાણુ મારે છે, અને આ રૂપ pH જેટલો ઓછો તેટલું વધુ હોય. એટલે pH 4થી ઓછા ખાટા રસ-સ્ક્વોશમાં SO2 સૌથી અસરકારક છે. pH વધે તો તે બાયસલ્ફાઇટ-સલ્ફાઇટ આયનમાં ફેરવાઈ નબળો પડે છે. બેન્ઝોએટ, સોર્બેટ અને SO2, ત્રણેય ખાટા pH પર વધુ કામ કરે છે.","exam":"કેરળ 2025"},{"n":70,"q":"કેનિંગ કે રિટોર્ટિંગમાં ચોક્કસ તાપમાને આપેલી સંખ્યાના જીવો નષ્ટ કરવા જરૂરી સમયને શું કહે છે?","o":["Z-value","D-value","TDT-value","12-D"],"a":2,"exp":"TDT-value સાચો જવાબ છે. થર્મલ ડેથ ટાઇમ (TDT) એટલે ચોક્કસ તાપમાને આપેલી સંખ્યાના જીવો કે બીજાણુ નષ્ટ કરવા જરૂરી સમય; F મૂલ્યમાં પણ આ જ વિચાર છે. D ફક્ત 90% (એક log) ઘટાડાનો સમય છે, z તાપમાનનો ફેરફાર છે, અને 12D એક ધોરણ છે જેમાં બીજાણુ 10¹² ગણા ઘટાડાય છે.","exam":"કેરળ 2025"},{"n":71,"q":"72 °C (161.6 °F) પર દૂધનું પાશ્ચરાઇઝેશન કરવામાં કેટલો સમય લાગે છે?","o":["16 સેકન્ડ","16 મિનિટ","16 કલાક","16 દિવસ"],"a":0,"exp":"16 સેકન્ડ. HTSTમાં દૂધ 72 °C પર 15 સેકન્ડ રખાય છે (2011ના મૂળ નિયમનમાં 71.5 °C). વિકલ્પમાં 15 નથી, એટલે નજીકનો 16 સેકન્ડ; મિનિટ, કલાક, દિવસ તો એકમ જ ખોટા છે.","exam":"મેઘાલય 2023"},{"n":72,"q":"રેફ્રિજરેશન એ ખોરાકને ઠારબિંદુની નજીક કયા તાપમાન વચ્ચે રાખવાની પ્રક્રિયા છે?","o":["0 °C અને 4 °C","−18 °C અને −35 °C","212 K અને 270 K","5 °F અને 20 °F"],"a":0,"exp":"0 °C અને 4 °C સાચો જવાબ છે. રેફ્રિજરેશન ઠારબિંદુથી થોડું ઉપર, 0–4 °C (5 °C સુધી) પર થાય છે. −18 °C અને તેથી નીચું તાપમાન ફ્રોઝન સંગ્રહનું છે.","exam":"મેઘાલય 2023"},{"n":73,"q":"નીચેનામાંથી કયું ડિહાઇડ્રેશન (સૂકવણી) પ્રણાલીમાં સામેલ નથી?","o":["ફ્રીઝ ડ્રાયિંગ","વેક્યુમ ડ્રમ ડ્રાયિંગ","સસ્પેન્ડેડ ડ્રાયિંગ","ગામા કિરણો"],"a":3,"exp":"ગામા કિરણો સૂકવણી નથી, ઇરેડિયેશનની પદ્ધતિ છે. ફ્રીઝ, વેક્યુમ ડ્રમ અને સસ્પેન્ડેડ (ફ્લુઇડાઇઝ્ડ, સ્પ્રે જેવી) સૂકવણી પાણી દૂર કરતી પદ્ધતિઓ છે.","exam":"મેઘાલય 2023"},{"n":74,"q":"રોગકારક જીવોનો નાશ કરી ખોરાકની શેલ્ફ લાઇફ વધારતી હળવી ગરમીની સારવારને શું કહે છે?","o":["બેકિંગ (Baking)","બ્લાંચિંગ (Blanching)","સ્ટરિલાઇઝેશન (Sterilization)","પાશ્ચરાઇઝેશન (Pasteurization)"],"a":3,"exp":"પાશ્ચરાઇઝેશન સાચો જવાબ છે. તેના બે હેતુ છે: રોગકારક જીવો મારીને ખોરાક સલામત કરવો, અને બગાડ કરનાર જીવો ઘટાડીને શેલ્ફ લાઇફ વધારવી. તે 100 °Cથી નીચેની હળવી ગરમી છે; દૂધમાં 63 °C/30 મિનિટ કે 72 °C/15 સેકન્ડ. સ્ટરિલાઇઝેશન તીવ્ર ગરમી છે, બ્લાંચિંગ મુખ્યત્વે ઉત્સેચકો માટે છે, અને બેકિંગ રસોઈની રીત છે.","exam":"ઝારખંડ 2024 પેપર-I"},{"n":75,"q":"ખાદ્ય પ્રક્રિયામાં બ્લાંચિંગનો મુખ્ય હેતુ શું છે?","o":["સ્વાદ વધારવો","બંધારણ સુધારવું","ઉત્સેચકોનો નાશ કરવો","પોષક તત્ત્વો વધારવાં"],"a":2,"exp":"ઉત્સેચકોનો નાશ કરવો એ બ્લાંચિંગનો મુખ્ય હેતુ છે, અને તે ફ્રીઝિંગ, સૂકવણી કે કેનિંગ પહેલાં થાય છે. સ્વાદ, બંધારણ કે પોષક તત્ત્વો વધારવાં તેનો હેતુ નથી; ઊલટું, પાણીમાં ઓગળતાં વિટામિન થોડાં ઘટે છે.","exam":"ઝારખંડ 2024 પેપર-II"},{"n":76,"q":"હાનિકારક બેક્ટેરિયા મારવા દૂધને ઊંચા તાપમાને ગરમ કરવાની પ્રક્રિયા કઈ છે?","o":["હોમોજિનાઇઝેશન","પાશ્ચરાઇઝેશન","આથવણ","સ્ટરિલાઇઝેશન"],"a":1,"exp":"પાશ્ચરાઇઝેશન, કારણ કે તે દૂધના રોગકારક બેક્ટેરિયા મારવા અપાતી ગરમી છે. બીજાણુ સહિત બધા જીવો મારવા એ સ્ટરિલાઇઝેશન છે, અને હોમોજિનાઇઝેશન ગરમી પ્રક્રિયા જ નથી.","exam":"ઝારખંડ 2024 પેપર-II"},{"n":77,"q":"ચોક્કસ માધ્યમમાં 250 °F (121 °C) તાપમાને સૂક્ષ્મજીવોનો નાશ કરવા જરૂરી સમય (મિનિટમાં)ને શું કહે છે?","o":["F-મૂલ્ય","Z-મૂલ્ય","D-મૂલ્ય","T-મૂલ્ય"],"a":0,"exp":"F-મૂલ્ય. 250 °F (121.1 °C) પર ચોક્કસ માધ્યમમાં જીવો મારવા જરૂરી મિનિટ F મૂલ્ય છે; ઓછી એસિડિટીવાળા ખોરાક માટે 12Dનું લઘુતમ F₀ = 12 × 0.21 = 2.52 મિનિટ. D મૂલ્ય ફક્ત 90% ઘટાડાનો સમય છે.","exam":"ઝારખંડ 2024 પેપર-II"},{"n":78,"q":"વિધાન (A) અને કારણ (R) વિશે સાચો વિકલ્પ પસંદ કરો. વિધાન (A): ઓછી એસિડિટીવાળા ડબ્બાબંધ ખોરાક માટે ‘બોટ્યુલિનમ કુક’ (Botulinum cook, 121 °C/3 મિનિટ) નામની પ્રક્રિયા રચાઈ છે, જે Clostridium botulinum ના બીજાણુ નિષ્ક્રિય કરવા અપાય છે. કારણ (R): Clostridium botulinum અવાયુજીવી (anaerobic) છે અને બીજાણુ બનાવી શકે છે, જે વાતાવરણ સંપૂર્ણ પ્રતિકૂળ હોય તો પણ લાંબા સમય સુધી જીવંત રહે છે.","o":["A અને R બંને સાચાં છે અને R એ A ની સાચી સમજૂતી છે","A અને R બંને સાચાં છે પણ R એ A ની સાચી સમજૂતી નથી","A સાચું છે પણ R ખોટું છે","A ખોટું છે પણ R સાચું છે"],"a":0,"exp":"A અને R બંને સાચાં છે, અને R એ Aની સાચી સમજૂતી છે. pH 4.6થી વધુવાળા ડબ્બાબંધ ખોરાકમાં ઓક્સિજન નથી, એટલે C. botulinumના બીજાણુ ફૂટીને ઝેર બનાવી શકે. તેથી 12D સિદ્ધાંત મુજબ F₀ ≈ 2.52 મિનિટ (વ્યવહારમાં આશરે 121 °C/3 મિનિટ) ‘બોટ્યુલિનમ કુક’ અપાય છે. આ જીવ અવાયુજીવી છે અને તેના બીજાણુ લાંબો સમય ટકે છે; આ જ કારણે આવી કડક પ્રક્રિયા રચવી પડી.","exam":"આંધ્રપ્રદેશ 2023"},{"n":79,"q":"પ્રવાહી નાઇટ્રોજન વાપરતા ક્રાયોજેનિક ફ્રીઝરમાં દરિયાઈ ખોરાક (seafood)ને −18 °C સુધી થીજવવામાં સામાન્ય રીતે કેટલો સમય લાગે છે?","o":["30 સેકન્ડથી 1 મિનિટ","2 થી 5 મિનિટ","15 થી 20 મિનિટ","20 થી 25 મિનિટ"],"a":1,"exp":"2 થી 5 મિનિટ. પ્રવાહી નાઇટ્રોજન −196 °C પર ઊકળે છે અને સીધા સંપર્કથી ખૂબ ઝડપથી ગરમી ખેંચે છે, એટલે ઝીંગા જેવો ખોરાક આશરે 2–5 મિનિટમાં −18 °C સુધી થીજે. 15–25 મિનિટ બ્લાસ્ટ કે પ્લેટ ફ્રીઝરનો સમય છે, અને 1 મિનિટથી ઓછો ફક્ત ખૂબ પાતળા ટુકડા માટે.","exam":"આંધ્રપ્રદેશ 2023"},{"n":80,"q":"ગરમીની પ્રક્રિયા પહેલાં ભરેલા ડબ્બામાંથી હવા દૂર કરવાની ક્રિયાને શું કહે છે?","o":["Exhausting","Clinching","Venting","Retorting"],"a":0,"exp":"Exhausting સાચો જવાબ છે. એક્ઝોસ્ટિંગમાં ભરેલા ડબ્બાને ગરમ કરીને કે વેક્યુમથી ઉપરની ખાલી જગ્યા (હેડસ્પેસ)ની હવા કાઢીને પછી સીલ કરાય છે. તેથી ઠંડો થયા પછી ડબ્બામાં વેક્યુમ બને, ઓક્સિડેશન અને કાટ ઘટે, અને ગરમી વખતે ડબ્બો ફૂલી ન જાય. ક્લિન્ચિંગ એટલે ઢાંકણું ઢીલું બેસાડવું, વેન્ટિંગ એટલે રિટોર્ટમાંથી હવા કાઢવી, અને રિટોર્ટિંગ પોતે ગરમીથી નિર્જંતુકરણ છે.","exam":"આંધ્રપ્રદેશ 2023"},{"n":81,"q":"IQF (Individual Quick Freezing) વાપરવાનો ગેરલાભ કયો છે?","o":["નિર્જલીકરણ (dehydration) અને ફ્રીઝર બર્નનું વધુ જોખમ","જથ્થાનું નિયંત્રણ (portion control) થઈ શકે છે","ખોરાક ઘણો ઝડપથી થીજે છે","પેકનો થોડો ભાગ વાપરી બાકીનો ફરી ફ્રીઝરમાં મૂકી શકાય છે"],"a":0,"exp":"પહેલો વિકલ્પ સાચો છે. IQFમાં દરેક ટુકડો અલગ થીજે છે, એટલે હવાના સંપર્કમાં આવતી સપાટી ઘણી વધી જાય; પેકિંગ સારું ન હોય તો બરફ ઊડી જાય અને ફ્રીઝર બર્ન થાય. બાકીના ત્રણ વિકલ્પો, જેમ કે જરૂર પૂરતું કાઢી બાકીનું પાછું મૂકવું, IQFના ફાયદા છે.","exam":"આંધ્રપ્રદેશ 2023"},{"n":82,"q":"વિધાન (A) અને કારણ (R) વિશે સાચો વિકલ્પ પસંદ કરો. વિધાન (A): ફ્રીઝ-ડ્રાય કરેલા ખોરાક સંવેદનાત્મક ગુણો અને પોષણ ગુણવત્તા જાળવે છે અને યોગ્ય રીતે પેક કર્યા હોય તો તેની શેલ્ફ લાઇફ 12 મહિનાથી વધુ હોય છે. કારણ (R): ઉત્પાદન ખર્ચ વધુ હોવાથી તેનો ઉપયોગ નાજુક સુગંધ કે બંધારણવાળા મોંઘા ખોરાક સૂકવવા થાય છે, જેની ઉત્તમ ગુણવત્તા માટે ગ્રાહકો વધુ કિંમત ચૂકવવા તૈયાર હોય છે.","o":["A અને R બંને સાચાં છે અને R એ A ની સાચી સમજૂતી છે","A અને R બંને સાચાં છે પણ R એ A ની સાચી સમજૂતી નથી","A સાચું છે પણ R ખોટું છે","A ખોટું છે પણ R સાચું છે"],"a":1,"exp":"A અને R બંને સાચાં છે, પણ R એ Aની સમજૂતી નથી. A સાચું છે, કારણ કે નીચા તાપમાને ઊર્ધ્વપાતનથી સૂકવણી થાય એટલે સ્વાદ-પોષણ જળવાય, અને ભેજ ખૂબ ઓછો હોવાથી સારા પેકમાં 12 મહિનાથી વધુ ટકે. R પણ સાચું છે: ખર્ચ વધુ હોવાથી કોફી, મશરૂમ, ઝીંગા જેવા મોંઘા ખોરાક માટે જ તે વપરાય છે. પણ R ફક્ત ઉપયોગનું આર્થિક કારણ આપે છે, ગુણવત્તા કે શેલ્ફ લાઇફ કેમ સારી છે તે સમજાવતું નથી.","exam":"આંધ્રપ્રદેશ 2023"},{"n":83,"q":"નીચેનામાંથી કઈ ખાદ્ય સંરક્ષણની પદ્ધતિઓ છે? A. શુષ્કીકરણ (Desiccation), B. આથવણ (Fermentation), C. ફ્રીઝિંગ, D. મિશ્રણ (Mixing)","o":["ફક્ત A, B અને C સાચાં","ફક્ત A, B અને D સાચાં","ફક્ત A, C અને D સાચાં","ફક્ત B, C અને D સાચાં"],"a":0,"exp":"ફક્ત A, B અને C. શુષ્કીકરણ aw ઘટાડે, આથવણ એસિડ બનાવે અને ફ્રીઝિંગ નીચા તાપમાનથી વૃદ્ધિ રોકે છે. મિશ્રણ ફક્ત પ્રક્રિયાનું પગલું છે, જીવો રોકતું નથી.","exam":"રાજસ્થાન 2022"},{"n":84,"q":"ફળ અને શાકભાજીમાંથી જીવાણુ અને બાહ્ય પદાર્થો (foreign bodies) દૂર કરવાની પ્રવૃત્તિ નીચેનામાંથી કઈ છે?","o":["સલ્ફિટેશન","પિકલિંગ","બ્લાંચિંગ","પાશ્ચરાઇઝેશન"],"a":2,"exp":"બ્લાંચિંગ. વિકલ્પોમાંથી ફક્ત તે જ સપાટીના જીવાણુ, ધૂળ અને જંતુનાશક અવશેષ ઘટાડે છે. સલ્ફિટેશન અને પિકલિંગ રાસાયણિક સંરક્ષણ છે, અને પાશ્ચરાઇઝેશન મુખ્યત્વે પ્રવાહી માટે છે.","exam":"રાજસ્થાન 2022"},{"n":85,"q":"ખોરાક થોડા મહિનાથી એક વર્ષ સુધી કયા તાપમાને સંગ્રહી શકાય?","o":["ઓરડાના તાપમાને","4 °C પર","0 °C પર","−20 °Cથી નીચે"],"a":3,"exp":"−20 °Cથી નીચે. −18 °C કે નીચે લગભગ કોઈ સૂક્ષ્મજીવ વધતો નથી, એટલે ફ્રોઝન ખોરાક મહિનાઓથી એક વર્ષ ટકે. 0–4 °Cની ઠંડક ફક્ત દિવસોથી અઠવાડિયાં સાચવે.","exam":"રાજસ્થાન 2022"},{"n":86,"q":"ઝડપી ફ્રીઝિંગ પછી વેક્યુમમાં નિર્જલીકરણ કરીને ખોરાક સંરક્ષિત કરવાની પ્રક્રિયાને શું કહે છે?","o":["Dehydrofreezing","Cryopreservation","Lyophilization","Cold sterilization"],"a":2,"exp":"Lyophilization (ફ્રીઝ ડ્રાયિંગ) સાચો જવાબ છે. તેમાં પહેલાં ઝડપથી થીજવાય અને પછી વેક્યુમમાં ઊર્ધ્વપાતનથી પાણી કાઢાય છે. ડિહાઇડ્રોફ્રીઝિંગમાં ક્રમ ઊલટો છે: પહેલાં અડધું સૂકવવું, પછી થીજવવું. ક્રાયોપ્રિઝર્વેશન કોષો-પેશીઓને ખૂબ નીચા તાપમાને સાચવવાની રીત છે, અને કોલ્ડ સ્ટરિલાઇઝેશન ઇરેડિયેશન છે.","exam":"કેરળ 2022"},{"n":87,"q":"નાશવંત ખોરાક માટે આદર્શ રેફ્રિજરેટેડ સંગ્રહ તાપમાન કેટલા વચ્ચે છે?","o":["1 થી 4 °C","1 થી −4 °C","−4 થી −8 °C","−6 થી −24 °C"],"a":0,"exp":"સાચો જવાબ 1 થી 4 °C છે. દૂધ, માંસ અને રાંધેલા ખોરાક જેવા નાશવંત ખોરાકને 1–4 °C (5 °Cથી નીચે) પર રાખવાથી રોગકારક ધીમા પડે છે અને ખોરાક થીજતો નથી. શૂન્યથી નીચેના બાકીના ગાળા ફ્રીઝિંગના છે. ભયજનક ગાળો (danger zone) 5–60 °C છે.","exam":"કેરળ 2022"},{"n":88,"q":"શાકભાજીમાં અંકુર ફૂટવાનું અને ફળોમાં પાકવાનું વિલંબિત કરવા વપરાતી વિકિરણ માત્રા કેટલી છે?","o":["1 kGy થી ઓછી","1 kGy − 5 kGy","5 kGy − 10 kGy","10 kGy થી વધુ"],"a":0,"exp":"1 kGyથી ઓછી. અંકુરણ અવરોધ (0.02–0.2 kGy) અને પાકવામાં વિલંબ (0.2–1.0 kGy) ઓછી માત્રાના ઉપયોગ છે; હાલના FSSR નિયમન 2.13માં વર્ગ 1 અને 2 માટે આ જ માત્રા છે. 1–10 kGy બગાડકારક- રોગકારક ઘટાડવા, અને 10 kGyથી વધુ નિર્જંતુકરણ માટે છે.","exam":"કેરળ 2022"},{"n":89,"q":"નાઇસિન (Nisin) વિશે નીચેનામાંથી કયું/કયાં વિધાન સાચું/ સાચાં છે? 1. i. નાઇસિન ખોરાકનો જૈવ-પ્રિઝર્વેટિવ (bio-preservative) છે. 2. ii. તે Lactococcus lactis subsp. lactis ની જાતો દ્વારા બને છે અને સામાન્ય રીતે સલામત (GRAS) પદાર્થ ગણાય છે. 3. iii. તે ખોરાક બગાડનારા અને રોગકારક જીવો સામે વિશાળ ક્ષેત્રની પ્રવૃત્તિ ધરાવતું વ્યાપક-વર્ણપટ (broad spectrum) એન્ટિબાયોટિક છે.","o":["ફક્ત (i અને ii)","ફક્ત (i અને iii)","ફક્ત (ii અને iii)","ઉપરના બધા (i, ii અને iii)"],"a":0,"exp":"ફક્ત i અને ii. નાઇસિન Lactococcus lactis બનાવે છે, GRAS છે અને જૈવ-પ્રિઝર્વેટિવ તરીકે ચીઝ-ડબ્બાબંધ ખોરાકમાં વપરાય છે. વિધાન iii ખોટું છે: નાઇસિનનો વર્ણપટ સાંકડો (narrow spectrum) છે; તે મુખ્યત્વે ગ્રામ-પોઝિટિવ બેક્ટેરિયા અને Clostridium-Bacillusના બીજાણુ સામે કામ કરે, ગ્રામ-નેગેટિવ, યીસ્ટ કે ફૂગ સામે નહીં.","exam":"કેરળ 2022"},{"n":90,"q":"ચોક્કસ સમય માટે આપવાથી સૂક્ષ્મજીવોની વસ્તી નષ્ટ કરે તેવું સૌથી નીચું તાપમાન કયું છે?","o":["ક્રિટિકલ તાપમાન (Critical temperature)","ક્રિટિકલ સમય (Critical time)","થર્મલ ડેથ ટાઇમ (Thermal death time)","થર્મલ ડેથ પોઇન્ટ (Thermal death point)"],"a":3,"exp":"થર્મલ ડેથ પોઇન્ટ (TDP) સાચો જવાબ છે. TDP એટલે નક્કી સમયમાં (સામાન્ય રીતે 10 મિનિટ) પ્રવાહી માધ્યમના બધા જીવો મારે તેવું સૌથી નીચું તાપમાન. થર્મલ ડેથ ટાઇમ (TDT) તેનાથી ઊલટું છે: નક્કી તાપમાને બધા જીવો મારવા જરૂરી સૌથી ઓછો સમય. નામમાં જ ચાવી છે: Point = તાપમાન, Time = સમય.","exam":"કેરળ 2022"},{"n":91,"q":"એન્ટિસેપ્ટિક (પ્રિઝર્વેટિવ) અને ખાદ્ય સંરક્ષણ માટે ભલામણ કરેલી માત્રા જોડો: 1. ખાંડ, 2. મીઠું, 3. એસિટિક એસિડ, 4. બેન્ઝોએટ; A. 2%, B. 0.2%, C. 15%, D. 70%.","o":["1-D, 2-A, 3-B, 4-C","1-D, 2-C, 3-A, 4-B","1-B, 2-C, 3-D, 4-A","1-C, 2-A, 3-B, 4-D"],"a":1,"exp":"અપેક્ષિત જોડાણ 1-D, 2-C, 3-A, 4-B છે: ખાંડ 70%, મીઠું 15%, એસિટિક એસિડ 2% અને બેન્ઝોએટ 0.2%. ખાંડ-મીઠું પાણી બાંધીને કામ કરે છે એટલે મોટી માત્રા જોઈએ, સરકો pH ઘટાડે છે, અને રાસાયણિક બેન્ઝોએટ થોડી માત્રામાં જ અસર કરે છે.","exam":"તેલંગાણા 2022"},{"n":92,"q":"સંગ્રહ ક્ષમતા (keeping quality) વધારવા દૂધ ગરમ કરી તરત ઠંડું કરવાની પ્રક્રિયાને શું કહે છે?","o":["ક્લેરિફિકેશન","સ્ટરિલાઇઝેશન","પાશ્ચરાઇઝેશન","હોમોજિનાઇઝેશન"],"a":2,"exp":"પાશ્ચરાઇઝેશન. ગરમ કરી તરત ઠંડું કરવાથી રોગકારક મરે અને બગાડકારક ઘટે, એટલે દૂધ વધુ ટકે. ક્લેરિફિકેશન કચરો કાઢે અને હોમોજિનાઇઝેશન ચરબીના ગોળા તોડે; બંને ગરમી પ્રક્રિયા નથી.","exam":"તેલંગાણા 2022"},{"n":93,"q":"રિટોર્ટ કરેલા ખોરાકમાં સૌથી વધુ વપરાતું નિષ્ક્રિયકરણ (inactivation) મૉડલ કયું છે?","o":["થર્મલ ડેથ મૉડલ","ઇરેડિયેશન મૉડલ","PEF મૉડલ","અલ્ટ્રા-હાઇ પ્રેશર મૉડલ"],"a":0,"exp":"થર્મલ ડેથ મૉડલ સાચો જવાબ છે. ગરમીથી જીવાણુ લઘુગણકીય (પ્રથમ ક્રમની ગતિ) રીતે મરે છે, અને આ મૉડલ પરથી D, z, F₀ અને રિટોર્ટનો સમય ગણાય છે. ઇરેડિયેશન, PEF અને ઊંચું દબાણ નોન-થર્મલ પદ્ધતિઓ છે.","exam":"તેલંગાણા 2022"},{"n":94,"q":"સૂક્ષ્મજીવીય બગાડ વિલંબિત કરવા તાજું માંસ કયા તાપમાને સંગ્રહાય છે?","o":["≤ 5 °C","≤ 15 °C","≤ 10 °C","≥ 20 °C"],"a":0,"exp":"સાચો જવાબ ≤ 5 °C છે. તાજું માંસ 5 °C કે નીચે (0–4 °C) રાખવાથી બગાડ અને રોગ કરનાર જીવો ધીમા પડે છે. 10–15 °Cનો કૂલ સંગ્રહ બટાકા-ડુંગળી જેવી ચીજો માટે છે, માંસ માટે નહીં.","exam":"તેલંગાણા 2022"},{"n":95,"q":"પદાર્થને સીધો ઊર્ધ્વપાતન (sublimation)થી સૂકવવાનો સિદ્ધાંત કઈ પદ્ધતિમાં વપરાય છે?","o":["ડ્રમ ડ્રાયિંગ","ફ્રીઝ ડ્રાયિંગ","ફોમ મૅટ ડ્રાયિંગ","સ્પ્રે ડ્રાયિંગ"],"a":1,"exp":"ફ્રીઝ ડ્રાયિંગ સાચો જવાબ છે, કારણ કે તેમાં બરફ પાણી બન્યા વગર સીધો વરાળ બને છે (ઊર્ધ્વપાતન). ડ્રમ, ફોમ-મૅટ અને સ્પ્રે ડ્રાયિંગમાં ગરમ હવા કે ગરમ સપાટીથી પ્રવાહી પાણી ઉડાડાય છે.","exam":"તેલંગાણા 2022"},{"n":96,"q":"ખાદ્ય સલામતી પ્રણાલીમાં બેક્ટેરિયાની વૃદ્ધિ અને ફૂગ મારવા તાજેતરમાં વપરાવા લાગેલ ______ નો ઉપયોગ થાય છે.","o":["Sulfur - 32","UV radiation","Uranium - 238","Tritium - 3"],"a":1,"exp":"UV radiation સાચો જવાબ છે. ખાસ કરીને 254 nmનું UV-C જીવાણુના DNAમાં થાયમિન ડાયમર બનાવી સપાટી પરના બેક્ટેરિયા અને ફૂગ મારે છે; તે પાણી, હવા, પેકિંગ સામગ્રી અને સપાટી શુદ્ધ કરવા ગરમી વગરની રીત છે. સલ્ફર-32 કિરણોત્સર્ગી નથી, અને યુરેનિયમ-238 કે ટ્રિટિયમ માન્ય સ્રોત નથી; ખોરાકના ઇરેડિયેશનમાં Co-60 અને Cs-137 વપરાય છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":97,"q":"ખોરાકમાં સામાન્ય રીતે રહેલું પાણી દૂર કરવા નિયંત્રિત સ્થિતિમાં ગરમી આપવાની પ્રક્રિયાને શું કહે છે?","o":["કેનિંગ (Canning)","પાશ્ચરાઇઝેશન (Pasteurization)","નિર્જલીકરણ (Dehydration)","સ્ટરિલાઇઝેશન (Sterilization)"],"a":2,"exp":"નિર્જલીકરણ (ડિહાઇડ્રેશન) સાચો જવાબ છે. તેમાં નક્કી તાપમાન, ભેજ અને હવાના પ્રવાહમાં કૃત્રિમ ગરમીથી ખોરાકનું પાણી કાઢાય છે; aw ઘટે એટલે સૂક્ષ્મજીવો વધી શકતા નથી. તડકે સૂકવણીમાં આવું નિયંત્રણ નથી. કેનિંગ, પાશ્ચરાઇઝેશન અને સ્ટરિલાઇઝેશનમાં ગરમી જીવો મારવા અપાય છે, પાણી કાઢવા નહીં.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":98,"q":"કોલ્ડ સ્ટરિલાઇઝેશન (Cold sterilization) એટલે શું?","o":["પ્રવાહી નાઇટ્રોજનથી નિર્જંતુકરણ","ઇરેડિયેશનથી નિર્જંતુકરણ","બરફથી નિર્જંતુકરણ","ફ્રીઝિંગથી નિર્જંતુકરણ"],"a":1,"exp":"ઇરેડિયેશનથી નિર્જંતુકરણ સાચો જવાબ છે. ઇરેડિયેશનમાં ખોરાકનું તાપમાન ખાસ વધતું નથી (10 kGyથી માંડ 2–3 °C), છતાં જીવો મરે છે; તેથી તેને ‘કોલ્ડ સ્ટરિલાઇઝેશન’ કહે છે. પ્રવાહી નાઇટ્રોજન, બરફ કે ફ્રીઝિંગ ફક્ત વૃદ્ધિ રોકે છે, જીવો મારતાં નથી. ‘cold’ શબ્દ જોઈને ફ્રીઝિંગ પર ટિક ન કરવી.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":99,"q":"નીચેનામાંથી કઈ થર્મલ પ્રક્રિયા ટેક્નિક ખોરાકમાંના ફક્ત રોગકારક (pathogenic) સૂક્ષ્મજીવોનો નાશ કરે છે?","o":["બ્લાંચિંગ (Blanching)","પાશ્ચરાઇઝેશન (Pasteurization)","સ્ટરિલાઇઝેશન (Sterilization)","કેનિંગ (Canning)"],"a":1,"exp":"પાશ્ચરાઇઝેશન સાચો જવાબ છે. 100 °Cથી નીચેની આ હળવી ગરમી રોગકારક જીવો મારે છે (દૂધમાં લક્ષ્ય Coxiella burnetii), પણ બધા જીવો કે બીજાણુ નહીં; એટલે પાશ્ચરાઇઝ્ડ દૂધ પણ ફ્રિજમાં રાખવું પડે. સ્ટરિલાઇઝેશન અને કેનિંગ બીજાણુ સહિત બધા જીવો મારે છે, અને બ્લાંચિંગ મુખ્યત્વે ઉત્સેચકો માટે છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":100,"q":"સૂક્ષ્મજીવો કેટલા nm વચ્ચેના UV પ્રકાશ પ્રત્યે સંવેદનશીલ હોય છે?","o":["300 – 320 nm","200 – 280 nm","250 – 280 nm","280 – 300 nm"],"a":1,"exp":"સાચો જવાબ 200 – 280 nm છે. આ UV-Cનો પટ્ટો જીવાણુનાશક (germicidal) છે; DNA સૌથી વધુ આશરે 254–260 nm પર શોષે છે, એટલે પારાના લેમ્પનું 254 nm વિકિરણ વપરાય છે. 280–320 nm UV- B અને 320–400 nm UV-A છે, જેની જીવાણુનાશક અસર ઘણી ઓછી છે. 250–280 nm પણ લલચાવે, પણ તે સાંકડો ગાળો છે; આખો પટ્ટો 200–280 nm છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":101,"q":"હવામાં રહેલા સૂક્ષ્મજીવો મારવા સ્પ્રે તરીકે વપરાતો ફૂગ- અવરોધક (mold inhibitor) કયો છે?","o":["Caprylic acid","Sorbic acid","Propylene glycol","Vanillic acid"],"a":2,"exp":"Propylene glycol સાચો જવાબ છે. પ્રોપિલીન ગ્લાયકોલ ભેજ શોષે છે અને ફૂગ રોકે છે, અને તેનું ઝીણું ધુમ્મસ (aerosol) હવામાંના સૂક્ષ્મજીવો મારવા સ્પ્રે તરીકે વપરાય છે. સોર્બિક એસિડ સારો ફૂગ-અવરોધક છે, પણ તે ખોરાકમાં ઉમેરાય કે સપાટી પર લગાવાય છે, હવામાં છંટાતો નથી. કેપ્રિલિક અને વેનિલિક એસિડનો ઉપયોગ મર્યાદિત છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":102,"q":"ક્રાયોજેનિક ફ્રીઝિંગમાં અતિ નીચા ઉત્કલનબિંદુવાળો પ્રવાહી ______ વપરાય છે.","o":["Nitrogen","Carbon","Oxygen","Hydrogen"],"a":0,"exp":"Nitrogen. પ્રવાહી નાઇટ્રોજન −196 °C પર ઊકળે છે, નિષ્ક્રિય, બિનઝેરી અને સસ્તો છે; ઘન કે પ્રવાહી CO2 (−78.5 °C) બીજો વિકલ્પ છે. પ્રવાહી ઓક્સિજનમાં આગનું જોખમ અને હાઇડ્રોજન જ્વલનશીલ છે, જ્યારે કાર્બન શીતક તરીકે વપરાતો નથી.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":103,"q":"ખોરાકમાં સૂક્ષ્મજીવીય, રાસાયણિક અને ઉત્સેચકીય ફેરફારો અટકાવવા યોગ્ય પદ્ધતિઓના ઉપયોગને શું કહે છે?","o":["ખાદ્ય સંરક્ષણ","ગાળણ (Filtration)","બ્લાંચિંગ","ખાદ્ય પ્રક્રિયા"],"a":0,"exp":"ખાદ્ય સંરક્ષણ સાચો જવાબ છે, કારણ કે પ્રશ્નમાં આપેલું વાક્ય જ તેની વ્યાખ્યા છે. ખાદ્ય પ્રક્રિયા વધુ વ્યાપક શબ્દ છે, અને બ્લાંચિંગ કે ગાળણ ફક્ત તેની એક એક રીત છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":104,"q":"ખાદ્ય સંરક્ષણના મૂળ સિદ્ધાંતમાં મુખ્યત્વે શું સંકળાયેલું છે?","o":["જીવાત અને ઉંદરની વૃદ્ધિ","ખોરાકની ગુણવત્તા ન બગાડે તેવી રાસાયણિક ક્રિયાઓ","સૂક્ષ્મજીવોની વૃદ્ધિ અને પ્રવૃત્તિ","બાહ્ય (exogenous) ઉત્સેચકોની પ્રવૃત્તિ"],"a":2,"exp":"સૂક્ષ્મજીવોની વૃદ્ધિ અને પ્રવૃત્તિ સાચો જવાબ છે. ખોરાક સાચવવાનો મૂળ આધાર સૂક્ષ્મજીવોને વધતા અને કામ કરતા રોકવાનો છે; ઉત્સેચકો અને જીવાતને રોકવાં પછીના સિદ્ધાંતો છે. ગુણવત્તા ન બગાડતી ક્રિયાઓ રોકવાની તો જરૂર જ નથી.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":105,"q":"સૂક્ષ્મજીવોને પ્રવેશતા અટકાવવા એટલે ______.","o":["ઉકાળવું (Boiling)","થર્મલ ડેથ ટાઇમ","એસેપ્સિસ (Asepsis)","પીગાળણ (Thawing)"],"a":2,"exp":"એસેપ્સિસ, કારણ કે તેનો અર્થ જ જીવોને ખોરાકમાં આવતા રોકવા છે. ઉકાળવું અને TDT નાશ સાથે જોડાયેલાં છે; પીગાળણ ફ્રોઝન ખોરાકની ક્રિયા છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":106,"q":"ખોરાકના ઉત્સેચકોનો નાશ કે નિષ્ક્રિયકરણ કરતી પ્રક્રિયાને શું કહે છે?","o":["ઓક્સિડેશન","બ્લાંચિંગ","ગાળણ","રિડક્શન"],"a":1,"exp":"બ્લાંચિંગ. શાકને 70–100 °C પર થોડી મિનિટ ગરમ કરવાથી પોલિફિનોલ ઓક્સિડેઝ, પેરોક્સિડેઝ જેવા ઉત્સેચકો નિષ્ક્રિય થાય છે. બ્લાંચિંગ પૂરતું થયું કે નહીં તે પેરોક્સિડેઝ કસોટીથી તપાસાય.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":107,"q":"ખોરાકને પાણીના ઉત્કલનબિંદુથી નીચે નિશ્ચિત સમય ગરમ કરવાની પ્રક્રિયાને શું કહે છે?","o":["નિર્જલીકરણ (Dehydration)","ચિલિંગ","કૂલિંગ","પાશ્ચરાઇઝેશન"],"a":3,"exp":"પાશ્ચરાઇઝેશન. 100 °C (ઉત્કલનબિંદુ)થી નીચે નક્કી સમય ગરમ કરી તરત ઠંડું કરવું એ જ પાશ્ચરાઇઝેશન છે. નિર્જલીકરણ પાણી કાઢે છે, અને ચિલિંગ-કૂલિંગમાં ગરમી અપાતી નથી.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":108,"q":"અનિચ્છનીય સૂક્ષ્મજીવો મારવા 100 °Cથી નીચે હળવી ગરમી આપી તરત ઠંડું કરવાની પ્રક્રિયાને શું કહે છે?","o":["સ્ટરિલાઇઝેશન","પાશ્ચરાઇઝેશન","રેફ્રિજરેશન","કેનિંગ"],"a":1,"exp":"પાશ્ચરાઇઝેશન. 100 °Cથી નીચે હળવી ગરમી આપી રોગકારક અને મોટા ભાગના બગાડકારક મારવા અને તરત ઠંડું કરવું એ તેની ઓળખ છે. સ્ટરિલાઇઝેશન અને કેનિંગ 100 °Cથી ઉપર બીજાણુ સહિત જીવો મારે છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":109,"q":"વ્યાપારી નિર્જંતુકતા (commercial sterility)ના ખ્યાલમાં નીચેનામાંથી કયો લક્ષ્ય સૂક્ષ્મજીવ છે?","o":["Bacillus anthracis","Salmonella typhi","Pseudomonas aeruginosa","Clostridium thermosaccharolyticum"],"a":3,"exp":"Clostridium thermosaccharolyticum. વ્યાપારી નિર્જંતુકતામાં બોટ્યુલિનમ ઉપરાંત ખૂબ ગરમી સહન કરતા થર્મોફિલિક બીજાણુ પણ લક્ષ્ય છે, જેમ કે C. thermosaccharolyticum અને G. stearothermophilus. Salmonella અને Pseudomonas બીજાણુ બનાવતા નથી અને સહેલાઈથી મરે છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":110,"q":"રિટોર્ટ પાઉચ શેનું બનેલું હોય છે?","o":["નાઇટ્રોજન વાયુ","ઇથિલીન શોષક","પોલિમર","મેટલ ફોઇલ લેમિનેટ"],"a":3,"exp":"મેટલ ફોઇલ લેમિનેટ સાચો જવાબ છે. રિટોર્ટ પાઉચ પોલિએસ્ટર, એલ્યુમિનિયમ ફોઇલ અને પોલિપ્રોપિલીનનાં પડનું લેમિનેટ છે. તે ઑટોક્લેવની ગરમી સહે છે, અને પાતળો હોવાથી અંદર ગરમી ઝડપથી પહોંચે છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":111,"q":"દૂધ ઉદ્યોગમાં દૂધ પાવડર બનાવવા ______ ડ્રાયર સૌથી વધુ વપરાય છે.","o":["સ્પ્રે","ટનલ","કિલ્ન (Kiln)","કેબિનેટ"],"a":0,"exp":"સ્પ્રે ડ્રાયર સાચો જવાબ છે. તેમાં દૂધને ઝીણાં ટીપાંમાં છાંટીને ગરમ હવામાં થોડી સેકન્ડમાં સૂકવી દેવાય છે; ટીપાં અંદરથી ઠંડાં રહે છે એટલે પાવડર પાણીમાં સહેલાઈથી ઓગળે છે. ટનલ, કિલ્ન અને કેબિનેટ ડ્રાયર ઘન ટુકડા સૂકવવા માટે છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":112,"q":"અંકુરણ અવરોધ (sprout inhibition) માટે વિકિરણની કેટલી માત્રા વપરાય છે?","o":["5–15 krad","35–50 krad","25–35 krad","15–25 krad"],"a":0,"exp":"5–15 krad. અંકુરણ અવરોધની માત્રા 0.02–0.2 kGy છે; 1 krad = 10 Gy હોવાથી તે આશરે 2–20 krad થાય. 5–15 krad (0.05–0.15 kGy) આ ગાળામાં આવે છે, બાકીના વિકલ્પો 0.2 kGyથી વધુ છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":113,"q":"વારંવાર થીજવવાથી અને પીગાળવાથી બેક્ટેરિયાનો નાશ શેને તોડવાથી થાય છે?","o":["કોષકેન્દ્ર (Cell nucleus)","કોષરસ (Cell cytoplasm)","કોષપટલ (Cell membrane)","કોષનો ભેજ દૂર કરવાથી"],"a":2,"exp":"કોષપટલ સાચો જવાબ છે. દરેક વાર થીજવતાં અને પીગાળતાં બરફના સ્ફટિક બને અને ઓગળે, જે કોષપટલને યાંત્રિક રીતે ફાડી નાખે છે; ઉપરાંત ક્ષાર ઘટ્ટ થવાથી પણ પટલને નુકસાન થાય અને કોષની અંદરનું દ્રવ્ય બહાર નીકળી જાય. ‘કોષકેન્દ્ર’ વિકલ્પ ખોટો છે, કારણ કે બેક્ટેરિયામાં સાચું કોષકેન્દ્ર હોતું જ નથી.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":114,"q":"નિર્જલીકરણ, ફ્રીઝિંગ કે કેનિંગ પહેલાં શાકભાજીમાં સામાન્ય રીતે કઈ પૂર્વ-સારવાર કરવામાં આવે છે?","o":["બ્લાંચિંગ (Blanching)","સ્ટરિલાઇઝેશન (Sterilization)","એસેપ્ટિક પેકેજિંગ","રેફ્રિજરેશન (Refrigeration)"],"a":0,"exp":"બ્લાંચિંગ સાચો જવાબ છે. તે ઉત્સેચકો નિષ્ક્રિય કરે, સપાટીના જીવાણુ ઘટાડે, પેશીમાંથી હવા કાઢે અને લીલો રંગ વધુ તેજ કરે છે; એટલે ફ્રીઝિંગ, સૂકવણી અને કેનિંગ પહેલાં તે સામાન્ય પૂર્વ-સારવાર છે. સ્ટરિલાઇઝેશન અને એસેપ્ટિક પેકેજિંગ પોતે મુખ્ય પ્રક્રિયા છે, અને રેફ્રિજરેશન સંગ્રહની રીત છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":115,"q":"ઇરેડિયેશનની પ્રક્રિયા દરમિયાન કયા પાત્ર વાપરવાની સલાહ આપવામાં આવતી નથી?","o":["કેન (Cans)","કાચની બોટલ","ટીન (Tins)","સ્ટેનલેસ સ્ટીલ"],"a":1,"exp":"કાચની બોટલ સાચો જવાબ છે. ગામા કિરણોથી કાચમાં રંગ-કેન્દ્રો (colour centres) બને છે, એટલે કાચ કથ્થઈ થઈ જાય અને બરડ બને. ધાતુના કેન, ટીન અને સ્ટેનલેસ સ્ટીલ પર આટલી માત્રાથી ખાસ અસર થતી નથી, અને ગામા કિરણો તેને ભેદીને અંદરના ખોરાક સુધી પહોંચી જાય છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":116,"q":"______ °C પર સૂક્ષ્મજીવોના સંપૂર્ણ નાશને સ્ટરિલાઇઝેશન કહે છે.","o":["41 °C","71 °C","91 °C","121 °C"],"a":3,"exp":"સાચો જવાબ 121 °C છે. સ્ટરિલાઇઝેશન સામાન્ય રીતે 121 °C (15 psi વરાળ દબાણ) પર થાય છે, જ્યાં C. botulinum જેવા ગરમી સહન કરતા બીજાણુ પણ મરી જાય. 71–72 °C દૂધના HTST પાશ્ચરાઇઝેશનનું તાપમાન છે, અને 91 °C પર પણ બીજાણુ બચી શકે છે. યાદ રાખો: 121 °C = 250 °F = F₀નું સંદર્ભ તાપમાન.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":117,"q":"નીચા તાપમાનની પ્રક્રિયા અને સંરક્ષણ પદ્ધતિઓ મુખ્ય બે પ્રકારમાં વહેંચી શકાય છે, તે કયા?","o":["રેફ્રિજરેશન અને ફ્રીઝિંગ","ફ્રીઝિંગ અને ચિલિંગ","કેનિંગ અને રેફ્રિજરેશન","કેનિંગ અને ચિલિંગ"],"a":0,"exp":"રેફ્રિજરેશન અને ફ્રીઝિંગ સાચો જવાબ છે. નીચા તાપમાનનું સંરક્ષણ બે પ્રકારનું છે: રેફ્રિજરેશન (ઠારબિંદુથી ઉપર, આશરે 0–5 °C) અને ફ્રીઝિંગ (−18 °C કે નીચે). કેનિંગ ગરમી પ્રક્રિયા છે, એટલે તેવાળા વિકલ્પો ખોટા છે. ચિલિંગ રેફ્રિજરેશનનો જ ભાગ છે, તેથી પ્રમાણભૂત જોડી ‘રેફ્રિજરેશન અને ફ્રીઝિંગ’ ગણાય.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":118,"q":"દ્રાક્ષના સ્ક્વોશ/ક્રશ માટે સામાન્ય રીતે ______ પ્રિઝર્વેટિવ વપરાય છે.","o":["Potassium metabisulphite","Potassium sorbate","Calcium propionate","Sodium benzoate"],"a":3,"exp":"Sodium benzoate સાચો જવાબ છે. દ્રાક્ષ, જાંબુ, ફાલસા જેવાં રંગીન ફળોનો રંગ એન્થોસાયનિન છે, જે SO2 (પોટેશિયમ મેટાબાઇસલ્ફાઇટ) ઉડાડી દે છે; તેથી તેમાં સોડિયમ બેન્ઝોએટ વપરાય. KMS કેરી, લીંબુ જેવા આછા રંગના સ્ક્વોશ માટે છે. કેલ્શિયમ પ્રોપિયોનેટ બેકરી માટે અને સોર્બેટ ઓછા એસિડિક ખોરાક માટે વધુ યોગ્ય છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":119,"q":"બટાકામાં અંકુર ફૂટવાની ક્રિયા (sprouting) શેના દ્વારા વિલંબિત કરી શકાય છે?","o":["નિર્જલીકરણ (Dehydration)","સૂકવણી (Drying)","ઊંચા તાપમાને રાખવાથી","ઇરેડિયેશન (Irradiation)"],"a":3,"exp":"ઇરેડિયેશન સાચો જવાબ છે. ઓછી માત્રાનું ગામા ઇરેડિયેશન બટાકાની ‘આંખ’માં વિભાજન પામતા કોષોને રોકે છે, એટલે અંકુર ફૂટતા નથી. હાલના FSSR નિયમન 2.13 મુજબ વર્ગ 1 (કંદ, મૂળ, ગાંઠ) માટે અંકુરણ અવરોધની માત્રા 0.02–0.2 kGy છે. સૂકવ્યા પછી બટાકો તાજો રહેતો નથી, અને ગરમ જગ્યાએ રાખીએ તો અંકુર ઊલટા જલદી ફૂટે.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":120,"q":"બેન્ઝોઇક એસિડ શેનું નિયંત્રણ કરવા વપરાય છે?","o":["બેક્ટેરિયા અને યીસ્ટ","યીસ્ટ","ફૂગ (Mold)","યીસ્ટ અને ફૂગ"],"a":3,"exp":"યીસ્ટ અને ફૂગ સાચો જવાબ છે. બેન્ઝોઇક એસિડ (સોડિયમ બેન્ઝોએટ) pH 2.5–4.0ના ખાટા ખોરાકમાં મુખ્યત્વે યીસ્ટ અને ફૂગ સામે કામ કરે છે. બેક્ટેરિયા સામે તેની અસર ઓછી છે, પણ આવા ખાટા pH પર મોટા ભાગના બેક્ટેરિયા આમ પણ વધતા નથી. એટલે ફક્ત ‘યીસ્ટ’ કે ફક્ત ‘ફૂગ’ અધૂરા જવાબ છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":121,"q":"વટાણા, મકાઈ અને ડુંગળી જેવાં ડબ્બાબંધ ઉત્પાદનો કાળાં પડવાનું કારણ કયા તત્ત્વના અંશ (traces) છે?","o":["Magnesium","Iron","Copper","Carbon"],"a":1,"exp":"Iron (લોખંડ) સાચો જવાબ છે. વટાણા, મકાઈ, ડુંગળી જેવા સલ્ફરવાળા ખોરાકમાંથી ગરમીથી H2S છૂટે છે, જે ડબ્બાના લોખંડ સાથે મળી કાળો આયર્ન સલ્ફાઇડ (FeS) બનાવે છે; આ ‘સલ્ફાઇડ બ્લેકનિંગ’ છે. તાંબું પણ કાળાશ લાવી શકે, પણ મુખ્ય કારણ લોખંડ છે. તે રોકવા ZnOવાળું C- એનેમલ લેકર વપરાય છે, જે સફેદ ઝિંક સલ્ફાઇડ બનાવે છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":122,"q":"સામાન્ય રીતે વાનસ્પતિક (vegetative) બેક્ટેરિયા કોષોનો નાશ કરવા જરૂરી તાપમાનની સરખામણીમાં બેક્ટેરિયાના બીજાણુ (spores)નો નાશ કરવા જરૂરી તાપમાન આશરે કેટલું હોય છે?","o":["30 °C થી 45 °C વધારે","10 °C થી 25 °C વધારે","વાનસ્પતિક કોષો જેટલું જ","વાનસ્પતિક કોષો કરતાં 10 °C ઓછું"],"a":0,"exp":"સાચો જવાબ 30 °C થી 45 °C વધારે છે. મોટા ભાગના વાનસ્પતિક બેક્ટેરિયા 60–80 °C પર થોડી મિનિટમાં મરે, જ્યારે બીજાણુ માટે 100– 121 °C જોઈએ. બીજાણુનું જાડું આવરણ, ઓછું પાણી અને કેલ્શિયમ- ડાયપિકોલિનિક એસિડ તેને ગરમી સહન કરવાની શક્તિ આપે છે. 10–25 °Cનો ફરક ઓછો પડે, અને ‘સરખું’ કે ‘ઓછું’ તો બીજાણુના સ્વભાવથી ઊલટું છે.","exam":"આંધ્રપ્રદેશ 2022"},{"n":123,"q":"ધીમા ફ્રીઝિંગ (slow freezing) કરતાં બ્લાસ્ટ ફ્રીઝિંગ (blast freezing) શા માટે વધુ પસંદ થાય છે?","o":["ઠંડી હવાના ઝોકામાં ખોરાક ધીમે ધીમે થીજે છે","ખોરાકમાં મોટા બરફના સ્ફટિક બને છે","બ્લાસ્ટ ફ્રોઝન ખોરાક રેફ્રિજરેટરમાં અનિશ્ચિત સમય સુધી સંગ્રહી શકાય છે","થીજેલા ખોરાકમાં ખૂબ નાના બરફના સ્ફટિક બને છે"],"a":3,"exp":"છેલ્લો વિકલ્પ સાચો છે. બ્લાસ્ટ ફ્રીઝિંગમાં −30 થી −40 °Cની ઝડપી હવા ખોરાકને ઝડપથી થીજવે છે, એટલે બરફના સ્ફટિક ખૂબ નાના રહે અને કોષદીવાલ ઓછી તૂટે; પીગળ્યા પછી રસ ઓછો નીકળે (drip loss ઓછો) અને બંધારણ જળવાય. મોટા સ્ફટિક ધીમા ફ્રીઝિંગની નિશાની છે, અને કોઈ ફ્રોઝન ખોરાક ‘અનિશ્ચિત સમય’ ટકતો નથી.","exam":"આંધ્રપ્રદેશ 2022"},{"n":124,"q":"બગડવાની સરળતાના આધારે બટાકા, ડુંગળી અને લસણને કયા વર્ગમાં મૂકવામાં આવે છે?","o":["બિન-નાશવંત (Non-perishable)","અર્ધ-નાશવંત (Semi-perishable)","નાશવંત (Perishable)","સ્થિર (Stable)"],"a":1,"exp":"અર્ધ-નાશવંત સાચો જવાબ છે. બટાકા, ડુંગળી અને લસણ ધીમે શ્વસન કરે છે અને તેમનું બહારનું પડ રક્ષણ આપે છે, એટલે સારા સંગ્રહમાં અઠવાડિયાંથી મહિનાઓ ટકે છે. દૂધ, માંસ અને લીલી ભાજી નાશવંત છે (દિવસોમાં બગડે), જ્યારે અનાજ, ખાંડ અને સૂકાં કઠોળ બિન-નાશવંત કે સ્થિર ખોરાક છે.","exam":"આંધ્રપ્રદેશ 2022"},{"n":125,"q":"નીચેનામાંથી કઈ સંરક્ષણ સારવાર સૂક્ષ્મજીવોની વૃદ્ધિને ધીમી પાડશે (નાશ નહીં કરે)?","o":["Pasteurization","Radurization","Vacuum packaging","Radicidation"],"a":2,"exp":"Vacuum packaging સાચો જવાબ છે. વેક્યુમ પેકિંગ ઓક્સિજન કાઢી નાખે છે, એટલે ઓક્સિજન પર જીવતા બગાડકારક જીવાણુ અને ફૂગ ધીમા પડે; પણ તે કોઈ જીવને મારતું નથી. પાશ્ચરાઇઝેશન ગરમીથી, અને રેડ્યુરાઇઝેશન તથા રેડિસિડેશન વિકિરણથી જીવો મારે છે. ‘ધીમી વૃદ્ધિ’ એટલે bacteriostatic અને ‘નાશ’ એટલે bactericidal, આ ફરક ધ્યાનમાં રાખજો.","exam":"આંધ્રપ્રદેશ 2022"},{"n":126,"q":"નીચેનામાંથી કયો અકાર્બનિક (inorganic) પ્રિઝર્વેટિવ છે?","o":["Parabens","Benzoate","Nitrite","Sorbate"],"a":2,"exp":"Nitrite સાચો જવાબ છે. સોડિયમ નાઇટ્રાઇટ (NO2 ⁻ ) અકાર્બનિક ક્ષાર છે; SO2/સલ્ફાઇટ પણ અકાર્બનિક પ્રિઝર્વેટિવ છે. પેરાબેન (p- hydroxybenzoic acidના એસ્ટર), બેન્ઝોએટ અને સોર્બેટમાં કાર્બનની સાંકળ છે, એટલે તે કાર્બનિક છે. નાઇટ્રાઇટ ક્યોર્ડ માંસમાં C. botulinum રોકે છે અને ગુલાબી રંગ આપે છે.","exam":"આંધ્રપ્રદેશ 2022"},{"n":127,"q":"જેમાં −25 °C થી −35 °C ની હવા ઊંચા વેગથી છિદ્રવાળી ટ્રે પરના ખોરાકના 2 થી 13 (cm) જાડા સ્તરમાંથી પસાર કરવામાં આવે છે, તેવા સુધારેલા બ્લાસ્ટ ફ્રીઝરને શું કહે છે?","o":["Through-ﬂow freezers","Fluidised-bed freezers","Immersion freezers","Scraped-surface freezers"],"a":1,"exp":"Fluidised-bed freezers સાચો જવાબ છે. તેમાં નીચેથી આવતી ઝડપી ઠંડી હવા વટાણા, મકાઈના દાણા કે ઝીંગા જેવા નાના ટુકડાને જાણે હવામાં તરતા (ﬂuidised) રાખે છે, એટલે દરેક ટુકડો અલગ અને ઝડપથી થીજે; IQFની આ મુખ્ય રીત છે. ઇમર્શન ફ્રીઝરમાં ખોરાક ઠંડા પ્રવાહીમાં ડૂબાડાય છે, અને સ્ક્રેપ્ડ-સરફેસ ફ્રીઝર આઇસક્રીમ જેવા પ્રવાહી માટે છે.","exam":"આંધ્રપ્રદેશ 2022"},{"n":128,"q":"ખોરાકને ગરમ કર્યા વગર જળ સક્રિયતા (aw) ઘટાડીને સંરક્ષિત કરતી, તેમજ પોષક તત્ત્વો અને સંવેદનાત્મક ગુણો (નાજુક સુગંધ, બંધારણ અને ઉત્તમ ગુણવત્તા) વધુ સારી રીતે જાળવતી પદ્ધતિ કઈ છે?","o":["Explosion puff drying","Evaporation / dehydration","Solar drying","Freeze drying"],"a":3,"exp":"Freeze drying સાચો જવાબ છે. તેમાં ખોરાક પહેલાં થીજવી, વેક્યુમમાં બરફને સીધો વરાળમાં ફેરવાય છે (ઊર્ધ્વપાતન). તાપમાન નીચું રહે છે, એટલે સુગંધ, રંગ, બંધારણ અને વિટામિન સૌથી વધુ જળવાય. એક્સપ્લોઝન પફ, બાષ્પીભવન અને સોલાર ડ્રાયિંગ ત્રણેય ગરમી વાપરે છે. ગુણવત્તા સૌથી સારી, પણ ખર્ચ પણ સૌથી વધુ.","exam":"આંધ્રપ્રદેશ 2022"},{"n":129,"q":"દૂષકોને દૂર રાખવા યોગ્ય પેકેજિંગ જરૂરી હોવા છતાં, નીચેનામાંથી કઈ પ્રક્રિયા ઉત્પાદનની નિર્જંતુકતા (sterility) જાળવવા પેકેજિંગ પર આધાર રાખતી નથી?","o":["ગરમીથી નિર્જંતુકરણ (Heat sterilization)","Irradiation","Ohmic heating","ઉમેરેલા રાસાયણિક પ્રિઝર્વેટિવ / ફ્રોઝન ડેઝર્ટ"],"a":3,"exp":"ઉમેરેલા રાસાયણિક પ્રિઝર્વેટિવ સાચો જવાબ છે. ગરમી, ઇરેડિયેશન કે ઓહ્મિક હીટિંગ એક જ વાર જીવો મારે છે; પછી ફરી જીવો ન ઘૂસે તેનું રક્ષણ ફક્ત સીલ કરેલું પેક કરે છે. પ્રિઝર્વેટિવ તો ખોરાકની અંદર રહીને સતત કામ કરે છે, એટલે ત્યાં સલામતી પેક પર આધાર રાખતી નથી. ફ્રોઝન ડેઝર્ટમાં પણ નીચું તાપમાન સતત વૃદ્ધિ રોકે છે.","exam":"આંધ્રપ્રદેશ 2022"},{"n":130,"q":"બ્લાંચિંગ (Blanching) વિશે નીચેનામાંથી કયું એક વિધાન ખોટું છે?","o":["ખોરાકની સપાટી પરના સૂક્ષ્મજીવોની સંખ્યા ઘટાડીને તે પછીના સંરક્ષણમાં મદદ કરે છે","ગરમી-પ્રતિરોધક સૂચક ઉત્સેચક પોલિફિનોલ ઓક્સિડેઝ (polyphenol oxidase)ની ગેરહાજરી બતાવે છે કે ઓછા ગરમી-પ્રતિરોધક બીજા ઉત્સેચકો પણ નિષ્ક્રિય થઈ ગયા છે","તેનું મુખ્ય કાર્ય પ્રક્રિયા પહેલાં શાકભાજી અને કેટલાંક ફળોમાં ઉત્સેચકોની ક્રિયાનો નાશ કરવાનું છે","આ પૂર્વ-સારવાર યોગ્ય રીતે ન થાય તો મોટા ભાગની શાકભાજીની ગુણવત્તા થોડી ઘટે છે"],"a":1,"exp":"ખોટું વિધાન પોલિફિનોલ ઓક્સિડેઝવાળું છે. બ્લાંચિંગનો સૂચક ઉત્સેચક પેરોક્સિડેઝ છે; તે સૌથી વધુ ગરમી સહન કરે છે, એટલે તે નિષ્ક્રિય થાય તો બાકીના પણ નિષ્ક્રિય ગણાય. બાકીનાં ત્રણ વિધાન સાચાં છે: બ્લાંચિંગ ઉત્સેચકો નષ્ટ કરે, સપાટીના જીવાણુ ઘટાડે, અને બરાબર ન થાય તો ગુણવત્તા ઘટે. કેટલાક ખોરાકમાં કેટાલેઝ પણ સૂચક છે.","exam":"આંધ્રપ્રદેશ 2022"},{"n":131,"q":"થીજવેલા સલામીનું પેકેટ સંપૂર્ણ ઘન થીજેલું હોય અને પેકેટમાં બરફના સ્ફટિક કે હિમ (frost) દેખાતાં ન હોય, તો તે શું દર્શાવે છે?","o":["પેકેટ પર ધીમું ફ્રીઝિંગ થયું છે","પેકેટ પર ઝડપી ફ્રીઝિંગ (quick freezing) પ્રક્રિયા થઈ છે","પેકેટ પીગળીને ફરી થીજાવવામાં આવ્યું છે","ફ્રીઝરનું સંગ્રહ તાપમાન ખૂબ વધારે છે"],"a":1,"exp":"ઝડપી ફ્રીઝિંગ (quick freezing) સાચો જવાબ છે. ઝડપથી થીજવતાં ખૂબ નાના સ્ફટિક કોષની અંદર જ બને છે અને પાણી બહાર આવતું નથી, એટલે પેકમાં હિમ દેખાતું નથી. પેકેટ પીગળીને ફરી થીજ્યું હોય કે ફ્રીઝરનું તાપમાન ઊંચું-નીચું થયું હોય, તો ભેજ બહાર આવી પેકમાં હિમ અને મોટા સ્ફટિક જામે. ટૂંકમાં: પેકમાં હિમ = તાપમાનની ગરબડ (temperature abuse).","exam":"આંધ્રપ્રદેશ 2022"},{"n":132,"q":"નીચેનામાંથી કઈ નોન-થર્મલ ખાદ્ય પ્રક્રિયા ટેક્નોલોજી છે?","o":["રેફ્રિજરેશન","બ્લાંચિંગ","ઓવન ડ્રાયિંગ","ગાળણ (Filtration)"],"a":3,"exp":"ગાળણ. MF, UF, RO જેવું ગાળણ ગરમી વગર જીવો કે પાણી દૂર કરે છે. બ્લાંચિંગ અને ઓવન ડ્રાયિંગ ગરમી વાપરે છે, અને રેફ્રિજરેશન તો સંગ્રહ છે, ‘પ્રક્રિયા ટેક્નોલોજી’ નથી.","exam":"આસામ 2022"},{"n":133,"q":"ઊંચા pH (ઓછા એસિડિક) ખોરાકની પ્રક્રિયા કયા તાપમાને થાય છે?","o":["રિટોર્ટિંગ તાપમાને (Retorting temperature)","અતિતપ્ત વરાળ (Superheated steam)","ઉત્કલન તાપમાને (Boiling temperature)","પાશ્ચરાઇઝેશન તાપમાને"],"a":0,"exp":"રિટોર્ટિંગ તાપમાન સાચો જવાબ છે. pH 4.6થી વધુવાળા ખોરાકમાં C. botulinumના બીજાણુ ફૂટી શકે છે, અને તેને મારવા 100 °C પૂરતું નથી. તેથી આવા ખોરાકને દબાણવાળા રિટોર્ટમાં આશરે 115–121 °C પર પ્રક્રિયા અપાય છે. ઉકળતા પાણી કે પાશ્ચરાઇઝેશનનું તાપમાન ફક્ત ખાટા ખોરાક (pH 4.6થી ઓછા) માટે ચાલે, અને અતિતપ્ત વરાળ ખાસ એસેપ્ટિક પ્રક્રિયામાં જ વપરાય છે.","exam":"ત્રિપુરા 2022"},{"n":134,"q":"શાકભાજીના બ્લાંચિંગમાં સૂચક ઉત્સેચક (index enzyme) કયો છે?","o":["Polyphenolase","Peroxidase","Catalase","Chlorophyllase"],"a":1,"exp":"Peroxidase સાચો જવાબ છે. પેરોક્સિડેઝ શાકભાજીનો સૌથી વધુ ગરમી સહન કરતો ઉત્સેચક છે; ગુઆઇકોલ-H2O2 કસોટીમાં રંગ ન આવે તો તે અને બાકીના ઉત્સેચકો નિષ્ક્રિય થયા, એટલે બ્લાંચિંગ પૂરતું છે. કેટાલેઝ ઓછો પ્રતિરોધક છે, અને પોલિફિનોલેઝ તો ભૂરાશ લાવે છે. યાદ રાખો: બ્લાંચિંગ = પેરોક્સિડેઝ, દૂધનું પાશ્ચરાઇઝેશન = આલ્કલાઇન ફોસ્ફેટેઝ.","exam":"ત્રિપુરા 2022"},{"n":135,"q":"સફેદ બટાકામાં અંકુરણ અવરોધ માટે ઇરેડિયેશનની મહત્તમ માન્ય માત્રા નીચેનામાંથી કઈ છે?","o":["0.01 kGy","0.15 kGy","1 kGy","15 kGy"],"a":1,"exp":"સાચો જવાબ 0.15 kGy છે. પરીક્ષા વખતે જૂની ઉત્પાદનવાર યાદી મુજબ બટાકામાં અંકુરણ અવરોધ માટે 0.06–0.15 kGy, એટલે મહત્તમ 0.15 kGy હતી. હવે FSSR નિયમન 2.13ના વર્ગ 1 (કંદ, મૂળ, ગાંઠ) માટે 0.02– 0.2 kGy છે, એટલે વિકલ્પોમાં 0.15 kGy જ યોગ્ય રહે છે. 0.01 kGy અસર કરતું નથી, અને 1 કે 15 kGyથી બટાકા નરમ પડી સડી જાય.","exam":"ત્રિપુરા 2022"},{"n":136,"q":"ઇરેડિયેટેડ ખોરાક પર કયું ચિહ્ન લગાવવામાં આવે છે?","o":["HACCP લોગો","FSSAI લોગો","રેડુરા (Radura) લોગો","ISO લોગો"],"a":2,"exp":"રેડુરા લોગો સાચો જવાબ છે. FSSRના નિયમન 2.13 મુજબ ઇરેડિયેટેડ ખોરાકના દરેક પેક પર લીલા રંગનો રેડુરા લોગો (વર્તુળમાં છોડ જેવું ચિહ્ન) અને ‘PROCESSED BY RADIATION’ લખવું ફરજિયાત છે; સાથે ઇરેડિયેશનનો હેતુ, સુવિધાનો લાઇસન્સ નંબર અને પ્રક્રિયાની તારીખ પણ જોઈએ. FSSAI લોગો તો બધા પેક્ડ ખોરાક પર હોય છે, અને HACCP કે ISO પ્રમાણપત્ર બતાવે છે, ઇરેડિયેશન નહીં.","exam":"ત્રિપુરા 2022"},{"n":137,"q":"નીચેનામાંથી કયો બ્લાંચિંગનો લાભ નથી?","o":["પૂર્વ-ઠંડક માટે","રંગ જાળવવા","સ્વાદ જાળવવા","ઉત્સેચકો નિષ્ક્રિય કરવા"],"a":0,"exp":"પૂર્વ-ઠંડક. બ્લાંચિંગ ઉત્સેચકો નિષ્ક્રિય કરે, લીલો રંગ તેજ કરે અને સ્વાદ જાળવે છે; પણ તે ગરમી આપે છે, એટલે પછી તરત ઠંડું કરવું પડે.","exam":"કેરળ 2020"},{"n":138,"q":"ફ્રીઝ ડ્રાયિંગ ક્યાં થાય છે?","o":["ત્રિબિંદુ પર","ત્રિબિંદુથી નીચે","ત્રિબિંદુથી ઉપર","શૂન્ય ડિગ્રી સેલ્સિયસ પર"],"a":1,"exp":"ત્રિબિંદુથી નીચે. ફ્રીઝ ડ્રાયિંગમાં દબાણ અને તાપમાન પાણીના ત્રિબિંદુ (0.01 °C, આશરે 611 Pa)થી નીચે રખાય છે, એટલે બરફ સીધો વરાળ બને. ત્રિબિંદુ પર કે ઉપર બરફ પહેલાં પીગળે.","exam":"કેરળ 2020"},{"n":139,"q":"‘કોલ્ડ સ્ટરિલાઇઝેશન’ એટલે ખોરાકનું કઈ રીતે સંરક્ષણ?","o":["−179 °C પર નિર્જંતુકરણ","વિકિરણ (Radiation)","0 °C પર નિર્જંતુકરણ","લાયોફિલાઇઝેશન"],"a":1,"exp":"વિકિરણ. ઇરેડિયેશનમાં ખોરાક લગભગ ગરમ થતો નથી, એટલે તેને ‘ઠંડું નિર્જંતુકરણ’ કહે છે. લાયોફિલાઇઝેશન ફ્રીઝ ડ્રાયિંગ છે, અને −179 °C કે 0 °C પર નિર્જંતુકરણ જેવી કોઈ પદ્ધતિ નથી.","exam":"કેરળ 2020"},{"n":140,"q":"ગામા વિકિરણનું શોષણ નીચેનામાંથી કઈ રીતે થાય છે?","o":["Photoelectric effect","Compton effect","Pair production","ઉપરના બધા"],"a":3,"exp":"ઉપરના બધા. ગામા કિરણ ફોટોઇલેક્ટ્રિક અસર, કોમ્પ્ટન અસર અને જોડી ઉત્પાદન, ત્રણેય રીતે શોષાય છે. ખોરાકમાં Co-60ની ઊર્જાએ કોમ્પ્ટન અસર મુખ્ય છે, પણ પ્રશ્ન બધી રીતો વિશે છે.","exam":"કેરળ 2020"},{"n":141,"q":"ઊંચું દબાણ, ગામા ઇરેડિયેશન, ઊંચા વિદ્યુત ક્ષેત્રના ધબકારા (high electric ﬁeld pulse) અને થર્મોસોનિકેશનથી પ્રક્રિયા કરેલા ખોરાકને શું કહે છે?","o":["ન્યૂનતમ પ્રક્રિયાવાળા ખોરાક (Minimally processed foods)","UHT પ્રક્રિયાવાળા ખોરાક","એસેપ્ટિક રીતે પ્રક્રિયા કરેલા ખોરાક","ઉપરના બધા"],"a":0,"exp":"ન્યૂનતમ પ્રક્રિયાવાળા ખોરાક સાચો જવાબ છે. ઊંચું દબાણ, ઇરેડિયેશન, PEF અને થર્મોસોનિકેશનમાં ખોરાક ખાસ ગરમ થતો નથી, એટલે તે ‘તાજા જેવો’ રહે છે. UHT અને એસેપ્ટિક પ્રક્રિયામાં ઊંચી ગરમી હોય છે.","exam":"કેરળ 2020"},{"n":142,"q":"ખોરાકના સંરક્ષણ માટે તાપમાન (ઊંચું કે નીચું), એસિડિટીનું નિયંત્રણ અને જળ સક્રિયતાનું નિયંત્રણ જેવી અનેક પદ્ધતિઓ ભેગી વાપરવાને શું કહે છે?","o":["હર્ડલ ટેક્નોલોજી","મિશ્ર ટેક્નોલોજી","સ્ટમ્બલિંગ ટેક્નોલોજી","મલ્ટિપલ ટેક્નોલોજી"],"a":0,"exp":"હર્ડલ ટેક્નોલોજી સાચો જવાબ છે. તાપમાન, pH, aw, Eh અને પ્રિઝર્વેટિવ જેવા અનેક હળવા અવરોધ સાથે વાપરવા એ લોથર લાઇસ્ટનરનો હર્ડલ સિદ્ધાંત છે. આપણું કેરીનું તેલવાળું અથાણું અને છૂંદો તેના દાખલા છે.","exam":"કેરળ 2020"},{"n":143,"q":"લાલ રંગનાં એસિડિક ફળોના કેનિંગ માટે કયા પ્રકારનો ડબ્બો વપરાય છે?","o":["R-ઇનેમલ","C-ઇનેમલ","S-ઇનેમલ","A-ઇનેમલ"],"a":0,"exp":"R-ઇનેમલ. લાલ-જાંબલી ખાટાં ફળોના એન્થોસાયનિન ટીન-લોખંડ સાથે ક્રિયા કરી રંગ ગુમાવે છે, એટલે એસિડ સહન કરતું R-ઇનેમલ (R = Red) વપરાય. C-ઇનેમલ (ZnOવાળું) મકાઈ-વટાણા જેવા સલ્ફરવાળા ખોરાક માટે છે.","exam":"રાજસ્થાન 2019"},{"n":144,"q":"દૂધને 65 °C પર ગરમ કરી અચાનક ઠંડું કરવાને શું કહે છે?","o":["સ્ટરિલાઇઝેશન","સંરક્ષણ (Preservation)","પાશ્ચરાઇઝેશન","આથવણ"],"a":2,"exp":"પાશ્ચરાઇઝેશન. 63–65 °C પર ગરમ કરી અચાનક ઠંડું કરવું LTLT (હોલ્ડર) પદ્ધતિ છે, જેમાં 63 °C પર 30 મિનિટ રખાય. સ્ટરિલાઇઝેશન 100 °Cથી ઉપર થાય છે.","exam":"હિમાચલ 2018"},{"n":145,"q":"ગરમી દ્વારા ખોરાક પર પ્રક્રિયા કરવાનો સિદ્ધાંત કયા નામે ઓળખાય છે?","o":["Freezing","Sublimation","Chemical preservation","Pasteurization"],"a":3,"exp":"Pasteurization સાચો જવાબ છે, કારણ કે આપેલા વિકલ્પોમાં ફક્ત તે જ ગરમી પર આધારિત છે; લૂઇ પાશ્ચરે નિયંત્રિત ગરમીથી સૂક્ષ્મજીવો મારવાનો સિદ્ધાંત આપ્યો હતો. ફ્રીઝિંગ નીચા તાપમાનની રીત છે, ઊર્ધ્વપાતન ફ્રીઝ ડ્રાયિંગનો સિદ્ધાંત છે, અને રાસાયણિક સંરક્ષણમાં પ્રિઝર્વેટિવ વપરાય છે.","exam":"ઝારખંડ 2016 પેપર-I"},{"n":146,"q":"ખાદ્ય ઉત્પાદનોનું ઝડપી ફ્રીઝિંગ (quick freezing) શેના દ્વારા થાય છે?","o":["Air blast freezing","Indirect contact freezing","Immersion freezing","ઉપરના બધા"],"a":3,"exp":"ઉપરના બધા સાચો જવાબ છે. ઝડપી ફ્રીઝિંગ ત્રણ રીતે થાય છે: ઝડપી ઠંડી હવાથી એર બ્લાસ્ટ (ટનલ, ફ્લુઇડાઇઝ્ડ-બેડ), ઠંડી ધાતુની પ્લેટ સાથે પરોક્ષ સંપર્ક (પ્લેટ ફ્રીઝર), અને ઠંડા પ્રવાહીમાં સીધું ડુબાડવું (ઇમર્શન, ક્રાયોજેનિક). ધીમું ફ્રીઝિંગ ફક્ત સ્થિર હવા (sharp freezing)માં થાય છે.","exam":"ઝારખંડ 2016 પેપર-I"},{"n":147,"q":"નીચેનામાંથી કઈ ટેક્નિક સિવાયની બધી ઘરગથ્થુ સંરક્ષણ ટેક્નિક છે?","o":["ધુમાડો આપવો (Smoking)","Lyophilisation","નિર્જલીકરણ (Dehydration)","મીઠું ચડાવવું (Salting)"],"a":1,"exp":"Lyophilisation ઘરગથ્થુ પદ્ધતિ નથી, કારણ કે તેને ફ્રીઝર, ઊંચું વેક્યુમ અને નિયંત્રિત ગરમીવાળું મોંઘું ઔદ્યોગિક મશીન જોઈએ. ધુમાડો આપવો, તડકે સૂકવવું અને મીઠું ચડાવવું સદીઓથી ઘરે થતી રીતો છે, જેમ કે ઉનાળામાં પાપડ-વડી સૂકવવાં.","exam":"ઝારખંડ 2016 પેપર-I"},{"n":148,"q":"કોલ્ડ સ્ટરિલાઇઝેશન એટલે ખોરાકનું શેના દ્વારા સંરક્ષણ?","o":["Refrigeration","Radiation","Dehydration","Lyophilisation"],"a":1,"exp":"Radiation સાચો જવાબ છે. ગામા કિરણો અને ઇલેક્ટ્રોન બીમ જેવું આયનકારી વિકિરણ ખોરાકને ગરમ કર્યા વગર સૂક્ષ્મજીવો મારે છે, તેથી તેને કોલ્ડ સ્ટરિલાઇઝેશન કહે છે. રેફ્રિજરેશન ફક્ત વૃદ્ધિ ધીમી પાડે છે, અને નિર્જલીકરણ તથા લાયોફિલાઇઝેશન પાણી કાઢે છે; આ ત્રણેય જીવો મારતાં નથી.","exam":"ઝારખંડ 2016 પેપર-I"},{"n":149,"q":"કોઈ પણ ખોરાક માટે ઠંડક (chilling)નું તાપમાન શેના આધારે પસંદ થાય છે?","o":["ખોરાકનો પ્રકાર","સંગ્રહનો સમય","સંગ્રહની સ્થિતિ","ઉપરના બધા"],"a":3,"exp":"ઉપરના બધા. ઠંડકનું તાપમાન ખોરાકનો પ્રકાર, સંગ્રહ સમય અને સંગ્રહની સ્થિતિ (ભેજ, હવા, પેકિંગ) પરથી નક્કી થાય છે. જેમ કે કેળાં 13 °Cથી નીચે ચિલિંગ ઇજા પામે, જ્યારે માંસ 5 °C કે નીચે રખાય.","exam":"ઝારખંડ 2016 પેપર-II"},{"n":150,"q":"ફળ અને શાકભાજી આધારિત સૂપ અને સોસને કયા વર્ગમાં મૂકવામાં આવે છે?","o":["ઓછા એસિડિક ખોરાક (low acid foods)","મધ્યમ એસિડિક ખોરાક (medium acid foods)","એસિડિક ખોરાક (acid foods)","ઊંચા એસિડિક ખોરાક (high acid foods)"],"a":1,"exp":"મધ્યમ એસિડિક ખોરાક સાચો જવાબ છે. કેનિંગના વર્ગીકરણ મુજબ સૂપ, સોસ અને શાક-માંસના મિશ્રણ જેવા ખોરાકનો pH આશરે 4.5–5.0/5.3 હોય છે. માંસ, દૂધ, મકાઈ ઓછા એસિડિક (pH 5.3થી વધુ), ટામેટાં- નાસપતી એસિડિક (3.7–4.5), અને સાઇટ્રસ તથા અથાણાં ઊંચા એસિડિક (3.7થી ઓછા) ગણાય. મધ્યમ એસિડિક ખોરાક પણ 4.6થી ઉપર હોવાથી રિટોર્ટ પ્રક્રિયા માગે છે.","exam":"મહારાષ્ટ્ર 2016"},{"n":151,"q":"ગાંઠ (bulbs) અને કંદ (tubers)માં અંકુરણ અવરોધ માટે ભલામણ કરેલી વિકિરણ માત્રા કેટલી છે?","o":["1 kGy થી ઓછી","1 − 10 kGy","10 kGy થી વધુ","ઉપરનામાંથી એક પણ નહીં"],"a":0,"exp":"1 kGyથી ઓછી સાચો જવાબ છે. બટાકા, ડુંગળી, લસણ અને આદુ જેવા કંદ-ગાંઠમાં અંકુરણ રોકવા ફક્ત 0.02–0.2 kGy જોઈએ; હાલના FSSR નિયમન 2.13માં વર્ગ 1 માટે આ જ ગાળો છે. 1–10 kGy જીવાણુ ઘટાડવા અને 10 kGyથી વધુ નિર્જંતુકરણ માટે છે; આટલી માત્રા આપીએ તો કંદ નરમ પડીને સડી જાય.","exam":"મહારાષ્ટ્ર 2016"},{"n":152,"q":"ખોરાક થીજવવાની સૌથી નબળી (poorest) પદ્ધતિ કઈ છે?","o":["ઠંડી હવાના બ્લાસ્ટમાં થીજવવું","પ્રવાહી હવા, N2 કે CO2 થી થીજવવું","સ્થિર હવા (still air)માં થીજવવું","ઠંડા માધ્યમમાં ખોરાકને સીધો ડૂબાડીને થીજવવું"],"a":2,"exp":"સ્થિર હવામાં થીજવવું સૌથી નબળી પદ્ધતિ છે. સ્થિર હવામાં (sharp freezing, −23 થી −30 °C) ગરમી ધીમે ખેંચાય છે, એટલે થીજવામાં 3– 72 કલાક લાગે. તેથી મોટા બરફના સ્ફટિક બને, કોષો તૂટે અને પીગળતાં ઘણો રસ નીકળી જાય. બ્લાસ્ટ, ઇમર્શન અને ક્રાયોજેનિક (પ્રવાહી N2/CO2) પદ્ધતિઓ ઝડપી ફ્રીઝિંગ આપે છે.","exam":"મહારાષ્ટ્ર 2016"},{"n":153,"q":"ફ્રોઝન સંગ્રહ સામાન્ય રીતે કયા તાપમાને ચલાવવામાં આવે છે?","o":["−0 °C","−18 °C","−50 °C","−60 °C"],"a":1,"exp":"સાચો જવાબ −18 °C છે. આંતરરાષ્ટ્રીય ધોરણ મુજબ ફ્રોઝન ખોરાક −18 °C (0 °F) કે નીચે રખાય; આ તાપમાને સૂક્ષ્મજીવો વધી શકતા નથી અને ઉત્સેચકીય તથા રાસાયણિક ફેરફાર ખૂબ ધીમા પડે છે. FSSAIની શેડ્યૂલ 4 પણ ફ્રોઝન ખોરાક −18 °C કે નીચે રાખવાનું કહે છે. −50 થી −60 °C જેટલું નીચું તાપમાન ફક્ત ટુના જેવી ખાસ માછલી માટે વપરાય છે.","exam":"મણિપુર 2014"},{"n":154,"q":"શાકભાજીને કઈ પ્રક્રિયા પછી સૂકવવામાં આવે છે?","o":["સલ્ફરિંગ (Sulfuring)","સલ્ફિટેશન (Sulphitation)","બ્લાંચિંગ (Blanching)","ઉપરનામાંથી એક પણ નહીં"],"a":2,"exp":"બ્લાંચિંગ સાચો જવાબ છે. શાકભાજી સૂકવતાં પહેલાં બ્લાંચ કરવાથી ઉત્સેચકો નિષ્ક્રિય થાય, રંગ-સ્વાદ જળવાય અને સૂકવણી પણ ઝડપી બને. સલ્ફરિંગ (ગંધકનો ધુમાડો) મુખ્યત્વે જરદાળુ, પીચ જેવાં આછા રંગનાં ફળો માટે છે. કેટલીક શાકભાજીમાં બ્લાંચિંગ પછી સલ્ફિટેશન પણ થાય, પણ મુખ્ય પૂર્વ-સારવાર બ્લાંચિંગ જ છે.","exam":"મણિપુર 2014"},{"n":155,"q":"સૂકવતાં પહેલાં કઈ શાકભાજીનું બ્લાંચિંગ કરવામાં આવતું નથી?","o":["ફ્લાવર (Cauliﬂower)","પાલક (Palak)","ડુંગળી (Onion)","ટામેટું (Tomato)"],"a":2,"exp":"ડુંગળી સાચો જવાબ છે. ડુંગળી-લસણની તીખી સુગંધ એલિનેઝ ઉત્સેચકથી બનતા સલ્ફરવાળા ઊડી જતા પદાર્થોમાંથી આવે છે; બ્લાંચ કરીએ તો આ સુગંધ જતી રહે, એટલે તેમને બ્લાંચ વગર સૂકવાય છે. ફ્લાવર અને પાલકને રંગ અને ઉત્સેચક નિયંત્રણ માટે બ્લાંચ કરાય. ટામેટું પણ ઘણી વાર બ્લાંચ વગર સુકાય, પણ પ્રમાણભૂત જવાબ ડુંગળી છે.","exam":"મણિપુર 2014"},{"n":156,"q":"ગરમી પ્રક્રિયા (thermal processing) માટે ફળ અને શાકભાજીને કયા pH પર એસિડિક અને બિન-એસિડિક એમ બે વર્ગમાં વહેંચવામાં આવે છે?","o":["4.5","5.5","6.5","7.5"],"a":0,"exp":"સાચો જવાબ 4.5 છે. pH 4.5 (ચોકસાઈથી 4.6) એ સરહદ છે, જેનાથી નીચે C. botulinumના બીજાણુ ફૂટીને ઝેર બનાવી શકતા નથી. તેથી pH 4.5થી ઓછા ખાટા ખોરાક (મોટા ભાગનાં ફળ) ઉકળતા પાણીમાં (100 °C), અને તેથી વધુવાળા બિન-એસિડિક ખોરાક (મોટા ભાગની શાકભાજી) રિટોર્ટમાં (121 °C) પ્રક્રિયા પામે છે.","exam":"મણિપુર 2014"},{"n":157,"q":"ખોરાકજન્ય ઝેર (food poisoning)નું જોખમ ઘટાડવા ખોરાકને ટૂંકા સમય માટે ઊંચા તાપમાને ગરમ કરવાની પ્રક્રિયા કઈ છે?","o":["Blanching","Ohmic heating","Irradiation","Pasteurization"],"a":3,"exp":"Pasteurization સાચો જવાબ છે. HTST પાશ્ચરાઇઝેશન (દૂધમાં 72 °C/15 સેકન્ડ) ઊંચા તાપમાને ટૂંકો સમય ગરમી આપી Salmonella, Listeria અને E. coli જેવા રોગકારક મારે છે, એટલે ખોરાકજન્ય ઝેરનું જોખમ ઘટે. બ્લાંચિંગનો હેતુ ઉત્સેચકો છે, ઓહ્મિક હીટિંગ ગરમી આપવાની એક રીત છે, અને ઇરેડિયેશન ગરમી વગરની પ્રક્રિયા છે.","exam":"મણિપુર 2014"},{"n":158,"q":"નીચેનામાંથી કોની સૂક્ષ્મજીવરોધી (antimicrobial) પ્રવૃત્તિ નથી?","o":["Chlorophyll","કાર્બનિક એસિડ (Organic acids)","મસાલાના અર્ક (Spice extracts)","Hydrogen peroxide"],"a":0,"exp":"Chlorophyll સાચો જવાબ છે. ક્લોરોફિલ પાંદડાંનો લીલો રંગ છે અને ખોરાકમાં રંગ તરીકે વપરાય છે; તેની જીવાણુ રોકવાની ઉપયોગી અસર નથી. કાર્બનિક એસિડ (એસિટિક, લેક્ટિક, બેન્ઝોઇક) pH ઘટાડીને, મસાલાના અર્ક (લવિંગનું યુજેનોલ, તજનું સિનામાલ્ડિહાઇડ, લસણનું એલિસિન) અને H2O2 ઓક્સિડેશનથી જીવો રોકે છે. H2O2 ખોરાકમાં પ્રિઝર્વેટિવ તરીકે માન્ય નથી.","exam":"મણિપુર 2014"},{"n":159,"q":"લાયોફિલાઇઝેશન (Lyophilization) કોનો સમાનાર્થી છે?","o":["Freeze-drying","Pasteurization","Filtration","Spoilage"],"a":0,"exp":"Freeze-drying સાચો જવાબ છે. લાયોફિલાઇઝેશન (lyo = દ્રાવક, philos = પ્રિય; સૂકું ઉત્પાદન પાણી ઝડપથી શોષી લે છે) એટલે થીજવીને વેક્યુમમાં બરફ સીધો વરાળ બનાવવો. પાશ્ચરાઇઝેશન હળવી ગરમી છે, ગાળણ કણો કે જીવો દૂર કરે છે, અને બગાડ (spoilage) તો સંરક્ષણથી ઊલટી ક્રિયા છે.","exam":"મણિપુર 2014"},{"n":160,"q":"કેનિંગ દરમિયાન બગાડકારક જીવો દૂર કરવાના પ્રયત્નો છતાં ક્યારેક ડબ્બાબંધ ખોરાક બગડે છે. તેનું કારણ શું હોઈ શકે?","o":["કેનિંગ પહેલાંનો બગાડ","કેનિંગ દરમિયાન ઓછી પ્રક્રિયા (Underprocessing)","ઠંડું કરતી વખતે ડબ્બાના સાંધામાંથી દૂષિત પાણીનું ગળતર","ઉપરના બધા"],"a":3,"exp":"ઉપરના બધા સાચો જવાબ છે. ડબ્બાબંધ ખોરાક ત્રણેય કારણે બગડી શકે: કેનિંગ પહેલાં જ જીવો વધી ગયા હોય (incipient spoilage), ઓછી ગરમીથી બીજાણુ બચી જાય, કે ઠંડો થતા ડબ્બાના સાંધામાંથી દૂષિત પાણી અંદર ખેંચાય (leaker spoilage). થર્મોફિલિક બીજાણુથી ‘ફ્લેટ સાઉર’ બગાડ પણ થાય. એટલે ઠંડું કરવાનું પાણી ક્લોરિનવાળું (આશરે 2 ppm બાકી ક્લોરિન) હોવું જોઈએ.","exam":"મણિપુર 2014"},{"n":161,"q":"ઘણા રાસાયણિક પ્રિઝર્વેટિવની અસરકારકતા મુખ્યત્વે ખોરાકના કયા ગુણ પર આધાર રાખે છે?","o":["તાપમાન","pH","પાણીનું પ્રમાણ","એસિડિટી"],"a":1,"exp":"pH સાચો જવાબ છે. બેન્ઝોએટ, સોર્બેટ, પ્રોપિયોનેટ અને SO2 જેવા નબળા એસિડ પ્રિઝર્વેટિવ ફક્ત આખા (અવિયોજિત) અણુ રૂપે કોષમાં ઘૂસે છે, અને આ રૂપ કેટલું હશે તે ખોરાકના pH (અને પ્રિઝર્વેટિવના pKa) પરથી નક્કી થાય છે. ‘એસિડિટી’ (titratable acidity) કુલ એસિડનું માપ છે, જ્યારે અસર હાઇડ્રોજન આયનની સાંદ્રતા, એટલે pH, પર આધાર રાખે છે. તાપમાન અને પાણીનું પ્રમાણ ગૌણ છે.","exam":"મણિપુર 2014"},{"n":162,"q":"પ્રિઝર્વેટિવ તરીકે મીઠું ચડાવવા (Salting) વિશે શું સાચું છે?","o":["Staphylococcus aureus ની વૃદ્ધિ ધીમી પાડે છે","બેક્ટેરિયા અને ફૂગના કોષોમાં જીવરસ સંકોચન (plasmolysis) કરે છે","હેલોફાઇલ (halophiles)ની વૃદ્ધિ અટકાવવા વપરાય છે","ઉપરના બધા"],"a":1,"exp":"ફક્ત B સાચું છે: મીઠું જીવાણુ અને ફૂગના કોષમાં જીવરસ સંકોચન (plasmolysis) કરે છે. મીઠાનું ઘટ્ટ દ્રાવણ આસૃતિથી કોષનું પાણી બહાર ખેંચે છે, એટલે જીવરસ સંકોચાય અને જીવ વધી શકતો નથી. S. aureus તો મીઠું સહન કરે છે (10–15% NaCl સુધી વધે), અને હેલોફાઇલ મીઠામાં જ વધે છે; મીઠું ચડાવેલી માછલીમાં લાલ રંગનો બગાડ હેલોફાઇલથી જ થાય છે.","exam":"મણિપુર 2014"}]},"17":{"title":"પેકેજિંગ, સંગ્રહ અને શેલ્ફ લાઇફ","questions":[{"n":1,"q":"FSS (પેકેજિંગ અને લેબલિંગ) નિયમનો મુજબ, પ્લાસ્ટિક મૂળની બધી પેકેજિંગ સામગ્રીએ IS 9845 મુજબ કસોટી કરતાં, રંગનું દેખાતું સ્થળાંતર ન થાય તે સાથે, નિયત સમગ્ર સ્થળાંતર મર્યાદા (overall migration limit) પસાર કરવી જોઈએ. આ મર્યાદા કેટલી છે?","o":["20 mg/kg","40 mg/kg","60 mg/kg","80 mg/kg"],"a":2,"exp":"સાચો જવાબ 60 mg/kg છે. પરીક્ષા વખતે જૂનાં FSS (પેકેજિંગ અને લેબલિંગ) નિયમનો, 2011 લાગુ હતાં; હવેનાં FSS (પેકેજિંગ) નિયમનો, 2018ના નિયમન 4(4)(b)માં પણ IS 9845 મુજબ સમગ્ર સ્થળાંતર મર્યાદા 60 mg/kg (અથવા 10 mg/dm²) જ છે. 1 kg ખોરાક 6 dm² સપાટીને અડે એમ ધારીને 10 × 6 = 60 ગણાય છે.","exam":"GMC 2024"},{"n":2,"q":"FSS (પેકેજિંગ અને લેબલિંગ) નિયમનો મુજબ, ખાદ્ય વસ્તુઓના સંપર્કમાં આવતી પ્લાસ્ટિક સામગ્રીમાંથી બેરિયમ (barium)ની મહત્તમ સ્થળાંતર મર્યાદા કેટલી છે?","o":["1.0 mg/kg","2.0 mg/kg","4.0 mg/kg","5.5 mg/kg"],"a":0,"exp":"બેરિયમની મર્યાદા 1.0 mg/kg છે. પરીક્ષા વખતે 2011નું સંયુક્ત નિયમન હતું; હવેના 2018ના નિયમન 4(4)(c)ના કોષ્ટક 1માં પણ બેરિયમની વિશિષ્ટ સ્થળાંતર મર્યાદા 1.0 mg/kg જ છે. એ જ કોષ્ટકમાં લોખંડ 48, જસત 25 અને તાંબું 5 mg/kg છે, તેથી બીજા આંકડા જોઈને ગૂંચવાશો નહીં.","exam":"GMC 2024"},{"n":3,"q":"FSS (પેકેજિંગ અને લેબલિંગ) નિયમનો મુજબ, કોઈ સામગ્રી કે વસ્તુમાંથી ખાદ્ય સિમ્યુલન્ટમાં છૂટા પડતા બિન-બાષ્પશીલ પદાર્થોની મહત્તમ માન્ય માત્રાને શું કહે છે?","o":["Transfer rate","Overall migration limit","Multilayer food packaging","Primary food packaging"],"a":1,"exp":"આને સમગ્ર સ્થળાંતર મર્યાદા (Overall Migration Limit, OML) કહે છે. પેકમાંથી ખાદ્ય સિમ્યુલન્ટ (ખોરાકની નકલ કરતું પ્રવાહી)માં જે બધા બિન-બાષ્પશીલ પદાર્થો ઊતરે, તેની કુલ મહત્તમ માત્રા એટલે OML. કોઈ એક જ પદાર્થની મર્યાદા હોય તો તે SML કહેવાય. Multilayer અને Primary packaging તો પેકના પ્રકાર છે.","exam":"GMC 2024"},{"n":4,"q":"ખાદ્ય પેકેજિંગમાં ઓક્સિજન, પ્રકાશ અને ભેજ સામે શ્રેષ્ઠ અવરોધ ગુણ કઈ સામગ્રી આપે છે?","o":["કાગળ","એલ્યુમિનિયમ ફોઇલ","કાચ","પ્લાસ્ટિક ફિલ્મ"],"a":1,"exp":"એલ્યુમિનિયમ ફોઇલ ઓક્સિજન, પ્રકાશ અને ભેજ ત્રણેયને લગભગ પૂરેપૂરાં રોકે છે. કાચ હવા અને ભેજ રોકે, પણ સાદો કાચ પ્રકાશ અંદર આવવા દે છે. કાગળ અને પ્લાસ્ટિક ફિલ્મમાંથી થોડાં-ઘણાં વાયુ અને ભેજ પસાર થઈ જાય છે.","exam":"GMC 2024"},{"n":5,"q":"FSSAIએ 2018થી ટી-બેગ ઉત્પાદનોમાં શેના પર પ્રતિબંધ મૂક્યો છે?","o":["સ્ટેપલર પિનનો ઉપયોગ","બોળવા માટેની દોરી","ચાની પત્તી ભરેલી કાપડની થેલી","હર્બલ ચાની પત્તી"],"a":0,"exp":"ટી-બેગમાં સ્ટેપલર પિન વાપરવા પર પ્રતિબંધ છે. FSSAIએ 2017માં આદેશ આપ્યો કે 1 જાન્યુઆરી 2018થી દોરી જોડવા પિન ન વાપરવી, કારણ કે પિન ચામાં પડીને ગળી જવાય કે તેને કાટ લાગે (ભૌતિક જોખમ). દોરી અને ચા ભરેલી થેલી પર કોઈ પ્રતિબંધ નથી; હવે બેગ ગરમીથી સીલ કરીને કે ગાંઠ બાંધીને બને છે.","exam":"GMC 2024 · GMC 2021"},{"n":6,"q":"ઘટાડેલા વાતાવરણીય દબાણે ખોરાકના સંગ્રહને શું કહે છે?","o":["Aseptic packaging","Hyperbaric packaging","Hypobaric storage","Gas packaging"],"a":2,"exp":"સાચો જવાબ હાઇપોબેરિક સંગ્રહ છે. તેમાં ખોરાકને ઓછા દબાણે (આંશિક વેક્યુમ), ઠંડક અને વધુ ભેજ સાથે રાખવામાં આવે છે; તેથી O2નું આંશિક દબાણ ઘટે અને ફળમાંથી નીકળતો ઇથિલીન સતત ખેંચાઈ જાય. 'હાઇપો' એટલે ઓછું અને 'હાઇપર' એટલે વધારે, આ ફરક યાદ રાખજો.","exam":"GMC 2024"},{"n":7,"q":"FEFOનું પૂરું નામ શું છે?","o":["First Expire First Out","First Exit First Out","Fast Expire First Out","First Exit Fast Out"],"a":0,"exp":"FEFO એટલે First Expire, First Out. જે માલની સમાપ્તિ તારીખ પહેલાં આવે તે પહેલાં વાપરવો કે વેચવો, ભલે તે ગોડાઉનમાં પાછળથી આવ્યો હોય. FSS શેડ્યૂલ 4 પણ સંગ્રહ FIFO/FEFO પદ્ધતિ મુજબ કરવાનું કહે છે.","exam":"GMC 2024"},{"n":8,"q":"ખાદ્ય પેકેજિંગ સામગ્રીના સંદર્ભમાં વિશિષ્ટ સ્થળાંતર મર્યાદા (SML) પ્રતિ kg ખોરાક કે ખાદ્ય સિમ્યુલન્ટમાં પદાર્થના કયા એકમમાં દર્શાવાય છે?","o":["માઇક્રોગ્રામ","mg","પિકોગ્રામ","g"],"a":1,"exp":"SML mg પ્રતિ kg (mg/kg)માં દર્શાવાય છે, એટલે કે એક kg ખોરાક કે સિમ્યુલન્ટમાં કેટલા mg પદાર્થ ઊતર્યો. દા.ત. બેરિયમ 1.0 mg/kg. કોબાલ્ટની 0.05 જેવી નાની મર્યાદા જોઈને એકમ માઇક્રોગ્રામ માની લેવાની ભૂલ ઘણા કરે છે.","exam":"GMC 2021"},{"n":9,"q":"FSSAIએ ખાદ્ય વસ્તુઓ લપેટવા અને પેક કરવા માટે કઈ સામગ્રીના ઉપયોગ પર પ્રતિબંધ મૂકતી સલાહ આપી છે?","o":["અખબાર","પ્લાસ્ટિક","પોલિથીન","એલ્યુમિનિયમ ફોઇલ"],"a":0,"exp":"અખબારમાં ખોરાક લપેટવા સામે FSSAIએ સલાહ આપી છે. છાપાની શાહીમાં સીસા જેવી ભારે ધાતુ અને હાનિકારક દ્રાવકો હોય છે, જે ગરમ ભજિયાં-સમોસા જેવા તેલવાળા ખોરાકમાં સહેલાઈથી ઊતરે છે. FSSAIએ 2016માં સલાહ આપી હતી; હવે FSS (પેકેજિંગ) નિયમનો, 2018ના નિયમન 3(11)થી તે કાયદેસર પ્રતિબંધિત છે.","exam":"GMC 2021"},{"n":10,"q":"પેકેજિંગ નિયમનો મુજબ પેકેજિંગ સામગ્રી માટેની સામાન્ય જરૂરિયાતો (General Requirements) સંદર્ભે નીચેનામાંથી કયું વિધાન ખોટું છે?","o":["સામાન્ય પરિવહન દરમિયાન આવતા યાંત્રિક, રાસાયણિક કે ઉષ્મીય તણાવ સહન કરી શકવી જોઈએ","બહુસ્તરીય પેકેજિંગમાં ખાદ્ય પેકના બધા સ્તરોએ નિયમનોમાં દર્શાવેલી પેકેજિંગ સામગ્રીની જરૂરિયાતો પૂરી કરવી જોઈએ","એક વાર વપરાયેલા ટીનના ડબ્બા ખોરાકના પેકેજિંગ માટે ફરી વાપરવા નહીં","ખાદ્ય પેક માટેની છાપકામની શાહી IS:15495 ને અનુરૂપ હોવી જોઈએ"],"a":1,"exp":"ખોટું વિધાન B છે. 2018નાં પેકેજિંગ નિયમનો મુજબ બહુસ્તરીય પેકમાં ફક્ત ખોરાકને સીધું અડતું સ્તર જ નિયત જરૂરિયાતો પૂરી કરે તે પૂરતું છે, બધાં સ્તરો નહીં. બાકીનાં ત્રણ સાચાં છે: પેકે પરિવહનનો તણાવ સહન કરવો જોઈએ, એક વાર વપરાયેલા ટીનના ડબ્બા ફરી ન વપરાય અને શાહી IS:15495 મુજબ હોવી જોઈએ.","exam":"FSSAI TO 01-10-2022"},{"n":11,"q":"નિયમનો મુજબ ખાદ્ય વસ્તુઓના સંપર્કમાં આવતી પ્લાસ્ટિક સામગ્રીમાંથી જસત (zinc)ની મહત્તમ સ્થળાંતર મર્યાદા ______ mg/kg છે.","o":["5","25","48","0.05"],"a":1,"exp":"જસતની વિશિષ્ટ સ્થળાંતર મર્યાદા 25 mg/kg છે (2018નાં પેકેજિંગ નિયમનો, નિયમન 4(4)(c)નું કોષ્ટક). બીજા વિકલ્પો પણ એ જ કોષ્ટકના છે: લોખંડ 48, તાંબું 5 અને કોબાલ્ટ 0.05 mg/kg. ક્રમ યાદ રાખો: Fe 48 > Zn 25 > Cu 5 > Ba 1 > Co 0.05.","exam":"FSSAI TO 01-10-2022"},{"n":12,"q":"ખાટાં ફળો (citrus)ના રસ જેવાં એસિડિક ઉત્પાદનોને કારણે લેકર કરેલા ડબ્બામાં જોવા મળતા કાટ (corrosion)ને શું કહે છે?","o":["લોખંડનો કાટ (Iron corrosion)","ખાડાવાળો કાટ (Pitting corrosion)","કેથોડિક કાટ (Cathodic corrosion)","એનોડિક કાટ (Anodic corrosion)"],"a":3,"exp":"આ એનોડિક કાટ છે. લેકરમાં નાની તિરાડ પડે ત્યાં ખુલ્લું લોખંડ ખાટા રસમાં એનોડ બને છે અને ઓગળવા લાગે છે. તેનું પરિણામ નાના ખાડા (pitting) અને છેલ્લે છિદ્ર હોય છે; એટલે 'pitting' પરિણામ છે, ક્રિયાનું નામ નહીં. સાદા ડબ્બામાં ઊલટું ટીન એનોડ બનીને પોતે ઓગળે અને લોખંડને બચાવે છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":13,"q":"આઇસક્રીમના છૂટક (retail) પેકિંગ માટે કઈ પેકેજિંગ સામગ્રી વપરાય છે?","o":["High Impact Polystyrene","એલ્યુમિનિયમ ફોઇલ લેમિનેટ","વેજિટેબલ પાર્ચમેન્ટ પેપર","LDPE ફિલ્મ"],"a":0,"exp":"આઇસક્રીમના કપ, ટબ અને ઢાંકણાં હાઇ ઇમ્પેક્ટ પોલિસ્ટાયરીન (HIPS)નાં બને છે. તે કડક અને હલકું છે, ઠંડીમાં પણ ઝટકો સહન કરે છે અને સહેલાઈથી ઢાળી શકાય છે. LDPE ફિલ્મ આકાર જાળવતી નથી, પાર્ચમેન્ટ માખણ લપેટવા અને ફોઇલ લેમિનેટ ચોકલેટ કે કોનના રેપર માટે વપરાય છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":14,"q":"સલ્ફરયુક્ત શાકભાજી અને માંસ માટેના ડબ્બામાં કયો લેકર વપરાય છે?","o":["Acrylic lacquer","Organosols","Vinyl lacquer","Phenolic resins"],"a":3,"exp":"સલ્ફરવાળા ખોરાક માટે ફિનોલિક રેઝિન લેકર વપરાય છે, કારણ કે તે સલ્ફાઇડ સામે સારો ટકે છે. માંસ, માછલી અને સલ્ફરયુક્ત શાકભાજીના ડબ્બામાં તેમાં ઘણી વાર ZnO ઉમેરાય છે, જેથી અંદર કાળા ડાઘ (FeS) ન પડે. વિનાઇલ લેકર બીયર-પીણાં માટે અને ઓર્ગેનોસોલ ઊંડા ઢાળેલા ડબ્બા માટે છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":15,"q":"ક્રાયોવેક (Cryovac) બેગ શેની બનેલી હોય છે? 1. Ethylene vinyl acetate (EVA) 2. Poly Vinylidene Chloride 3. Ethyl acetate 4. Polysaccharides","o":["1, 2, 3 અને 4 બધાં ખોટાં છે","ફક્ત 1, 2 અને 3 સાચાં છે","1, 2, 3 અને 4 બધાં સાચાં છે","ફક્ત 1 અને 2 સાચાં છે"],"a":3,"exp":"ફક્ત 1 અને 2 સાચાં છે. ક્રાયોવેક બેગ EVA (ઇથિલીન વિનાઇલ એસિટેટ) અને PVDC (પોલિવિનાઇલિડીન ક્લોરાઇડ)ની બહુસ્તરીય, ગરમીથી સંકોચાતી ફિલ્મ છે. EVA સારું સીલ આપે છે અને PVDC ઓક્સિજન રોકે છે, તેથી તાજું માંસ અને ચીઝ વેક્યુમ પેક થાય છે. ઇથાઇલ એસિટેટ તો દ્રાવક છે અને પોલિસેકેરાઇડ આ બેગમાં હોતું નથી.","exam":"FSSAI CFSO 01-10-2022"},{"n":16,"q":"આખા ઝીંગા (shrimp)ના બ્લૉક ફ્રોઝન નિકાસ માટે સામાન્ય રીતે કઈ પેકેજિંગ સામગ્રી વપરાય છે? 1. LDPE પાઉચ 2. HDPE પાઉચ 3. મીણનું આવરણ ધરાવતાં ડુપ્લેક્સ બોર્ડ કાર્ટન 4. શણની થેલીઓ (Jute bags)","o":["1, 2, 3 અને 4 બધાં સાચાં છે","ફક્ત 1 અને 2 સાચાં છે","1, 2, 3 અને 4 બધાં ખોટાં છે","ફક્ત 1, 2 અને 3 સાચાં છે"],"a":3,"exp":"ફક્ત 1, 2 અને 3 સાચાં છે. ફ્રોઝન ઝીંગાનો બ્લૉક પહેલાં LDPE કે HDPE પાઉચમાં ભરાય છે, જેથી ભેજ ન ઊડે અને ફ્રીઝર બર્ન ન થાય. પછી મીણ લગાવેલાં ડુપ્લેક્સ બોર્ડનાં ખોખાંમાં અને છેલ્લે માસ્ટર કાર્ટનમાં જાય છે. શણની થેલી ભેજ શોષે છે અને રેસા છોડે છે, તેથી 4 ખોટું છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":17,"q":"ખાદ્ય ડબ્બા માટે વપરાતા લેકર ઓળખો. 1. Oleoresinous 2. Phenolic resins 3. Epoxy polyamide 4. Vinyl alkyd","o":["1, 2, 3 અને 4 બધાં સાચાં છે","ફક્ત 1 અને 2 સાચાં છે","1, 2, 3 અને 4 બધાં ખોટાં છે","ફક્ત 1, 2 અને 3 સાચાં છે"],"a":0,"exp":"ચારેય સાચાં છે. ડબ્બાના લેકરના મુખ્ય પ્રકાર ઓલિયોરેઝિનસ (સૌથી જૂનો; ZnO સાથે C-એનેમલ), ફિનોલિક (માંસ-માછલી માટે), ઇપોક્સી (ઇપોક્સી-ફિનોલિક, ઇપોક્સી-પોલિએમાઇડ) અને વિનાઇલ (વિનાઇલ- આલ્કિડ, ઓર્ગેનોસોલ) છે. લેકર ખોરાક અને ધાતુ વચ્ચે પડદો બનીને કાટ, રંગ બગડવો અને ધાતુનું સ્થળાંતર રોકે છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":18,"q":"ડબ્બાના અંદરના કાટ (internal corrosion)ને અસર કરતાં પરિબળોમાં શેનો સમાવેશ થાય છે? 1. લેકરનું આવરણ 2. એન્થોસાયનિન 3. તાપમાન 4. એસિડિક ખોરાક","o":["1, 2, 3 અને 4 બધાં ખોટાં છે","1, 2, 3 અને 4 બધાં સાચાં છે","ફક્ત 1, 2 અને 3 સાચાં છે","ફક્ત 1 અને 2 સાચાં છે"],"a":1,"exp":"ચારેય પરિબળ કાટને અસર કરે છે. લેકરનું આવરણ કાટ ઘટાડે, પણ તેમાં તિરાડ હોય તો ત્યાં કાટ વધે. એન્થોસાયનિન (જાંબુ-ચેરીનો લાલ-જાંબલી રંગ) ટીન સાથે ક્રિયા કરી કાટ ઝડપી કરે છે. ઊંચું તાપમાન ક્રિયા ઝડપી કરે અને એસિડિક ખોરાક ધાતુ ઓગાળે છે. હેડસ્પેસનો ઓક્સિજન, નાઇટ્રેટ અને સલ્ફર સંયોજનો પણ કાટ વધારે છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":19,"q":"નીચેનામાંથી કયા કાચનાં પાત્રના ઢાંકણ (closure)ના પ્રકાર છે? 1. લગ કેપ (Lug caps) 2. રોલ-ઓન કેપ (Roll on caps) 3. સતત આંટાવાળાં ઢાંકણ (Continuous thread closures) 4. T-ટોપ ઢાંકણ (T-top closures)","o":["1, 2, 3 અને 4 બધાં ખોટાં છે","ફક્ત 1 અને 2 સાચાં છે","ફક્ત 1, 2 અને 3 સાચાં છે","1, 2, 3 અને 4 બધાં સાચાં છે"],"a":3,"exp":"ચારેય કાચનાં પાત્રનાં ઢાંકણ છે. લગ કેપ એટલે અથાણાં-જામની બરણીનું ટ્વિસ્ટ-ઓફ ઢાંકણ; રોલ-ઓન કેપ બોટલના ગળા પર દબાવીને આંટા પાડેલું એલ્યુમિનિયમ ઢાંકણ છે; સતત આંટાવાળું ઢાંકણ સામાન્ય સ્ક્રૂ ઢાંકણ છે; અને T-ટોપ શરબત કે દારૂની બોટલમાં કૉર્ક જેવું ઢાંકણ છે. ક્રાઉન કૉર્ક પણ આ યાદીમાં આવે.","exam":"FSSAI CFSO 01-10-2022"},{"n":20,"q":"‘બાળકોનો ખોરાક’ (Baby foods) કયાં કારણોસર કાચનાં પાત્રમાં પેક કરવામાં આવે છે? 1. ઉત્પાદન દેખાય છે (Product visibility) 2. બરણી ફરી બંધ કરી શકાય છે (Reclosability) 3. કાટ લાગતો નથી 4. રંગીન કાચનાં પાત્ર","o":["ફક્ત 1 અને 2 સાચાં છે","1, 2, 3 અને 4 બધાં સાચાં છે","ફક્ત 1, 2 અને 3 સાચાં છે","1, 2, 3 અને 4 બધાં ખોટાં છે"],"a":2,"exp":"ફક્ત 1, 2 અને 3 સાચાં છે. પારદર્શક કાચમાં માતા-પિતા ખોરાક જોઈ શકે, બરણી ફરી બંધ થાય અને કાચ ખોરાક સાથે ક્રિયા કરતો ન હોવાથી કાટ કે ધાતુ ભળવાનો પ્રશ્ન નથી. બાળ-ખોરાક માટે રંગહીન (ﬂint) કાચ વપરાય છે, જેથી ખોરાક દેખાય; તેથી 'રંગીન કાચ' ખોટું છે.","exam":"FSSAI CFSO 01-10-2022"},{"n":21,"q":"કંટ્રોલ્ડ એટમોસ્ફિયર સંગ્રહ દરમિયાન વાયુઓના કયા સમૂહની રચના નિયંત્રિત કરવામાં આવે છે?","o":["O2 + N2","CO2 + N2","C2H4 + N2","CO2 + O2"],"a":3,"exp":"CA સંગ્રહમાં CO2 અને O2નું પ્રમાણ નિયંત્રિત થાય છે. O2 ઘટાડીને 1–5% અને CO2 વધારીને 1–10% રખાય છે, જેથી ફળ-શાકભાજીનું શ્વસન અને પાકવું ધીમું પડે. નાઇટ્રોજન તો બાકીની જગ્યા ભરતો નિષ્ક્રિય વાયુ છે, અને ઇથિલીન (C2H4) દૂર કરાય છે પણ નિયંત્રિત રચનાનો મુખ્ય ભાગ નથી.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021 · મણિપુર 2014"},{"n":22,"q":"ખાદ્ય પેકમાં સ્થળાંતર (migration) કેટલું થશે તે શેના પર આધાર રાખે છે?","o":["સ્થળાંતર કરતા પદાર્થ, પેકેજિંગ સામગ્રી અને ખોરાક (દા.ત. ચરબીનું પ્રમાણ)ના ભૌતિક-રાસાયણિક ગુણો","તાપમાન","સંગ્રહનો સમય","ઉપરના બધા"],"a":3,"exp":"સાચો જવાબ 'ઉપરના બધા' છે. સ્થળાંતર પ્રસરણ (diffusion, અણુઓનું ધીમે ધીમે ફેલાવું) પર ચાલે છે. તેથી અણુનું કદ, પેકની સામગ્રી અને ખોરાકનો સ્વભાવ (ચરબીવાળા ખોરાકમાં વધુ) અસર કરે; ગરમી વધે તો પ્રસરણ ઝડપી થાય; અને સમય લાંબો હોય તો કુલ સ્થળાંતર વધે. એટલે જ કસોટી નક્કી સમય-તાપમાને (દા.ત. 10 દિવસ, 40 °C) થાય છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":23,"q":"પેકેજિંગમાંથી ખોરાકમાં થતા રાસાયણિક સ્થળાંતરનું પ્રમાણ ખાદ્ય સિમ્યુલન્ટ (food simulants) વડે મપાય છે. નીચેનામાંથી કયો સિમ્યુલન્ટ સાચો નથી?","o":["તેલવાળા ખોરાકમાં સ્થળાંતર વનસ્પતિ તેલથી મપાય છે","પાણી આધારિત ખોરાક અને પીણાં માટે 10% ઇથેનોલ કે 3% એસિટિક એસિડ વપરાય છે","માખણ જેવા ઉભયપ્રિય (amphiphilic) ખોરાક માટે 50% ઇથેનોલ દ્રાવણ વપરાય છે","સૂકા ખોરાકની નકલ સૂકા શેકેલા સૂકા મેવા (dry roasted nuts)થી થાય છે"],"a":3,"exp":"ખોટું વિધાન D છે. સૂકા ખોરાક માટે પ્રમાણભૂત સિમ્યુલન્ટ Tenax (MPPO) છે, શેકેલો સૂકો મેવો નહીં; સિમ્યુલન્ટ હંમેશાં એકસરખો અને માપી શકાય તેવો હોવો જોઈએ. વનસ્પતિ તેલ ચરબીવાળા ખોરાક માટે, 10% ઇથેનોલ કે 3% એસિટિક એસિડ પાણીવાળા-ખાટા ખોરાક માટે અને 50% ઇથેનોલ તેલ-પાણી મિશ્રણ માટે વપરાય છે. યુરોપિયન નિયમમાં માખણ માટે તેલ સિમ્યુલન્ટ છે, તેથી C થોડું ચર્ચાસ્પદ છે, પણ D તો સ્પષ્ટ ખોટું છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":24,"q":"એસિડ-સારવાર કરેલા માવા (સલ્ફ્યુરિક એસિડના સ્નાનમાંથી પસાર કરેલા)માંથી બનેલા કાગળને શું કહે છે?","o":["ક્રાફ્ટ પેપર (Kraft paper)","પાર્ચમેન્ટ પેપર (Parchment paper)","ગ્રીસપ્રૂફ પેપર (Grease proof paper)","ગ્લાસીન (Glassine)"],"a":1,"exp":"આ વેજિટેબલ પાર્ચમેન્ટ પેપર છે. કાગળને થોડી સેકન્ડ સાંદ્ર સલ્ફ્યુરિક એસિડમાંથી પસાર કરતાં રેસા ફૂલીને જોડાઈ જાય છે, એટલે તે ચરબી રોકે અને ભીનો થાય તોય ફાટે નહીં; માખણ લપેટવા એ જ વપરાય છે. ક્રાફ્ટ સલ્ફેટ પ્રક્રિયાથી, ગ્રીસપ્રૂફ માવાને લાંબો સમય પીસીને અને ગ્લાસીન ગ્રીસપ્રૂફને સુપરકેલેન્ડર કરીને બને છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":25,"q":"ખાદ્ય ઉત્પાદન એકમમાં માલની ફેરબદલ (stock rotation) માટે શ્રેષ્ઠ પ્રણાલી કઈ છે?","o":["પહેલાં આવે, છેલ્લે જાય (First in, last out)","પહેલાં આવે, પહેલાં જાય (First in, ﬁrst out)","પહેલાં આવે, છેલ્લે વપરાય (First in used last)","છેલ્લે આવે, પહેલાં જાય (Last in, ﬁrst out)"],"a":1,"exp":"શ્રેષ્ઠ પ્રણાલી FIFO (પહેલાં આવે, પહેલાં જાય) છે. જૂનો માલ પહેલાં વપરાય, એટલે કોઈ માલ ગોડાઉનમાં પડ્યો પડ્યો તારીખ વટાવતો નથી; કરિયાણાની દુકાનમાં જૂનાં પેકેટ આગળ મૂકીએ એ જ વાત. તારીખવાળા માલ માટે FEFO વધુ ચોક્કસ છે, અને શેડ્યૂલ 4 બંને કહે છે. બાકીની ત્રણ રીતમાં જૂનો માલ પાછળ પડી રહે અને બગડે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2021"},{"n":26,"q":"છીણેલું ચીઝ (grated cheese) પેક કરતી વખતે સક્રિય પેકેજિંગ પ્રણાલીમાં ઓક્સિજન શોષક (oxygen scavenger) શા માટે વપરાય છે?","o":["ઘનીભવન (condensation)નું સ્તર ઘટાડવા","વિટામિન C જાળવવા","ઉત્સેચકીય બ્રાઉનિંગ અટકાવવા","ફૂગની વૃદ્ધિ અટકાવવા"],"a":3,"exp":"ઓક્સિજન શોષક ફૂગની વૃદ્ધિ અટકાવવા વપરાય છે. છીણેલા ચીઝની સપાટી ઘણી વધારે હોય છે, અને ફૂગને વધવા ઓક્સિજન જોઈએ; શોષક પેકમાં O2 ને 0.1%થી નીચે લાવે એટલે ફૂગ અટકે. વિટામિન C કે ઉત્સેચકીય બ્રાઉનિંગ કાપેલાં ફળ-શાકભાજીનો પ્રશ્ન છે, ચીઝનો નહીં. ઘનીભવન તો ભેજ શોષકથી કાબૂમાં આવે છે.","exam":"FSSAI TO 31-03-2022"},{"n":27,"q":"શેલ્ફ લાઇફના આધારે બટાકા અને ડુંગળીને કયા વર્ગમાં મૂકવામાં આવે છે?","o":["સ્થિર (Stable)","નાશવંત (Perishable)","અર્ધ-નાશવંત (Semi-perishable)","બિન-નાશવંત (Non-perishable)"],"a":2,"exp":"બટાકા અને ડુંગળી અર્ધ-નાશવંત છે. તેમનો શ્વસન દર ઓછો છે, એટલે યોગ્ય રીતે રાખો તો અઠવાડિયાંથી થોડા મહિના ટકે. દૂધ, માંસ, માછલી અને લીલી ભાજી થોડા દિવસમાં બગડે, તેથી નાશવંત; અનાજ, કઠોળ અને ખાંડ મહિનાઓ-વર્ષ ટકે, તેથી બિન-નાશવંત છે. સફરજન, લોટ અને બદામ પણ અર્ધ-નાશવંત ગણાય.","exam":"FSSAI TO 31-03-2022"},{"n":28,"q":"બિન-નાશવંત (non-perishable) ખોરાકનું એક ઉદાહરણ કયું છે?","o":["સૂકાં કઠોળ (dried beans)","ચણાનો લોટ (gram ﬂour)","રવો (semolina)","ઈંડાં"],"a":0,"exp":"સૂકાં કઠોળ બિન-નાશવંત છે. તેમાં ભેજ 10–12% જેટલો ઓછો હોય છે અને દાણાનું ઉપલું આવરણ અખંડ હોય છે, તેથી સારી રીતે રાખો તો વર્ષ સુધી ચાલે. ચણાનો લોટ અને રવો દળેલા હોવાથી જલદી ખોરા થાય અને જીવાત પડે, એટલે અર્ધ-નાશવંત છે. ઈંડાં તો ફ્રિજમાં પણ થોડાં અઠવાડિયાં જ ટકે.","exam":"FSSAI CFSO 30-03-2022"},{"n":29,"q":"સમય-તાપમાન સૂચક (Time-Temperature Indicators), બાયોસેન્સર, પાકવાના સૂચક (Ripeness Indicators) અને RFID જેવા ગુણવત્તા સૂચકો કયા પેકેજિંગમાં વપરાય છે?","o":["પર્યાવરણ-અનુકૂળ પેકેજિંગ (Eco-friendly Packaging)","નેનો પેકેજિંગ (Nano Packaging)","સક્રિય પેકેજિંગ (Active Packaging)","બુદ્ધિશાળી પેકેજિંગ (Intelligent Packaging)"],"a":3,"exp":"આ બુદ્ધિશાળી (Intelligent) પેકેજિંગ છે. તે ખોરાક બદલતું નથી, ફક્ત ખોરાક કે પેકની અંદરની સ્થિતિ પર નજર રાખીને માહિતી આપે છે; TTI, પાકવાના સૂચક, બાયોસેન્સર અને RFID તેનાં ઉદાહરણ છે. સક્રિય પેકેજિંગ ઓક્સિજન કે ઇથિલીન શોષીને ખોરાકની સ્થિતિ બદલે છે. ટૂંકમાં, Active 'કરે' અને Intelligent 'કહે'.","exam":"FSSAI CFSO 30-03-2022"},{"n":30,"q":"પ્લાસ્ટિક પાત્રના તળિયે રિસાયકલ ચિહ્નમાં લખેલા અંક 5 સંદર્ભે નીચેનામાંથી કયું વિધાન ખોટું છે?","o":["પાત્ર કેટલી વાર ફરી વાપરી શકાય","કયા પ્રકારના ખોરાક કે પીણા માટે તે વાપરી શકાય","ઉપયોગ માટે તેની સલામતી","પાત્ર કયા મોનોમર કે રેઝિનમાંથી બન્યું છે તે જણાવે છે"],"a":0,"exp":"ખોટું વિધાન A છે. ત્રિકોણમાંનો અંક રેઝિન ઓળખ કોડ છે; 5 એટલે પોલિપ્રોપિલીન (PP), જે ગરમી સહન કરે છે અને ખાદ્ય પાત્ર માટે સલામત ગણાય. રેઝિન ખબર પડે એટલે ઉપયોગ અને સલામતીનો અંદાજ પણ આવે, પણ પાત્ર કેટલી વાર ફરી વાપરવું તે આ અંક કદી કહેતો નથી. કોડ યાદ રાખો: 1 PET, 2 HDPE, 3 PVC, 4 LDPE, 5 PP, 6 PS, 7 અન્ય.","exam":"FSSAI CFSO 30-03-2022"},{"n":31,"q":"ગ્લાસીન (Glassine) પેપરની લાક્ષણિકતાઓ કઈ છે?","o":["રિસાયકલ કાગળમાંથી બને છે અને તેમાં ઘણીવાર અશુદ્ધિઓ હોય છે","એસિડ-સારવાર કરેલો માવો (pulp)","થેલી અને લપેટવા માટે સામાન્ય રીતે વપરાતા કાગળોમાં સૌથી મજબૂત","ચરબી-પ્રતિરોધક, ખૂબ ઘન, અત્યંત લીસી અને ચળકતી સપાટીવાળી શીટ"],"a":3,"exp":"ગ્લાસીન ચરબી રોકતો, ખૂબ ઘટ્ટ, લીસો અને ચળકતો કાગળ છે. ગ્રીસપ્રૂફ કાગળને ગરમ રોલર વચ્ચે ભારે દબાણે (સુપરકેલેન્ડરિંગ) પસાર કરીને તે બને છે, અને બિસ્કિટ-કન્ફેક્શનરીના અંદરના પડ માટે વપરાય છે. અશુદ્ધિવાળો કાગળ રિસાયકલ કાગળ છે, એસિડ-સારવારવાળો માવો પાર્ચમેન્ટ છે અને સૌથી મજબૂત ક્રાફ્ટ કાગળ છે.","exam":"FSSAI TO 2019"},{"n":32,"q":"સિલિકા, સોડિયમ કાર્બોનેટ અને ચૂનાના પથ્થર (limestone)ના મિશ્રણને ઊંચા તાપમાને ગરમ કરીને શું બને છે?","o":["કાચ (glass)","પ્લાસ્ટિક (plastic)","લેમિનેટ (laminates)","એલ્યુમિનિયમ ફોઇલ"],"a":0,"exp":"આ મિશ્રણથી કાચ બને છે. રેતી (સિલિકા, SiO2 આશરે 70%), સોડા એશ (Na2CO3) અને ચૂનાના પથ્થર (CaCO3)ને આશરે 1500 °C પર પિગાળતાં સોડા-લાઇમ કાચ બને છે; ખાદ્ય બોટલ-બરણીનો મોટા ભાગનો કાચ આ જ છે. પ્લાસ્ટિક પેટ્રોલિયમમાંથી અને એલ્યુમિનિયમ બોક્સાઇટમાંથી બને છે.","exam":"FSSAI TO 2019"},{"n":33,"q":"પીવાના પાણીના પેકેજિંગ માટે વપરાતી પોલિઇથિલીન (PE) બોટલો કયા BIS ધોરણને અનુરૂપ હોવી જોઈએ?","o":["IS: 12252","IS: 10910","IS: 52122","IS: 10146"],"a":3,"exp":"ખોરાકના સંપર્કમાં આવતા પોલિઇથિલીન માટે ધોરણ IS 10146 છે; 2018નાં પેકેજિંગ નિયમનો પણ આ ધોરણ ટાંકે છે. IS 10910 પોલિપ્રોપિલીન માટે અને IS 12252 PET માટે છે, જ્યારે IS 52122 નામનું કોઈ ધોરણ નથી. ધ્યાન રાખજો: 2024થી પેકેજ્ડ પીવાના પાણી પર BIS ચિહ્ન ફરજિયાત નથી, પણ પેકની સામગ્રીનાં IS ધોરણો હજુ લાગુ છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-I"},{"n":34,"q":"નિર્ધારિત સ્થિતિમાં પેકેજિંગ સામગ્રીના એકમ ક્ષેત્રફળ દીઠ છૂટા પડતા બધા ગતિશીલ (mobile) પેકેજિંગ ઘટકો (અણુઓ)ના સરવાળાને શું કહે છે?","o":["વિશિષ્ટ સ્થળાંતર (Speciﬁc migration)","સમગ્ર સ્થળાંતર (Overall migration / global migration)","પ્રસરણ (Diffusion)","અ-સ્થળાંતર (Non-migration)"],"a":1,"exp":"આ સમગ્ર સ્થળાંતર (overall/global migration) છે, એટલે પેકમાંથી સિમ્યુલન્ટમાં જતા બધા બિન-બાષ્પશીલ પદાર્થોનો કુલ જથ્થો. 2018નાં પેકેજિંગ નિયમનોમાં તેની મર્યાદા 60 mg/kg કે 10 mg/dm² છે. વિશિષ્ટ સ્થળાંતર ફક્ત એક જ પદાર્થનું હોય (દા.ત. બેરિયમ 1 mg/kg), અને પ્રસરણ તો સ્થળાંતર થવાની ક્રિયાનું નામ છે, માપ નહીં.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-I"},{"n":35,"q":"સહેલાઈથી ઓળખી શકાય તે માટે મોટા ભાગનાં પ્લાસ્ટિક પાત્ર પર ચોક્કસ અંક ધરાવતું રિસાયકલ ચિહ્ન હોય છે. ઓછી ઘનતાવાળા પોલિઇથિલીન (LDPE) માટે કયો અંક છે?","o":["2","3","4","7"],"a":2,"exp":"LDPEનો કોડ 4 છે. ક્રમ આ પ્રમાણે છે: 1 PET, 2 HDPE, 3 PVC, 4 LDPE, 5 PP, 6 PS અને 7 અન્ય (પોલિકાર્બોનેટ, PLA વગેરે). HDPE અને LDPE બંને પોલિઇથિલીન હોવાથી ગૂંચવણ થાય છે; યાદ રાખો કે 'H' પહેલાં (2) અને 'L' પછી (4) આવે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-I"},{"n":36,"q":"ખોરાકનું પેકેજિંગ કઈ પદ્ધતિ છે?","o":["ખાદ્ય ભેળસેળ (Food adulteration)","ખાદ્ય સંરક્ષણ (Food preservation)","ખાદ્ય ઇરેડિયેશન (Food irradiation)","ઉપરનામાંથી એક પણ નહીં"],"a":1,"exp":"પેકેજિંગ ખાદ્ય સંરક્ષણની પદ્ધતિ છે. તે ખોરાકને ભેજ, ઓક્સિજન, પ્રકાશ, સૂક્ષ્મજીવ, જીવાત અને તૂટફૂટથી બચાવીને શેલ્ફ લાઇફ વધારે છે; વેક્યુમ, MAP અને એસેપ્ટિક પેકિંગ તો સીધાં સંરક્ષણનાં સાધન છે. ભેળસેળ અને ઇરેડિયેશન સાવ જુદા ખ્યાલ છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-I"},{"n":37,"q":"ગરમી પ્રક્રિયા કે રાસાયણિક પ્રિઝર્વેટિવનો આશરો લીધા વગર નાશવંત ઠંડા (chilled) ખોરાકનું સંરક્ષણ કરવાની અસરકારક ટેક્નિક કઈ છે?","o":["Modiﬁed Atmosphere Packaging","Bactofugation","Stassanization","Thermization"],"a":0,"exp":"આ ટેક્નિક MAP (Modiﬁed Atmosphere Packaging) છે. પેકની હવાને બદલે N2-CO2-O2નું યોગ્ય મિશ્રણ ભરાય છે; CO2 બેક્ટેરિયા- ફૂગ રોકે અને ઓછો O2 ઓક્સિડેશન ધીમું કરે, એટલે ગરમી કે પ્રિઝર્વેટિવ વગર ઠંડો ખોરાક વધુ ટકે. બેક્ટોફ્યુગેશન દૂધમાંથી બેક્ટેરિયા-બીજાણુ કાઢતી સેન્ટ્રિફ્યુજ પ્રક્રિયા છે, અને સ્ટાસાનાઇઝેશન-થર્માઇઝેશન દૂધને ગરમ કરવાની રીતો છે.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-I"},{"n":38,"q":"ખોરાકમાં Bisphenol A (BPA)ના અવશેષ શેના કારણે હોય છે?","o":["પ્લાસ્ટિક અને ઇપોક્સી રેઝિનમાંથી બનેલા પેકેજિંગમાંથી સ્થળાંતર","ઊંચા તાપમાને ખોરાક તળવાથી","ઓર્ગેનોફોસ્ફરસ જંતુનાશકોના ઉપયોગથી","પર્યાવરણીય દૂષણથી"],"a":0,"exp":"BPA પેકેજિંગમાંથી સ્થળાંતરથી આવે છે. તે પોલિકાર્બોનેટ પ્લાસ્ટિક અને ડબ્બાની અંદરના ઇપોક્સી રેઝિન લેકરનો મોનોમર છે; ગરમી, ખટાશ કે લાંબા સંગ્રહથી તે ખોરાકમાં ઊતરે છે અને શરીરમાં ઇસ્ટ્રોજન જેવી અસર કરી હોર્મોન ખોરવે છે. વધુ તાપે તળવાથી એક્રિલામાઇડ અને PAH બને, BPA નહીં. યાદ રાખો: BPA = પોલિકાર્બોનેટ + ઇપોક્સી.","exam":"FSSAI ફૂડ એનાલિસ્ટ 2016-II"},{"n":39,"q":"નીચેનામાંથી કયું ઉત્પાદનની શેલ્ફ લાઇફને અસર કરતું આંતરિક (intrinsic) પરિબળ નથી?","o":["પ્રારંભિક સૂક્ષ્મજીવ ભાર (Initial microbial load)","જળ સક્રિયતા (Water activity)","ઉત્પાદન રચના (Product formulation)","સંગ્રહ સ્થિતિ (Storage condition)"],"a":3,"exp":"સંગ્રહ સ્થિતિ આંતરિક પરિબળ નથી; તાપમાન, ભેજ, પ્રકાશ અને વાયુ ખોરાકની બહારની વાત છે, એટલે બાહ્ય (extrinsic) પરિબળ. aw, pH, પોષક તત્ત્વો, રચના, પ્રિઝર્વેટિવ અને શરૂઆતનો સૂક્ષ્મજીવ ભાર ખોરાકના પોતાના ગુણ છે, તેથી આંતરિક. ટૂંકમાં, ખોરાકની અંદર એ intrinsic અને આસપાસ એ extrinsic.","exam":"કેરળ 2025"},{"n":40,"q":"એસેપ્ટિક પેકેજિંગમાં કઠોરતા (rigidity) આપતું સ્તર કયું છે?","o":["કાગળ (Paper)","એલ્યુમિનિયમ ફોઇલ (Aluminium foil)","પોલિઇથિલીન (Polyethylene)","પોલિપ્રોપિલીન (Polypropylene)"],"a":0,"exp":"કઠોરતા કાગળ (પેપરબોર્ડ)નું સ્તર આપે છે. ટેટ્રા પેક જેવા કાર્ટનનો આશરે 75% ભાગ પેપરબોર્ડ છે, જે ખોખાને આકાર અને મજબૂતી આપે છે. એલ્યુમિનિયમ ફોઇલ ઓક્સિજન-પ્રકાશ રોકે છે અને પોલિઇથિલીન પ્રવાહી રોકે તથા ગરમીથી સીલ આપે છે. ટૂંકમાં: કાગળ = આકાર, ફોઇલ = અવરોધ, PE = સીલ.","exam":"કેરળ 2025"},{"n":41,"q":"ટેટ્રા પેક શું વાપરે છે?","o":["એસેપ્ટિક પેકેજિંગ ટેકનોલોજી","તડકે સૂકવણી","મોડિફાઇડ એટમોસ્ફિયર પેકેજિંગ","ઉપરનામાંથી એક પણ નહીં"],"a":0,"exp":"ટેટ્રા પેક એસેપ્ટિક પેકેજિંગ ટેકનોલોજી વાપરે છે. UHT કરેલો ખોરાક અને H2O2થી નિર્જંતુ કરેલું પેક અલગ અલગ જંતુરહિત કરીને જંતુરહિત જગ્યામાં ભરાય છે, તેથી છાશ કે દૂધનું ખોખું ફ્રિજ વગર પણ મહિનાઓ ટકે. MAPમાં પેકનો વાયુ બદલાય છે, જે ટેટ્રા પેકનો આધાર નથી.","exam":"મેઘાલય 2023"},{"n":42,"q":"MAPનું પૂરું નામ શું છે?","o":["Modiﬁed Atmospheric Packaging","Mixed Additional Packaging","Mild Air Packaging","Mother's Apple Pie"],"a":0,"exp":"MAP એટલે Modiﬁed Atmosphere Packaging. પેકમાંથી હવા કાઢીને ખોરાક મુજબ નક્કી કરેલું N2-CO2-O2નું મિશ્રણ એક વાર ભરી સીલ કરાય છે. તેને CA (Controlled Atmosphere) સાથે ન ભેળવશો; CAમાં આખા સંગ્રહ ઓરડાના વાયુ સતત નિયંત્રિત થાય છે.","exam":"મેઘાલય 2023"},{"n":43,"q":"પોલિથીન અને ખાદ્ય પદાર્થના સંપર્ક સંદર્ભે ભારતીય ધોરણ (Indian Standard) કયું છે?","o":["IS: 10146","IS: 10910","IS: 10151","IS: 10142"],"a":0,"exp":"ખોરાકના સંપર્કવાળા પોલિઇથિલીન માટે IS 10146 છે, અને 2018નાં પેકેજિંગ નિયમનો પ્લાસ્ટિક સામગ્રીએ આવાં ધોરણ પાળવાનું કહે છે. IS 10910 પોલિપ્રોપિલીન, IS 10151 PVC અને IS 10142 સ્ટાયરીન પોલિમર માટે છે. 10146 અને 10142 સરખા લાગે છે; છેલ્લે '6' હોય તે PE.","exam":"ઝારખંડ 2024 પેપર-I"},{"n":44,"q":"પેકેજ્ડ પીવાના પાણીની બોટલો બનાવવા કઈ સામગ્રી વપરાય છે?","o":["Polyethylene","Polypropylene","Polyethylene terephthalate","Polyvinyl propylene"],"a":2,"exp":"પાણીની બોટલો PET (પોલિઇથિલીન ટેરેફ્થેલેટ, કોડ 1)ની બને છે. તે કાચ જેવી પારદર્શક, હલકી અને મજબૂત છે અને સહેલાઈથી તૂટતી નથી. પોલિઇથિલીન અને પોલિપ્રોપિલીન મોટે ભાગે ઢાંકણ અને મોટા જાર માટે વપરાય છે; 'Polyvinyl propylene' નામનો કોઈ પ્રમાણભૂત પેકિંગ પોલિમર નથી.","exam":"ઝારખંડ 2024 પેપર-I"},{"n":45,"q":"ઝીરો એનર્જી ચેમ્બર કયા સિદ્ધાંત પર કામ કરે છે?","o":["બાષ્પીભવનથી ઠંડક","ચાર્લ્સનો નિયમ","થર્મોડાયનેમિક્સ","બોઇલનો નિયમ"],"a":0,"exp":"ઝીરો એનર્જી ચેમ્બર બાષ્પીભવનથી ઠંડકના સિદ્ધાંત પર ચાલે છે. ઈંટની બે દીવાલ વચ્ચે ભીની રેતી હોય છે; તેમાંથી પાણી ઊડે ત્યારે ગરમી શોષે છે, એટલે અંદરનું તાપમાન બહાર કરતાં આશરે 10–15°C ઓછું અને ભેજ વધુ રહે. માટલામાં પાણી ઠંડું થાય તે જ વાત છે, અને વીજળી જરાય વપરાતી નથી.","exam":"ઝારખંડ 2024 પેપર-II"},{"n":46,"q":"પેકેજિંગ સામગ્રીને તેમાંથી આવી શકતા સંભવિત દૂષકો સાથે જોડો. યાદી-I યાદી-II P. ખોરાક સંપર્ક રેપર (Food contact wrappers) 1. Bisphenol A Q. કાચ (Glass) 2. Phthalates R. PVC 3. સીસું (Lead) S. પોલિકાર્બોનેટ પ્લાસ્ટિક 4. Perﬂuorinated compounds (PFAS)","o":["P-1, Q-2, R-3, S-4","P-2, Q-1, R-4, S-3","P-4, Q-3, R-2, S-1","P-3, Q-4, R-1, S-2"],"a":2,"exp":"સાચું જોડાણ P-4, Q-3, R-2, S-1 છે. ચરબી રોકતા ખાદ્ય રેપર પર PFAS (પરફ્લોરિનેટેડ સંયોજનો)નું આવરણ હોય છે. કાચ, ખાસ કરીને ક્રિસ્ટલ કે રંગીન કાચ અને તેના ગ્લેઝમાંથી સીસું આવી શકે. PVCને નરમ બનાવવા phthalates ઉમેરાય છે, અને પોલિકાર્બોનેટ BPAમાંથી જ બને છે.","exam":"આંધ્રપ્રદેશ 2023"},{"n":47,"q":"નીચેનામાંથી કયું ખાદ્ય પેકેજિંગ પાત્ર 100% રિસાયકલ થઈ શકે તેવું, ઉત્પાદન સારી રીતે દેખાય અને શેલ્ફ લાઇફ સારી આપે તેવું છે, પણ તેનો કાર્બન ફૂટપ્રિન્ટ અતિ ઊંચો છે?","o":["કાચનાં પાત્ર અને બરણીઓ","લવચીક પાઉચ (Flexible pouches)","પેપરબોર્ડનાં ખોખાં","ક્લેમ શેલ (Clam shells)"],"a":0,"exp":"આ કાચનાં પાત્ર અને બરણીઓ છે. કાચ ગુણવત્તા ઘટ્યા વગર ગમે તેટલી વાર રિસાયકલ થાય, પારદર્શક છે અને હવા-ભેજ અંદર આવવા દેતો નથી. પણ તેને પિગાળવા આશરે 1500 °Cની ભઠ્ઠી જોઈએ અને ભારે હોવાથી હેરફેરમાં ઈંધણ વધુ બળે, એટલે કાર્બન ફૂટપ્રિન્ટ ઊંચો છે. લવચીક પાઉચ બહુસ્તરીય હોવાથી રિસાયકલ મુશ્કેલ છે અને પેપરબોર્ડ પારદર્શક નથી.","exam":"આંધ્રપ્રદેશ 2023"},{"n":48,"q":"પ્લાસ્ટિકમાં વાયુના પરમિએશન (permeation)નો દર નીચેનામાંથી કોના પર આધાર રાખે છે? 1. પ્લાસ્ટિકનો પ્રકાર 2. પ્લાસ્ટિકની જાડાઈ 3. વાયુની સાંદ્રતા 4. વાયુનું તાપમાન","o":["ફક્ત 1, 2 અને 3","ફક્ત 1, 2 અને 4","ફક્ત 2, 3 અને 4","1, 2, 3 અને 4 બધા"],"a":3,"exp":"ચારેય પર આધાર રાખે છે. પરમિએશન (પ્લાસ્ટિકમાંથી વાયુનું આરપાર જવું) Q = P × A × t × (p₁ − p₂) ÷ L સૂત્ર મુજબ થાય છે: P પ્લાસ્ટિકનો પ્રકાર, L જાડાઈ અને (p₁ − p₂) વાયુની સાંદ્રતાનો તફાવત બતાવે છે. તાપમાન વધે તો પોલિમરની સાંકળો વધુ હલે અને વાયુ ઝડપથી પસાર થાય.","exam":"રાજસ્થાન 2022"},{"n":49,"q":"સક્રિય પેકેજિંગમાં ઇથિલીન શોષક (ethylene scavenger) તરીકે શું વાપરી શકાય?","o":["ફેરસ ઓક્સાઇડ","મેગ્નેશિયમ ઓક્સાઇડ","કેલ્શિયમ ઓક્સાઇડ","પોટેશિયમ પરમેંગેનેટ"],"a":3,"exp":"ઇથિલીન શોષક તરીકે પોટેશિયમ પરમેંગેનેટ વપરાય છે. સિલિકા કે એલ્યુમિના પર લગાવેલું KMnO4 ઇથિલીનનું ઓક્સિડેશન કરે છે અને રંગ જાંબલીમાંથી કથ્થઈ થાય છે. ફેરસ (લોખંડ) સંયોજન ઓક્સિજન શોષક છે અને કેલ્શિયમ ઓક્સાઇડ ભેજ શોષક છે.","exam":"રાજસ્થાન 2022"},{"n":50,"q":"શાકભાજીને તેમના શ્વસન દર સાથે યોગ્ય રીતે જોડો.","o":["ઓછો-વટાણા, મધ્યમ-ગાજર, વધુ-લસણ","ઓછો-લસણ, મધ્યમ-ગાજર, વધુ-વટાણા","ઓછો-ગાજર, મધ્યમ-લસણ, વધુ-વટાણા","ઓછો-લસણ, મધ્યમ-વટાણા, વધુ-ગાજર"],"a":1,"exp":"સાચું જોડાણ છે: ઓછો-લસણ, મધ્યમ-ગાજર, વધુ-વટાણા. લસણ (ડુંગળી અને પાકા બટાકાની જેમ) ધીમે શ્વસે છે, એટલે મહિનાઓ ટકે. ગાજર વચ્ચે આવે. લીલા વટાણા ઝડપથી શ્વસે છે, તેથી થોડા દિવસમાં બગડે અને તોડ્યા પછી તરત ઠંડા કરવા પડે.","exam":"રાજસ્થાન 2022"},{"n":51,"q":"આ પ્રકારની પેકેજિંગ સામગ્રી કઠણ, ભેજ-પ્રતિરોધક, ઓછી વાયુ પારગમ્યતાવાળી અને ઊંચું ધક્કા સામર્થ્ય (impact strength) ધરાવે છે.","o":["Polyethylene","Polypropylene","Polyvinyl chloride","Polystyrene"],"a":2,"exp":"આ ગુણો PVC (પોલિવિનાઇલ ક્લોરાઇડ)ના છે. પ્લાસ્ટિસાઇઝર વગરનું કઠણ PVC ભેજ રોકે છે, તેમાંથી વાયુ ઓછો પસાર થાય છે અને ધક્કો સહન કરે છે; તેથી તેલ, સ્ક્વોશની બોટલ, બ્લિસ્ટર પેક અને ટ્રેમાં વપરાતું. પોલિઇથિલીન નરમ છે અને ઓક્સિજન પસાર થવા દે છે, જ્યારે પોલિસ્ટાયરીન કઠણ ખરું પણ બરડ છે.","exam":"કેરળ 2022"},{"n":52,"q":"ક્યોર્ડ માંસ (cured meat) ખાનારી જીવાત કઈ છે?","o":["Rhyzopertha dominica","Necrobia ruﬁpes","Oryzaephilus surinamensis","Lasioderma serricorne"],"a":1,"exp":"ક્યોર્ડ માંસની જીવાત Necrobia ruﬁpes (લાલ પગવાળો હેમ બીટલ) છે; તે હેમ, ચીઝ અને સૂકી માછલી પણ ખાય છે. Rhyzopertha dominica અનાજનું નાનું છિદ્રક (lesser grain borer), Oryzaephilus surinamensis દાંતાવાળો અનાજ બીટલ અને Lasioderma serricorne તમાકુ-મસાલાનો સિગારેટ બીટલ છે.","exam":"કેરળ 2022"},{"n":53,"q":"ઇન્ડિયન મીલ મોથ (Indian meal moth) કયું છે?","o":["Plodia interpunctella","Corcyra cephalonica","Sitotroga cerealella","Ephestia cautella"],"a":0,"exp":"ઇન્ડિયન મીલ મોથ Plodia interpunctella છે. તેની ઇયળ લોટ, અનાજ અને સૂકા મેવામાં રેશમી જાળાં બનાવે છે; ડબ્બામાં લોટ ગઠ્ઠાવાળો અને જાળાંવાળો દેખાય તો આ જ જીવાત હોય. Corcyra cephalonica ચોખાનું મોથ, Sitotroga cerealella અંગૂમોઇસ અનાજ મોથ અને Ephestia cautella બદામનું મોથ છે.","exam":"કેરળ 2022"},{"n":54,"q":"નીચેનામાંથી કયો પેકેજિંગ ફિલ્મના યાંત્રિક ગુણ (mechanical properties)માંનો એક છે?","o":["ભેજ (humidity)","તાણ સામર્થ્ય (tensile strength)","તાપમાન (temperature)","દબાણ (pressure)"],"a":1,"exp":"તાણ સામર્થ્ય (tensile strength) યાંત્રિક ગુણ છે, એટલે ફિલ્મ ખેંચાઈને તૂટે તે પહેલાં કેટલું બળ સહન કરે. ખેંચાવાની ક્ષમતા (elongation), ફાટવા સામે પ્રતિરોધ અને ધક્કો સહન કરવાની ક્ષમતા પણ યાંત્રિક ગુણ છે. ભેજ, તાપમાન અને દબાણ તો આસપાસની સ્થિતિ છે, ફિલ્મના ગુણ નહીં.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":55,"q":"શ્વસન ન કરતા ખોરાકની આસપાસની હવાને વાયુઓથી બદલી, સંગ્રહ કે પેકેજિંગ પછી કોઈ વધુ નિયંત્રણ ન રાખતી સંગ્રહ પદ્ધતિને શું કહે છે?","o":["મોડિફાઇડ એટમોસ્ફિયર સંગ્રહ (Modiﬁed atmosphere storage)","કંટ્રોલ્ડ એટમોસ્ફિયર સંગ્રહ (Controlled atmosphere storage)","વાયુ-વિનિમય સંરક્ષણ (Gas-exchange preservation)","સંતુલિત મોડિફાઇડ એટમોસ્ફિયર (Equilibrium modiﬁed atmosphere)"],"a":0,"exp":"આ મોડિફાઇડ એટમોસ્ફિયર (MA) સંગ્રહ છે. તેમાં હવા એક જ વાર N2- CO2-O2ના મિશ્રણથી બદલાય છે અને પછી કોઈ નિયંત્રણ થતું નથી. CAમાં વાયુ સેન્સર-સ્ક્રબરથી સતત જાળવાય છે. EMA શ્વસન કરતાં તાજાં ફળ-શાકભાજી માટે છે, જ્યારે પ્રશ્ન શ્વસન ન કરતા ખોરાકનો છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":56,"q":"મીઠાઈ (sweets) લપેટવા માટે ______ ફિલ્મ વાપરવી જોઈએ નહીં.","o":["Polyethylene","Petroleum","Polyvinyl Chloride (PVC)","Polymer"],"a":2,"exp":"મીઠાઈ લપેટવા PVC ફિલ્મ ન વાપરવી. PVCને નરમ બનાવવા phthalate ઉમેરાય છે અને તેમાં વિનાઇલ ક્લોરાઇડ મોનોમરના અવશેષ પણ હોઈ શકે; ઘી-માવાવાળી કે ગરમ મીઠાઈમાં આ પદાર્થો સહેલાઈથી ઊતરે છે. પોલિઇથિલીન સામાન્ય રીતે સલામત છે, અને 'પેટ્રોલિયમ' કે 'પોલિમર' તો ફિલ્મના પ્રકાર જ નથી.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":57,"q":"જૈવ-વિઘટનશીલ ન હોય (non-biodegradable) તેવી પ્લાસ્ટિક ફિલ્મના વિકલ્પ તરીકે શું વપરાય છે?","o":["જૈવ-પોલિમર ફિલ્મ (Biopolymer ﬁlms)","Low density polyethylene","લેમિનેટ (Laminates)","Biaxially oriented Polypropylene"],"a":0,"exp":"વિકલ્પ તરીકે જૈવ-પોલિમર ફિલ્મ વપરાય છે. સ્ટાર્ચ, PLA (પોલિલેક્ટિક એસિડ), PHB, સેલ્યુલોઝ કે પ્રોટીનમાંથી બનેલી ફિલ્મ સૂક્ષ્મજીવોથી કુદરતી રીતે નાશ પામે છે. LDPE અને BOPP પેટ્રોલિયમમાંથી બને છે અને સડતાં નથી; લેમિનેટ તો બહુસ્તરીય હોવાથી રિસાયકલ કરવાં પણ મુશ્કેલ છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":58,"q":"મોટા ભાગના ગરમી પ્રક્રિયા કરેલા ખોરાક માટે સામાન્ય રીતે કયાં પાત્ર પસંદ કરવામાં આવે છે?","o":["કાચ (Glass)","ટીનના ડબ્બા (Tin Cans)","ચાંદી (Silver)","માટી (Clay)"],"a":1,"exp":"ગરમી પ્રક્રિયાવાળા ખોરાક માટે ટીનના ડબ્બા પસંદ થાય છે. તે મજબૂત અને હલકા છે, હવા-ભેજ-પ્રકાશ અંદર આવવા દેતા નથી, અને રિટોર્ટનું 121 °C તાપમાન-દબાણ તથા ઝડપી ઠંડક સહન કરે છે. કાચ ભારે છે અને અચાનક ગરમ-ઠંડું થતાં તૂટી શકે (thermal shock); ચાંદી અને માટી વેપારી પાત્ર નથી.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":59,"q":"______ શાકભાજી રેફ્રિજરેશનની સ્થિતિમાં લાંબા ગાળા માટે સંગ્રહવી જોઈએ નહીં.","o":["ટામેટું (Tomato)","કારેલું (Bitter gourd)","બટાકો (Potato)","લીલી ભાજી (Green leafy)"],"a":2,"exp":"બટાકાને ફ્રિજમાં લાંબો સમય ન રાખવા. 4–5 °C જેવી ઠંડકમાં બટાકાનો સ્ટાર્ચ ખાંડમાં ફેરવાય છે (cold-induced sweetening); બટાકો ગળ્યો લાગે, તળતાં કાળો પડે અને એક્રિલામાઇડ વધુ બને. તેથી તેને 8–12 °C વાળી ઠંડી, અંધારી અને હવાઉજાસવાળી જગ્યાએ રખાય. ભાજી અને કારેલાં થોડા દિવસ ફ્રિજમાં રહી શકે.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":60,"q":"જેમાં પેકની અંદર બદલાયેલી વાયુ રચનાનું નિરીક્ષણ કરી સ્ક્રબર અને વાયુઓના પ્રવાહ દ્વારા તેને નક્કી કરેલા સ્તરે જાળવવામાં આવે છે, તે કયું પેકેજિંગ છે?","o":["Modiﬁed atmosphere packaging","Controlled atmosphere packaging","Modiﬁed humidity packaging","Active packaging"],"a":1,"exp":"આ કંટ્રોલ્ડ એટમોસ્ફિયર (CA) પેકેજિંગ છે. તેમાં O2, CO2 અને ઘણી વાર ઇથિલીન સતત મપાય છે અને સ્ક્રબર તથા N2ના પ્રવાહથી નક્કી સ્તરે જાળવાય છે; સફરજનના લાંબા સંગ્રહમાં આ રીત વપરાય. MAPમાં એક જ વાર વાયુ ભરાય છે. સક્રિય પેકેજિંગ શોષકથી વાયુ બદલે ખરું, પણ માપીને નક્કી સ્તરે રાખતું નથી.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":61,"q":"પારદર્શક ખાદ્ય પેકેજિંગ અને રસોઈ તેલનાં પાત્રમાં વપરાતું પોલિવિનાઇલ ક્લોરાઇડ (PVC) શેનું કારણ બને છે?","o":["અંતઃસ્રાવી તંત્ર વિક્ષેપકો (Endocrine disruptors)","કેન્સર","યકૃતને નુકસાન","ત્વચાની એલર્જી"],"a":0,"exp":"સાચો જવાબ અંતઃસ્રાવી તંત્ર વિક્ષેપક (endocrine disruptors) છે, એટલે શરીરના હોર્મોન ખોરવે તેવા પદાર્થ. PVCને નરમ બનાવતાં phthalates (દા.ત. DEHP) તેલવાળા ખોરાકમાં સહેલાઈથી ઊતરે છે અને ખાસ કરીને પ્રજનન હોર્મોન પર અસર કરે છે. વિનાઇલ ક્લોરાઇડ મોનોમર કેન્સરકારક છે અને યકૃતને નુકસાન કરી શકે, પણ અહીં અપેક્ષિત મુખ્ય જવાબ phthalateની હોર્મોન-અસર છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":62,"q":"______ જળ-બાષ્પ પારગમ્યતા (water vapour permeability)વાળી સામગ્રીમાં કરેલું પેકેજિંગ સંગ્રહ અને વિતરણ દરમિયાન પાણી ઓછું થતું અટકાવે છે.","o":["ઓછી (low)","મધ્યમ (medium)","ઊંચી (high)","અતિશય (excess)"],"a":0,"exp":"ઓછી જળ-બાષ્પ પારગમ્યતાવાળી સામગ્રી પાણી ઓછું થતું અટકાવે છે. WVTR જેટલો ઓછો, તેટલી ઓછી વરાળ ફિલ્મમાંથી નીકળે; ફોઇલ, PVDC, PP અને HDPE આવી સામગ્રી છે. એ જ ફિલ્મ પાપડ-બિસ્કિટ જેવા સૂકા ખોરાકને બહારનો ભેજ શોષતા પણ રોકે છે. વધુ પારગમ્યતા હોય તો ભેજની આવ-જા વધે.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":63,"q":"નીચેનામાંથી કઈ ખાદ્ય પેકેજિંગ સામગ્રી વાયુ અવરોધ ગુણ (gas barrier) માટે જાણીતી છે?","o":["Low-density polyethylene","High-density polyethylene","Polyvinylidene chloride","Polyethylene terephthalate"],"a":2,"exp":"વાયુ અવરોધ માટે PVDC (સારન) જાણીતું છે. તે ઓક્સિજન, CO2, સુગંધ અને ભેજ ચારેય સારી રીતે રોકે છે, એટલે માંસ-ચીઝની ફિલ્મો અને કોટિંગમાં વપરાય; EVOH પણ ઉત્તમ ઓક્સિજન અવરોધ છે. LDPE- HDPE ભેજ રોકે પણ ઓક્સિજન પસાર થવા દે છે, અને PETનો વાયુ અવરોધ મધ્યમ છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":64,"q":"લોખંડનો પાવડર અને કેલ્શિયમ હાઇડ્રોક્સાઇડ ધરાવતું સેશે (sachet) શેનું શોષણ કરે છે?","o":["Oxygen","Nitrogen","Carbon dioxide","Oxygen અને Carbon dioxide બંને"],"a":3,"exp":"આ સેશે ઓક્સિજન અને CO2 બંને શોષે છે. લોખંડનો પાવડર કાટ લાગતાં ઓક્સિજન ખાઈ જાય છે, અને કેલ્શિયમ હાઇડ્રોક્સાઇડ CO2 સાથે ક્રિયા કરીને કેલ્શિયમ કાર્બોનેટ બનાવે છે. શેકેલી કોફી CO2 છોડે છે, તેથી પેક ન ફૂલે તે માટે આવું સેશે મુકાય. નાઇટ્રોજન નિષ્ક્રિય છે અને શોષાતો નથી.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":65,"q":"રેસ્ટોરન્ટમાં ગરમ પીણાના ઉષ્મારોધી કપ અને ટેક-આઉટ પાત્રમાં ______ વ્યાપક રીતે વપરાય છે.","o":["Polystyrene foam","Polythene","Polyphenol","Polyethylene"],"a":0,"exp":"આ પોલિસ્ટાયરીન ફોમ (EPS, જેને આપણે 'થર્મોકોલ' કહીએ) છે. તેમાં 90%થી વધુ હવા હોય છે, તેથી તે હલકું છે અને ગરમી બહાર જવા દેતું નથી; ચા-કોફીના કપ અને ટેક-આઉટ ડબ્બા એમાંથી બને. પોલિથીન અને પોલિઇથિલીન એક જ પદાર્થ છે અને ફિલ્મ-બોટલ માટે વપરાય; પોલિફિનોલ તો વનસ્પતિનું સંયોજન છે. ગરમ-ચરબીવાળા ખોરાકમાં સ્ટાયરીન ઊતરવાની ચિંતાથી ઘણાં સ્થળે તેનો ઉપયોગ ઘટી રહ્યો છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-1"},{"n":66,"q":"પરંપરાગત (conventional) પેકેજિંગ સામગ્રીનું કાર્ય શેની સામે રક્ષણ આપવાનું છે?","o":["માનવ આરોગ્ય","પર્યાવરણ (Environment)","રસાયણો","રોગાણુરોધી"],"a":1,"exp":"પરંપરાગત પેકેજિંગ ખોરાકને પર્યાવરણથી બચાવે છે. તેનું મુખ્ય કામ ભેજ, ઓક્સિજન, પ્રકાશ, સૂક્ષ્મજીવ અને ઝટકા સામે દીવાલ બનવાનું છે; તે ખોરાક સાથે જાતે કંઈ ક્રિયા કરતું નથી. પેકની અંદર જીવાણુ મારવા જેવું કામ સક્રિય પેકેજિંગનું લક્ષણ છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":67,"q":"માંસ અને માછલીનાં ઉત્પાદનોને કયા પાત્રમાં પેક કરવાથી શ્રેષ્ઠ મજબૂતી અને ઉત્તમ રક્ષણ મળે છે?","o":["પોલિઇથિલીન","ટીન પ્લેટ","લાકડું","કાચ"],"a":1,"exp":"માંસ-માછલી માટે ટીન પ્લેટ શ્રેષ્ઠ છે. ટીનપ્લેટના ડબ્બા મજબૂત છે, વાયુ-ભેજ-પ્રકાશ અંદર આવવા દેતા નથી અને રિટોર્ટની ઊંચી ગરમી સહન કરે છે. પોલિઇથિલીનમાંથી વાયુ પસાર થાય, લાકડું હવાચુસ્ત નથી અને કાચ તૂટી શકે.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":68,"q":"કન્ફેક્શનરી અને બેકરી ઉત્પાદનોમાં સામાન્ય રીતે કયું લેમિનેટ વપરાય છે?","o":["Cellulose acetate","Polyvinylidene chloride","Nitrocellulose","Alumina"],"a":1,"exp":"કન્ફેક્શનરી-બેકરી માટે PVDCનું લેમિનેટ કે કોટિંગ સામાન્ય છે. તે ભેજ અને ઓક્સિજન બંનેને સારી રીતે રોકે છે, એટલે બિસ્કિટ નરમ પડતાં નથી અને ચરબી ખોરી થતી નથી. સેલ્યુલોઝ એસિટેટ અને નાઇટ્રોસેલ્યુલોઝ આટલો અવરોધ આપતા નથી.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":69,"q":"રિટોર્ટ પાઉચ શેનું બનેલું હોય છે?","o":["નાઇટ્રોજન વાયુ","ઇથિલીન શોષક","પોલિમર","ધાતુ-ફોઇલ લેમિનેટ"],"a":3,"exp":"રિટોર્ટ પાઉચ ધાતુ-ફોઇલ લેમિનેટનું બનેલું હોય છે, સામાન્ય રીતે PET / એલ્યુમિનિયમ ફોઇલ / કાસ્ટ PP. તે 121°C જેવી રિટોર્ટની ગરમી સહન કરે છે, એટલે તેને 'લવચીક ડબ્બો' પણ કહે છે. તેમાં પોલિમરનાં પડ પણ છે, પણ તેની ખરી ઓળખ ફોઇલ લેમિનેટ છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":70,"q":"______માં કરેલું ખાદ્ય પેકેજિંગ ઑટોક્લેવ તાપમાન સહન કરી શકે છે.","o":["રિટોર્ટેબલ પાઉચ","કોમ્પોઝિટ પાત્ર","ધાતુનાં પાત્ર","પ્લાસ્ટિક પાત્ર"],"a":0,"exp":"સાચો જવાબ રિટોર્ટેબલ પાઉચ છે. તેને ભરીને સીલ કર્યા પછી ઑટોક્લેવ (રિટોર્ટ, આશરે 121°C)માં જંતુરહિત કરવા માટે જ બનાવાય છે. ધાતુના ડબ્બા પણ રિટોર્ટ થાય, પણ પ્રશ્ન ખાસ રિટોર્ટેબલ પેકેજિંગ વિશે છે; સામાન્ય પ્લાસ્ટિક પાત્ર આટલી ગરમી અને દબાણ સહન કરતું નથી.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":71,"q":"સંગ્રહ દરમિયાન લીલી ચાની ગુણવત્તા જાળવવા શું વપરાય છે?","o":["N₂ ફ્લશિંગ","વેક્યુમ પેકિંગ","(A) અને (B) બંને","CO₂"],"a":2,"exp":"N2 ફ્લશિંગ અને વેક્યુમ પેકિંગ બંને વપરાય છે. લીલી ચા હવાના ઓક્સિજનથી રંગ અને સુગંધ ગુમાવે છે, અને આ બંને રીત પેકમાંથી ઓક્સિજન દૂર કરે છે. CO2 મુખ્યત્વે જીવાણુ-ફૂગ રોકવા વપરાય, જે સૂકી ચામાં મોટો પ્રશ્ન નથી.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":72,"q":"સેશે (sachets)માં ઝિયોલાઇટ ફિલ્મ શા માટે વપરાય છે?","o":["ખાદ્ય ઉત્પાદન તૂટતું અટકાવવા","ખોરાકની સપાટી પરના સૂક્ષ્મજીવોને નિષ્ક્રિય કરવા","ઉત્પાદનની દૃશ્યતા ઘટાડવા","ઉત્પાદનની દૃશ્યતા વધારવા"],"a":1,"exp":"ઝિયોલાઇટ ફિલ્મ ખોરાકની સપાટી પરના સૂક્ષ્મજીવોને નિષ્ક્રિય કરવા વપરાય છે. સિલ્વર-ઝિયોલાઇટમાંથી ચાંદીના આયન ધીમે ધીમે સપાટી પર આવે અને જીવાણુઓને મારે; આ રોગાણુરોધી સક્રિય પેકેજિંગ છે. ખોરાક તૂટતો રોકવા કે દેખાવ બદલવા સાથે તેને કંઈ લેવાદેવા નથી.","exam":"તમિલનાડુ 2022 શિફ્ટ-2"},{"n":73,"q":"કેકનો બગાડ ટાળવા કઈ પેકેજિંગ પદ્ધતિઓની ભલામણ કરવામાં આવે છે?","o":["વેક્યુમ પેકેજિંગ અને ભેજ પેકેજિંગ","વેક્યુમ પેકેજિંગ અને વાયુ બદલાવ (gas substitution) પેકેજિંગ","વાયુ અવરોધક પેકેજિંગ અને ભેજ-પ્રતિરોધક પેકેજિંગ","ભેજ-પ્રતિરોધક પેકેજિંગ અને ઓક્સિજન શોષક સાથેનું પેકેજિંગ"],"a":1,"exp":"ભલામણ વેક્યુમ પેકેજિંગ અને વાયુ બદલાવ (gas substitution) પેકેજિંગની છે. કેક મોટે ભાગે ફૂગથી બગડે છે અને ફૂગને ઓક્સિજન જોઈએ; વેક્યુમ ઓક્સિજન કાઢે છે અને N2/CO2 ભરવાથી પણ ઓક્સિજન હટે છે. 'ભેજ પેકેજિંગ' કોઈ ચોક્કસ પદ્ધતિ નથી, અને ફક્ત અવરોધક પેક અંદરનો ઓક્સિજન કાઢતું નથી. વ્યવહારમાં ઓક્સિજન શોષક (D) પણ વપરાય છે, પણ ચાવીમાં ઓક્સિજન કાઢતી બે મુખ્ય રીતોનો જોડ B છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":74,"q":"______ ફિલ્મ 0% સાપેક્ષ ભેજ (relative humidity) પર ઉત્તમ ઓક્સિજન અવરોધ ધરાવે છે.","o":["Biopolymer","Collagen ﬁlms","Soyprotein ﬁlms","Wheat gluten ﬁlms"],"a":1,"exp":"સાચો જવાબ કોલેજન ફિલ્મ છે. પ્રોટીન આધારિત આ ફિલ્મ સૂકી સ્થિતિ (0% RH)માં ઘટ્ટ હોય છે, એટલે ઓક્સિજન સારી રીતે રોકે છે; સોસેજનું આવરણ (casing) પણ કોલેજનનું બને છે. સોયા પ્રોટીન અને ગ્લુટેન ફિલ્મો પણ સૂકી સ્થિતિમાં સારી છે, પણ પ્રમાણભૂત જવાબ કોલેજન છે. ભેજ વધે તો આ બધી ફિલ્મો નરમ પડે અને અવરોધ ઘટે; 'બાયોપોલિમર' તો આખા વર્ગનું નામ છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":75,"q":"______ સૌથી સાદો, સૌથી સસ્તો અને સૌથી વધુ વપરાતો પોલિમર છે.","o":["Polypropylene","Polyethylene","Ethylene","Polystyrene"],"a":1,"exp":"પોલિઇથિલીન સૌથી સાદો, સસ્તો અને સૌથી વધુ વપરાતો પોલિમર છે. તેનું બંધારણ (–CH2–CH2–)n જેટલું સાદું છે, અને થેલી, ફિલ્મ, દૂધના પાઉચ તથા લેમિનેટના સીલ સ્તરમાં એ જ વપરાય. ઇથિલીન તો વાયુરૂપ મોનોમર છે, પોલિમર નહીં. PP અને PSમાં વધારાના મિથાઇલ કે ફિનાઇલ સમૂહ હોવાથી બંધારણ થોડું જટિલ છે.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":76,"q":"નીચેનામાંથી કઈ સૌથી આધુનિક બુદ્ધિશાળી પેકેજિંગ (intelligent packaging) ટેક્નોલોજી છે?","o":["Barcodes","2D Barcodes","QR codes","Radio frequency identiﬁcation (RFID)"],"a":3,"exp":"સૌથી આધુનિક ટેક્નોલોજી RFID છે. RFID ટેગ રેડિયો તરંગથી દૂરથી, જોયા વગર અને એકસાથે ઘણા ટેગ વંચાય છે, અને સેન્સર સાથે જોડો તો તાપમાન પણ નોંધે; તેથી માલની સફર ટ્રેક કરવામાં ઉપયોગી છે. બારકોડ, 2D બારકોડ અને QR કોડમાં માહિતી સ્થિર હોય છે અને સ્કેનર સીધો સામે રાખવો પડે.","exam":"તમિલનાડુ 2022 શિફ્ટ-3"},{"n":77,"q":"અપેક્ષિત શેલ્ફ લાઇફના અંત સુધી ઉત્પાદનને ઓક્સિજનથી બચાવી શકે તેવી મોડિફાઇડ એટમોસ્ફિયર પેકેજિંગ (MAP) માટેની પેકેજિંગ સામગ્રીમાં કેવા ગુણ હોવા જોઈએ?","o":["ઓછા અવરોધ ગુણ (Low barrier)","મધ્યમ અવરોધ ગુણ (Medium barrier)","ઊંચા અવરોધ ગુણ (High barrier)","અતિ ઊંચા અવરોધ ગુણ (Ultra-high barrier)"],"a":3,"exp":"MAP માટે અતિ ઊંચા અવરોધ ગુણવાળી સામગ્રી જોઈએ. એક વાર ભરેલું N2-CO2 મિશ્રણ છેક સુધી બદલાવું ન જોઈએ અને બહારનો ઓક્સિજન અંદર ન આવવો જોઈએ; એટલે EVOH, PVDC કે ફોઇલવાળી ફિલ્મ વપરાય. ઓછા કે મધ્યમ અવરોધવાળી ફિલ્મ શ્વસન કરતાં તાજાં ફળ-શાકભાજી (EMAP) માટે છે, જ્યાં થોડી હવાની આવ-જા જરૂરી છે.","exam":"આંધ્રપ્રદેશ 2022"},{"n":78,"q":"પેકેજિંગ સામગ્રી તરીકે કાચનો કયો ગુણ ગેરલાભ છે?","o":["તે કઠોર છે અને થપ્પી કરવા માટે સારી ઊભી મજબૂતી ધરાવે છે","તે ફરી પ્રક્રિયા (recycle) અને ફરી ઉપયોગ થઈ શકે તેવો છે","બીજી પેકેજિંગ સામગ્રીની સરખામણીમાં તેનું વજન વધુ છે","તે નિષ્ક્રિય છે અને ખોરાકમાં સ્થળાંતર (migration) કરતો નથી"],"a":2,"exp":"ગેરલાભ કાચનું વધુ વજન છે. ભારે હોવાથી હેરફેરનો ખર્ચ અને કાર્બન ઉત્સર્જન વધે, અને બરડ હોવાથી તૂટવાનું જોખમ પણ રહે. કઠોરતા અને થપ્પી માટેની મજબૂતી, રિસાયકલ-ફરી ઉપયોગ અને ખોરાક સાથે ક્રિયા ન કરવી, આ ત્રણેય તો કાચના ફાયદા છે.","exam":"આંધ્રપ્રદેશ 2022"},{"n":79,"q":"ખાદ્ય ઉત્પાદનોના પેકેજિંગ માટે બહુસ્તરીય લેમિનેટ (Multilayer laminate) શા માટે પસંદ કરાય છે?","o":["બહુસ્તરીય લેમિનેટ ખોરાકને ઓક્સિજન અને પ્રકાશથી બચાવે છે","પેક સારી રીતે ચુસ્ત સીલ કરી શકાય છે","ખોરાક સૂક્ષ્મજીવીય દૂષણથી સલામત રહે છે","બહુસ્તરીય લેમિનેટ બગાડનાં પરિબળો સામે અવરોધ તરીકે કામ કરે છે અને ઉત્પાદનને સલામત રાખે છે"],"a":3,"exp":"સાચો જવાબ D છે, કારણ કે તે બધાં કારણ એકસાથે આવરી લે છે. લેમિનેટમાં દરેક સ્તરનું અલગ કામ છે: PET-BOPP મજબૂતી અને છાપકામ, ફોઇલ કે મેટલાઇઝ્ડ ફિલ્મ ઓક્સિજન-પ્રકાશ-ભેજ સામે અવરોધ, અને PE સીલ. A, B અને C સાચા છે ખરા, પણ અધૂરા ફાયદા છે; ચિપ્સનું પેકેટ આનું રોજનું ઉદાહરણ છે.","exam":"ગોવા 2022"},{"n":80,"q":"ટેટ્રા પેકમાં પોલિઇથિલીનનું કાર્ય શું છે?","o":["વાયુ અવરોધ","યાંત્રિક કઠોરતા","પ્રવાહી અવરોધ","ઘસારા સામે પ્રતિરોધ"],"a":2,"exp":"ટેટ્રા પેકમાં પોલિઇથિલીન પ્રવાહી અવરોધ આપે છે અને ગરમીથી સીલ થવા દે છે. પેપરબોર્ડ કઠોરતા આપે છે અને એલ્યુમિનિયમ ફોઇલ વાયુ- પ્રકાશ રોકે છે. વાયુ અવરોધ PE નહીં, ફોઇલ આપે છે, એ ખાસ ધ્યાન રાખજો.","exam":"આસામ 2022"},{"n":81,"q":"ફળો માટે કયા પ્રકારનું પેકેજિંગ યોગ્ય છે?","o":["ઇથિલીન શોષક","ઓક્સિજન શોષક","કાર્બન ડાયોક્સાઇડ શોષક","નાઇટ્રોજન ઉત્પન્ન કરનાર"],"a":0,"exp":"ફળો માટે ઇથિલીન શોષકવાળું પેકેજિંગ યોગ્ય છે. ઇથિલીન ફળ પકવતો હોર્મોન છે; તે શોષાઈ જાય તો ફળ ધીમે પાકે અને જલદી પોચું ન પડે. તાજા ફળને શ્વાસ લેવા થોડો O2 જોઈએ, તેથી ઓક્સિજન શોષક અહીં મુખ્ય વિકલ્પ નથી.","exam":"કેરળ 2020"},{"n":82,"q":"ગોડાઉનમાં સંગ્રહેલા અનાજના કોથળા પર સલામત રીતે છાંટી શકાય તેવું રસાયણ કયું છે?","o":["Carbosulfan","Malathion","Dimethoate","Quinalphos"],"a":1,"exp":"કોથળા પર મેલાથિયોન છાંટી શકાય છે. ગોડાઉનમાં કોથળાની થપ્પી, દીવાલ અને ફર્શ પર જીવાત અટકાવવા તેનો છંટકાવ માન્ય છે, પણ અનાજમાં સીધું ભેળવવાનું નથી. FSS નિયમનો મુજબ અનાજમાં તેનો અવશેષ 4.0 mg/kgથી વધુ ન હોવો જોઈએ.","exam":"કેરળ 2020"},{"n":83,"q":"એસિડિક લાલ ફળોના કેનિંગ માટે કયા પ્રકારનો ડબ્બો વપરાય છે?","o":["R-enamel","C-enamel","S-enamel","A-enamel"],"a":0,"exp":"ખાટાં લાલ ફળો માટે R-એનેમલ (acid resistant) ડબ્બો વપરાય છે. તે ટીનને ઓગળતું અને એન્થોસાયનિન (લાલ-જાંબલી રંગ)ને ઝાંખો થતો રોકે છે. C-એનેમલમાં ZnO હોય છે અને તે મકાઈ, વટાણા, માંસ જેવા સલ્ફરવાળા ખોરાક માટે છે. યાદ રાખો: R = Red fruits.","exam":"રાજસ્થાન 2019"},{"n":84,"q":"સામાન્ય રીતે માખણના પેકેજિંગ માટે શું વપરાય છે?","o":["પાર્ચમેન્ટ પેપર","પોલિઇથિલીન","એલ્યુમિનિયમ ફોઇલ","પોલિપ્રોપિલીન"],"a":0,"exp":"માખણ માટે પાર્ચમેન્ટ પેપર વપરાય છે. સલ્ફ્યુરિક એસિડની સારવારથી આ કાગળ ચરબી રોકે છે અને ભીનો થાય તોય ફાટતો નથી; બજારના માખણના પેકેટ પર એ જ કાગળ હોય છે. PE-PP ફિલ્મ ચરબી અને ગંધ સામે એટલો સારો અવરોધ આપતી નથી.","exam":"રાજસ્થાન 2019"},{"n":85,"q":"ફળોના સંગ્રહમાં ‘ઇથિલીન સ્ક્રબર’ તરીકે શું વપરાય છે?","o":["પોટેશિયમ પરમેંગેનેટ","કેલ્શિયમ ક્લોરાઇડ","સોડિયમ ક્લોરાઇડ","સાઇટ્રિક એસિડ"],"a":0,"exp":"ઇથિલીન સ્ક્રબર તરીકે પોટેશિયમ પરમેંગેનેટ (KMnO4) વપરાય છે; તે ઇથિલીનનું ઓક્સિડેશન કરીને તેને દૂર કરે છે. કેલ્શિયમ ક્લોરાઇડ ભેજ શોષે છે, જ્યારે મીઠું અને સાઇટ્રિક એસિડ ઇથિલીન પર કોઈ અસર કરતાં નથી.","exam":"રાજસ્થાન 2019"},{"n":86,"q":"ખાદ્ય પદાર્થના સંપર્કમાં આવતા પોલિથીન માટેનું ભારતીય ધોરણ (Indian Standard) કયું છે?","o":["IS: 10142","IS: 10151","IS: 10910","IS: 10146"],"a":3,"exp":"ખોરાકના સંપર્કવાળા પોલિથીન માટે IS 10146 છે. IS 10142 પોલિસ્ટાયરીન, IS 10151 PVC અને IS 10910 પોલિપ્રોપિલીન માટે છે. આ યાદી એકસાથે યાદ રાખો: 10146 PE, 10910 PP, 10151 PVC, 10142 PS, 12252 PET.","exam":"ઝારખંડ 2016 પેપર-I"},{"n":87,"q":"પીવાનું પાણી સ્વચ્છ, આરોગ્યપ્રદ, રંગહીન, પારદર્શક અને ચેડાં ન થઈ શકે તેવી (tamper proof) કઈ સામગ્રીની બોટલો/પાત્રમાં પેક કરવું જોઈએ?","o":["Poly Ethylene","Poly Alkylene Terephthalate","Poly propylene","ઉપરના બધા"],"a":3,"exp":"સાચો જવાબ 'ઉપરના બધા' છે. પેકેજ્ડ પીવાનું પાણી સ્વચ્છ, રંગહીન, પારદર્શક અને ચેડાં ન થઈ શકે તેવી બોટલમાં ભરવાનું હોય છે; તે પોલિઇથિલીન (IS 10146), PET (પોલિઆલ્કિલીન ટેરેફ્થેલેટ, IS 12252), પોલિપ્રોપિલીન (IS 10910) જેવા માન્ય ખાદ્ય-ગ્રેડ પ્લાસ્ટિક કે જંતુરહિત કાચની હોઈ શકે. વ્યવહારમાં મોટા ભાગની બોટલ PETની હોય છે.","exam":"ઝારખંડ 2016 પેપર-I"},{"n":88,"q":"ફળો અને શાકભાજી પર મીણ ચઢાવવા (waxing)થી શેમાં મદદ મળે છે?","o":["શ્વસન દર ઘટાડવામાં","ભેજ ઓછો થતો અટકાવવામાં","શેલ્ફ લાઇફ વધારવામાં","ઉપરના બધા"],"a":3,"exp":"મીણ ચઢાવવાથી ત્રણેય લાભ મળે છે, તેથી 'ઉપરના બધા'. કાર્નોબા, મધમાખીનું મીણ કે શેલેકનું પાતળું પડ છાલનાં છિદ્રો આંશિક બંધ કરે છે; એટલે શ્વસન ધીમું પડે, પાણી ન ઊડે, ફળ કરચલીવાળું ન થાય અને શેલ્ફ લાઇફ વધે. FSSAI ફક્ત માન્ય ખાદ્ય-ગ્રેડ મીણ અને લેબલ પર તેની જાહેરાત સાથે છૂટ આપે છે; પેટ્રોલિયમ મીણ પ્રતિબંધિત છે.","exam":"ઝારખંડ 2016 પેપર-I"},{"n":89,"q":"અનાજના સલામત સંગ્રહ માટે ભેજનું પ્રમાણ કેટલું હોવું જોઈએ?","o":["18% થી વધુ","14% થી ઓછું","15%","20%"],"a":1,"exp":"અનાજમાં ભેજ 14%થી ઓછો હોવો જોઈએ, અને લાંબા સંગ્રહ માટે 12% આસપાસ. એટલો સૂકો હોય તો aw આશરે 0.70થી નીચે રહે, તેથી ફૂગ (Aspergillus, અફલાટોક્સિન), જીવાત અને અંકુર ફૂટવાનું અટકે. 15– 20% ભેજે અનાજ ગરમ થવા લાગે, ફૂગ વધે અને ગઠ્ઠા બંધાય. એટલે જ ઘરમાં ઘઉં ભરતાં પહેલાં તડકે સૂકવીએ છીએ.","exam":"ઝારખંડ 2016 પેપર-I"},{"n":90,"q":"ખાદ્ય ઉદ્યોગ ક્ષેત્રે નેનોટેક્નોલોજીના કયા ઉપયોગથી તેની ઝડપથી વધતી (bubbling) સંભાવના સાબિત થાય છે?","o":["નેનોએન્કેપ્સ્યુલેશન (Nanoencapsulation)","નેનોકોમ્પોઝિટ અને ખાદ્ય પેકેજિંગ","નેનોસેન્સર અને નેનોસીવ (nanosieves)","ઉપરના બધા"],"a":3,"exp":"સાચો જવાબ 'ઉપરના બધા' છે. નેનોએન્કેપ્સ્યુલેશન વિટામિન, ઓમેગા-3 અને સ્વાદને સ્થિર રાખી શરીરમાં વધુ શોષાવે છે. નેનોક્લે જેવા નેનોકોમ્પોઝિટ પેકનો વાયુ અવરોધ અને મજબૂતી વધારે છે, અને નેનો- સિલ્વર જીવાણુ મારે છે. નેનોસેન્સર બગાડ કે રોગકારક ઓળખે છે અને નેનોસીવ ગાળણમાં વપરાય છે. નેનો સામગ્રી ખોરાકમાં ઊતરે તો કેટલી સલામત છે, તેની ચકાસણી હજુ ચાલુ છે.","exam":"મહારાષ્ટ્ર 2016"},{"n":91,"q":"નીચેનામાંથી કયું જૈવ-વિઘટનશીલ (biodegradable) પ્લાસ્ટિક છે?","o":["Polypropylene","LDPE","Polythene","Polyhydroxybutyrate"],"a":3,"exp":"જૈવ-વિઘટનશીલ પ્લાસ્ટિક પોલિહાઇડ્રોક્સિબ્યુટીરેટ (PHB) છે. બેક્ટેરિયા (દા.ત. Cupriavidus necator) તેને પોતાના કોષમાં ખોરાકના સંગ્રહ તરીકે બનાવે છે, અને માટી-પાણીમાં સૂક્ષ્મજીવો તેને પૂરેપૂરું તોડી નાખે છે. પોલિપ્રોપિલીન, LDPE અને પોલિથીન પેટ્રોલિયમમાંથી બને છે અને સેંકડો વર્ષ સડતાં નથી. PLA અને સ્ટાર્ચ મિશ્રણ પણ જૈવ- વિઘટનશીલ છે.","exam":"મણિપુર 2014"},{"n":92,"q":"નીચેનામાંથી કયું પેકેજ એસેપ્ટિક પેકેજિંગનું ઉદાહરણ છે?","o":["ટેટ્રા પેકનાં પીણાંનાં ખોખાં (Tetra Pak drinking boxes)","કાગળની થેલી","દૂધનું કાર્ટન","પ્લાસ્ટિકની બ્રેડ થેલી"],"a":0,"exp":"એસેપ્ટિક પેકેજિંગનું ઉદાહરણ ટેટ્રા પેકનાં પીણાંનાં ખોખાં છે. UHT કરેલું પીણું અને H2O2થી જંતુરહિત કરેલું કાર્ટન જંતુરહિત વાતાવરણમાં ભરી સીલ થાય, તેથી ઠંડક વગર મહિનાઓ ટકે. સામાન્ય દૂધનું કાર્ટન પાશ્ચરાઇઝ્ડ દૂધ માટે છે અને તેને ફ્રિજ જોઈએ; કાગળની થેલી અને બ્રેડ થેલી સાદાં પેક છે.","exam":"મણિપુર 2014"},{"n":93,"q":"‘C’ એનેમલ ડબ્બા શેના માટે વપરાય છે?","o":["ઊંચા એસિડિક ખોરાક","બિન-એસિડિક ખોરાક","મધ્યમ એસિડિક ખોરાક","વધુ ચરબીવાળા ખોરાક"],"a":1,"exp":"C-એનેમલ ડબ્બા બિન-એસિડિક ખોરાક માટે છે. તેમાં ઝિંક ઓક્સાઇડ હોય છે, જે મકાઈ, વટાણા, કઠોળ અને માંસમાંથી છૂટતા H2Sને સફેદ ZnSમાં ફેરવે છે; તેથી ડબ્બાની અંદર કાળો FeS બનતો નથી. ખાટાં લાલ ફળો માટે R-એનેમલ વપરાય. યાદ રાખો: C = Corn, R = Red fruits.","exam":"મણિપુર 2014"}]}}};
+
+const $ = id => document.getElementById(id);
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtClock(sec){
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+}
+function fmtQClock(ms){
+  const sec = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function fmtDuration(ms){
+  const sec = ms / 1000;
+  if (sec < 60) return `${sec.toFixed(1)}s`;
+  const m = Math.floor(sec / 60);
+  const r = Math.round(sec % 60);
+  return `${m}m ${String(r).padStart(2,'0')}s`;
+}
+
+let selectedUnitId = null;
+let selectedBatch = 'ALL'; // 'ALL' or index 0,1,2... for 50-question slice
+let activePool = [];       // questions in active test
+let activeUnitObj = null;
+let answers = {};          // idx -> option index (0..3)
+let marked = {};           // idx -> bool
+let qTimesMs = [];         // accumulated ms per question idx
+let pos = 0;
+let submitted = false;
+let testStartMs = 0;
+let qEnterMs = 0;
+let pausedAtMs = null;
+let totalPausedMs = 0;
+let timerHandle = null;
+let reviewResults = [];    // computed result items for filtering
+let activeFilter = 'all';  // 'all' | 'wrong' | 'correct' | 'unattempted'
+let paletteFilter = 'all'; // 'all' | 'unanswered' | 'marked'
+let paletteOpen = false;
+let autoNextTimer = null;
+
+function getUnitQuestions(unitId, chapterFilter){
+  const u = DB.units.find(x => x.id === unitId);
+  if (!u) return [];
+  const chIds = chapterFilter === 'ALL' ? u.chapters : [parseInt(chapterFilter, 10)];
+  const list = [];
+  for (const chId of chIds){
+    const ch = DB.chapters[String(chId)];
+    if (!ch) continue;
+    for (const q of ch.questions){
+      list.push({
+        ch: chId,
+        chTitle: ch.title,
+        origN: q.n,
+        q: q.q,
+        o: q.o,
+        a: q.a,
+        exp: q.exp,
+        exam: q.exam
+      });
+    }
+  }
+  return list;
+}
+
+function showView(name){
+  ['home', 'setup', 'exam', 'result'].forEach(v => $(v).classList.toggle('hidden', v !== name));
+  if (document.body && document.body.classList){
+    document.body.classList.toggle('in-exam', name === 'exam');
+  }
+}
+
+function initHome(){
+  $('subjGrid').innerHTML = DB.units.map(u => {
+    const qs = getUnitQuestions(u.id, 'ALL');
+    const chRange = u.chapters.length === 1
+      ? `પ્રકરણ ${u.chapters[0]}`
+      : `પ્રકરણ ${u.chapters[0]}–${u.chapters[u.chapters.length - 1]}`;
+    return `
+      <button class="subjcard" onclick="openSetup(${u.id})">
+        <span class="utag">${esc(chRange)} · ${u.chapters.length} પ્રકરણ</span>
+        <span class="utitle">${esc(u.title)}</span>
+        <span class="umeta">કુલ ${qs.length} પ્રશ્નો (PYQs)</span>
+      </button>`;
+  }).join('');
+  if (DB.units.length === 1){
+    // Single-subject build opens straight to setup (still keeps back link optional)
+    $('backFromSetup').classList.add('hidden');
+    $('backHome').classList.add('hidden');
+    openSetup(DB.units[0].id);
+  }
+}
+
+function openSetup(unitId){
+  selectedUnitId = unitId;
+  activeUnitObj = DB.units.find(x => x.id === unitId);
+  selectedBatch = 'ALL';
+  $('setupUnitTag').textContent = activeUnitObj.chapters.length === 1
+    ? `પ્રકરણ ${activeUnitObj.chapters[0]}`
+    : `પ્રકરણ ${activeUnitObj.chapters[0]} થી ${activeUnitObj.chapters[activeUnitObj.chapters.length - 1]}`;
+  $('setupTitle').textContent = activeUnitObj.title;
+
+  const chSelect = $('chapterSelect');
+  const fullCount = getUnitQuestions(unitId, 'ALL').length;
+  let optsHtml = `<option value="ALL">બધા પ્રકરણો (${fullCount} પ્રશ્નો)</option>`;
+  for (const cid of activeUnitObj.chapters){
+    const ch = DB.chapters[String(cid)];
+    optsHtml += `<option value="${cid}">પ્રકરણ ${cid}: ${esc(ch.title)} (${ch.questions.length} પ્રશ્નો)</option>`;
+  }
+  chSelect.innerHTML = optsHtml;
+  chSelect.onchange = () => { selectedBatch = 'ALL'; refreshBatchGrid(); };
+
+  refreshBatchGrid();
+  showView('setup');
+  window.scrollTo(0, 0);
+}
+
+function refreshBatchGrid(){
+  const chVal = $('chapterSelect').value;
+  const pool = getUnitQuestions(selectedUnitId, chVal);
+  const total = pool.length;
+  $('setupMeta').textContent = `પસંદ કરેલ વિભાગમાં કુલ ${total} પ્રશ્નો છે.`;
+
+  let html = `<button type="button" class="chip-btn ${selectedBatch==='ALL'?'active':''}" onclick="selectBatch('ALL')">Full Test (${total} પ્રશ્નો)</button>`;
+  if (total > 50){
+    const numBatches = Math.ceil(total / 50);
+    for (let b = 0; b < numBatches; b++){
+      const start = b * 50 + 1;
+      const end = Math.min((b + 1) * 50, total);
+      html += `<button type="button" class="chip-btn ${selectedBatch===b?'active':''}" onclick="selectBatch(${b})">Set ${b + 1}: Q ${start}–${end}</button>`;
+    }
+  }
+  $('batchGrid').innerHTML = html;
+}
+
+function selectBatch(b){
+  selectedBatch = b;
+  refreshBatchGrid();
+}
+
+function shuffleArray(arr){
+  for (let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function flushActiveQuestionTime(){
+  if (submitted || qEnterMs === 0 || pausedAtMs !== null) return;
+  const now = Date.now();
+  qTimesMs[pos] = (qTimesMs[pos] || 0) + Math.max(0, now - qEnterMs);
+  qEnterMs = now;
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!timerHandle || submitted) return;
+  const now = Date.now();
+  if (document.hidden){
+    flushActiveQuestionTime();
+    pausedAtMs = now;
+  } else if (pausedAtMs !== null){
+    totalPausedMs += (now - pausedAtMs);
+    pausedAtMs = null;
+    qEnterMs = now;
+  }
+});
+
+$('startTestBtn').onclick = () => {
+  const chVal = $('chapterSelect').value;
+  let pool = getUnitQuestions(selectedUnitId, chVal);
+  let rangeLabel = `Full Test (${pool.length} પ્રશ્નો)`;
+  if (selectedBatch !== 'ALL' && pool.length > 50){
+    const s = selectedBatch * 50;
+    const e = Math.min(s + 50, pool.length);
+    pool = pool.slice(s, e);
+    rangeLabel = `Set ${selectedBatch + 1} (${s + 1}–${e})`;
+  }
+  if ($('optRandom').checked){
+    pool = shuffleArray([...pool]);
+    rangeLabel += ' · Randomized';
+  }
+  if (!pool.length) return;
+
+  activePool = pool;
+  answers = {};
+  marked = {};
+  qTimesMs = new Array(pool.length).fill(0);
+  pos = 0;
+  submitted = false;
+  pausedAtMs = null;
+  totalPausedMs = 0;
+  testStartMs = Date.now();
+  qEnterMs = testStartMs;
+
+  $('examTitle').textContent = activeUnitObj.title;
+  $('examMeta').textContent = `${pool.length} પ્રશ્નો · ${rangeLabel} · No Time Limit`;
+
+  clearInterval(timerHandle);
+  clearTimeout(autoNextTimer);
+  paletteOpen = false;
+  $('paletteOverlay').classList.add('hidden');
+  updateTimersUI();
+  timerHandle = setInterval(updateTimersUI, 250);
+
+  showView('exam');
+  renderExamQuestion(0, 0);
+  window.scrollTo(0, 0);
+};
+
+function updateTimersUI(){
+  if (submitted) return;
+  const now = pausedAtMs !== null ? pausedAtMs : Date.now();
+  const totalSec = (now - testStartMs - totalPausedMs) / 1000;
+  const curQMs = (qTimesMs[pos] || 0) + (pausedAtMs === null ? Math.max(0, now - qEnterMs) : 0);
+  $('totalTimerDisplay').textContent = fmtClock(totalSec);
+  $('qTimerDisplay').textContent = `⏱ ${fmtQClock(curQMs)}`;
+  $('progress').textContent = `જવાબ: ${Object.keys(answers).length}/${activePool.length}`;
+}
+
+function drawChapterPills(){
+  const curCh = activePool[pos].ch;
+  const seen = [];
+  for (let i = 0; i < activePool.length; i++){
+    if (!seen.some(x => x.ch === activePool[i].ch)){
+      seen.push({ch: activePool[i].ch, firstIdx: i});
+    }
+  }
+  const el = $('sections');
+  if (seen.length <= 1){
+    el.classList.add('hidden');
+    return;
+  }
+  el.classList.remove('hidden');
+  el.innerHTML = seen.map(s =>
+    `<button class="sec ${s.ch===curCh?'active':''}" onclick="jumpTo(${s.firstIdx})">પ્રકરણ ${s.ch}</button>`
+  ).join('');
+  const act = el.querySelector('.sec.active');
+  if (act && act.scrollIntoView) act.scrollIntoView({inline:'center', block:'nearest'});
+}
+
+function drawQStrip(){
+  const strip = $('qStrip');
+  if (!strip) return;
+  const total = activePool.length;
+  // Render a fast window of up to 41 pills centered around pos (instant even for 818 Qs on phone)
+  const half = 20;
+  let start = Math.max(0, pos - half);
+  let end = Math.min(total - 1, start + 40);
+  if (end - start < 40) start = Math.max(0, end - 40);
+
+  let html = '';
+  if (start > 0) html += `<button class="qp" onclick="openPalette()">1…</button>`;
+  for (let i = start; i <= end; i++){
+    const cls = ['qp'];
+    if (answers[i] !== undefined) cls.push('ans');
+    else if (marked[i]) cls.push('mark');
+    if (i === pos) cls.push('cur');
+    html += `<button class="${cls.join(' ')}" data-idx="${i}" onclick="jumpTo(${i})">${i + 1}</button>`;
+  }
+  if (end < total - 1) html += `<button class="qp" onclick="openPalette()">…${total}</button>`;
+  strip.innerHTML = html;
+  const curBtn = strip.querySelector('.qp.cur');
+  if (curBtn && curBtn.scrollIntoView) curBtn.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
+}
+
+function setPaletteFilter(f){
+  paletteFilter = f;
+  drawPalette();
+}
+
+function openPalette(){
+  paletteOpen = true;
+  paletteFilter = 'all';
+  $('paletteOverlay').classList.remove('hidden');
+  drawPalette();
+}
+
+function closePalette(){
+  paletteOpen = false;
+  $('paletteOverlay').classList.add('hidden');
+}
+
+function jumpFromPalette(i){
+  closePalette();
+  jumpTo(i);
+}
+
+function drawPalette(){
+  if (!paletteOpen) return;
+  const total = activePool.length;
+  const ansCount = Object.keys(answers).length;
+  const markCount = Object.keys(marked).filter(k => marked[k]).length;
+  const unansCount = total - ansCount;
+
+  $('paletteTitle').textContent = `પ્રશ્ન નેવિગેટર (${pos + 1} / ${total})`;
+  $('paletteLegend').innerHTML = `
+    <span><i class="dot" style="background:#dcfce7;border-color:#16a34a"></i>જવાબ આપેલ (${ansCount})</span>
+    <span><i class="dot" style="background:#fef3c7;border-color:#d97706"></i>માર્ક (${markCount})</span>
+    <span><i class="dot" style="background:#fff"></i>બાકી (${unansCount})</span>
+  `;
+  $('paletteFilters').innerHTML = `
+    <button class="fbtn ${paletteFilter==='all'?'active':''}" onclick="setPaletteFilter('all')">બધા (${total})</button>
+    <button class="fbtn f-skip ${paletteFilter==='unanswered'?'active':''}" onclick="setPaletteFilter('unanswered')">બાકી (${unansCount})</button>
+    <button class="fbtn f-wrong ${paletteFilter==='marked'?'active':''}" onclick="setPaletteFilter('marked')">★ માર્ક (${markCount})</button>
+  `;
+
+  // Chapter quick-jump inside drawer
+  const seen = [];
+  for (let i = 0; i < total; i++){
+    if (!seen.some(x => x.ch === activePool[i].ch)) seen.push({ch: activePool[i].ch, firstIdx: i});
+  }
+  const dc = $('drawerChapters');
+  if (seen.length > 1){
+    dc.classList.remove('hidden');
+    dc.innerHTML = seen.map(s => `<button class="sec ${s.ch===activePool[pos].ch?'active':''}" onclick="jumpFromPalette(${s.firstIdx})">પ્ર. ${s.ch}</button>`).join('');
+  } else {
+    dc.classList.add('hidden');
+  }
+
+  const btns = [];
+  for (let i = 0; i < total; i++){
+    if (paletteFilter === 'unanswered' && answers[i] !== undefined) continue;
+    if (paletteFilter === 'marked' && !marked[i]) continue;
+    const cls = ['pbtn'];
+    if (answers[i] !== undefined) cls.push('ans');
+    else if (marked[i]) cls.push('mark');
+    if (i === pos) cls.push('cur');
+    btns.push(`<button class="${cls.join(' ')}" onclick="jumpFromPalette(${i})">${i + 1}</button>`);
+  }
+  $('paletteGrid').innerHTML = btns.length ? btns.join('') : `<div class="muted" style="grid-column:1/-1;text-align:center;padding:12px">આ ફિલ્ટરમાં કોઈ પ્રશ્ન નથી.</div>`;
+}
+
+function jumpTo(newPos){
+  if (newPos < 0 || newPos >= activePool.length || newPos === pos) return;
+  clearTimeout(autoNextTimer);
+  const dir = newPos > pos ? 1 : -1;
+  flushActiveQuestionTime();
+  pos = newPos;
+  renderExamQuestion(pos, dir);
+  if (window.scrollY > 60) window.scrollTo(0, 0);
+}
+
+function renderExamQuestion(idx, dir = 0){
+  pos = idx;
+  const item = activePool[pos];
+  drawChapterPills();
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+
+  $('sectionLabel').innerHTML = `પ્રકરણ ${item.ch}: ${esc(item.chTitle)} (મૂળ #${item.origN})`
+    + (item.exam ? `<span class="exam-pill">${esc(item.exam)}</span>` : '');
+  $('qLabel').textContent = `પ્રશ્ન ${pos + 1} / ${activePool.length}`;
+
+  const stage = $('questionStage');
+  if (stage && stage.classList && dir !== 0){
+    stage.classList.remove('anim-next', 'anim-prev');
+    void stage.offsetWidth; // trigger CSS transition cleanly
+    stage.classList.add(dir > 0 ? 'anim-next' : 'anim-prev');
+  }
+
+  $('question').innerHTML = `<div class="qtitle">${esc(item.q)}</div>` + item.o.map((optText, j) => `
+    <label class="opt ${answers[pos]===j ? 'selected' : ''}">
+      <input type="radio" name="answer" value="${j}" ${answers[pos]===j ? 'checked' : ''}>
+      <span><b>${String.fromCharCode(65 + j)}.</b> ${esc(optText)}</span>
+    </label>
+  `).join('');
+
+  $('question').querySelectorAll('input').forEach(inp => {
+    inp.onchange = () => selectOption(parseInt(inp.value, 10));
+  });
+
+  $('prev').disabled = pos === 0;
+  $('markReview').classList.toggle('is-marked', !!marked[pos]);
+  $('saveNext').textContent = pos === activePool.length - 1 ? 'Save & Finish' : 'Save & Next ›';
+  updateTimersUI();
+}
+
+function selectOption(optIdx){
+  if (submitted) return;
+  clearTimeout(autoNextTimer);
+  answers[pos] = optIdx;
+  delete marked[pos];
+  $('question').querySelectorAll('.opt').forEach((lbl, k) => lbl.classList.toggle('selected', k === optIdx));
+  $('question').querySelectorAll('input').forEach((inp, k) => { inp.checked = (k === optIdx); });
+  $('markReview').classList.remove('is-marked');
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+  updateTimersUI();
+  if ($('optAutoNext') && $('optAutoNext').checked && pos < activePool.length - 1){
+    autoNextTimer = setTimeout(() => { if (!submitted) jumpTo(pos + 1); }, 170);
+  }
+}
+
+$('prev').onclick = () => { if (pos > 0) jumpTo(pos - 1); };
+$('clearAns').onclick = () => {
+  clearTimeout(autoNextTimer);
+  delete answers[pos];
+  $('question').querySelectorAll('input').forEach(inp => inp.checked = false);
+  $('question').querySelectorAll('.opt').forEach(lbl => lbl.classList.remove('selected'));
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+  updateTimersUI();
+};
+$('markReview').onclick = () => {
+  marked[pos] = !marked[pos];
+  $('markReview').classList.toggle('is-marked', !!marked[pos]);
+  drawQStrip();
+  if (paletteOpen) drawPalette();
+};
+$('saveNext').onclick = () => {
+  clearTimeout(autoNextTimer);
+  if (pos < activePool.length - 1){
+    jumpTo(pos + 1);
+  } else {
+    if (confirm('આ છેલ્લો પ્રશ્ન છે. શું તમે પરીક્ષા Submit કરવા માંગો છો?')){
+      finishTest();
+    }
+  }
+};
+$('submit').onclick = () => {
+  if (confirm('શું તમે પરીક્ષા અંતિમ રીતે Submit કરવા માંગો છો?')){
+    finishTest();
+  }
+};
+$('openPaletteBtn').onclick = () => openPalette();
+$('closePaletteBtn').onclick = () => closePalette();
+$('paletteOverlay').onclick = (e) => { if (e.target === $('paletteOverlay')) closePalette(); };
+
+// Smooth horizontal touch swipe for phone question navigation
+let touchStartX = 0, touchStartY = 0;
+if ($('questionStage') && $('questionStage').addEventListener){
+  $('questionStage').addEventListener('touchstart', e => {
+    if (!e.changedTouches || !e.changedTouches.length) return;
+    touchStartX = e.changedTouches[0].clientX;
+    touchStartY = e.changedTouches[0].clientY;
+  }, {passive: true});
+  $('questionStage').addEventListener('touchend', e => {
+    if (submitted || !timerHandle || !e.changedTouches || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.8){
+      if (dx < 0 && pos < activePool.length - 1) jumpTo(pos + 1);
+      else if (dx > 0 && pos > 0) jumpTo(pos - 1);
+    }
+  }, {passive: true});
+}
+
+// Desktop keyboard navigation
+document.addEventListener('keydown', e => {
+  if (!timerHandle || submitted || paletteOpen) return;
+  if (e.key === 'ArrowRight' && pos < activePool.length - 1) jumpTo(pos + 1);
+  else if (e.key === 'ArrowLeft' && pos > 0) jumpTo(pos - 1);
+  else if (['1','2','3','4'].includes(e.key)) selectOption(parseInt(e.key, 10) - 1);
+});
+$('backFromSetup').onclick = () => showView('home');
+$('backHome').onclick = () => {
+  clearInterval(timerHandle);
+  timerHandle = null;
+  showView('home');
+  window.scrollTo(0, 0);
+};
+$('retakeSetup').onclick = () => {
+  clearInterval(timerHandle);
+  timerHandle = null;
+  openSetup(selectedUnitId);
+};
+
+function finishTest(){
+  if (submitted) return;
+  clearTimeout(autoNextTimer);
+  closePalette();
+  flushActiveQuestionTime();
+  submitted = true;
+  clearInterval(timerHandle);
+  timerHandle = null;
+
+  const negPenalty = $('optNeg').checked ? 0.25 : 0;
+  let score = 0, correct = 0, wrong = 0, unattempted = 0;
+  let totalTimeMs = 0, correctTimeMs = 0, wrongTimeMs = 0;
+  const letters = ['A', 'B', 'C', 'D'];
+
+  reviewResults = activePool.map((q, idx) => {
+    const uAns = answers[idx];
+    const tMs = qTimesMs[idx] || 0;
+    totalTimeMs += tMs;
+    let status = 'unattempted';
+    if (uAns === undefined){
+      unattempted++;
+    } else if (uAns === q.a){
+      correct++;
+      score += 1;
+      correctTimeMs += tMs;
+      status = 'correct';
+    } else {
+      wrong++;
+      score -= negPenalty;
+      wrongTimeMs += tMs;
+      status = 'wrong';
+    }
+    return { idx, q, uAns, tMs, status, letters };
+  });
+
+  const avgAllMs = activePool.length ? totalTimeMs / activePool.length : 0;
+  const avgCorrectMs = correct ? correctTimeMs / correct : 0;
+  const avgWrongMs = wrong ? wrongTimeMs / wrong : 0;
+  const pct = activePool.length ? ((correct / activePool.length) * 100).toFixed(1) : '0.0';
+
+  $('scoreBox').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div>
+        <div class="tag">${esc(activeUnitObj.title)}</div>
+        <strong style="font-size:26px;color:#142b4a">${score.toFixed(2)} / ${activePool.length}</strong>
+        <span class="muted" style="margin-left:8px;font-weight:700">(${pct}% ચોકસાઈ · Marking: +1 / ${negPenalty ? '−0.25' : '0'})</span>
+      </div>
+      <div class="time-badge" style="font-size:14px;padding:7px 14px">⏱ કુલ સમય: ${fmtDuration(totalTimeMs)}</div>
+    </div>
+    <div class="stat-cards">
+      <div class="stat-box"><div class="stat-val" style="color:#16a34a">${correct}</div><div class="stat-lbl">સાચા (True)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#dc2626">${wrong}</div><div class="stat-lbl">ખોટા (False)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#d97706">${unattempted}</div><div class="stat-lbl">જવાબ વગર</div></div>
+      <div class="stat-box"><div class="stat-val">${fmtDuration(avgAllMs)}</div><div class="stat-lbl">સરેરાશ સમય / પ્રશ્ન</div></div>
+      <div class="stat-box"><div class="stat-val" style="font-size:15px">${correct?fmtDuration(avgCorrectMs):'—'} / ${wrong?fmtDuration(avgWrongMs):'—'}</div><div class="stat-lbl">Avg સાચો / ખોટો</div></div>
+    </div>
+  `;
+
+  activeFilter = 'all';
+  if ($('exportWrongPdfBtn')) $('exportWrongPdfBtn').textContent = `📥 ખોટા પ્રશ્નો PDF ડાઉનલોડ (Wrong · ${wrong})`;
+  if ($('exportAllPdfBtn')) $('exportAllPdfBtn').textContent = `📥 બધા પ્રશ્નો PDF ડાઉનલોડ (All · ${activePool.length})`;
+  renderFilterBar();
+  renderReviewList();
+  showView('result');
+  window.scrollTo(0, 0);
+}
+
+let lastExportState = null;
+
+function makeDefaultPdfName(kindTag){
+  const rawSubj = (activeUnitObj && activeUnitObj.title) ? activeUnitObj.title : (document.title || 'Mock_Test');
+  const chSel = $('chapterSelect') ? $('chapterSelect').value : 'ALL';
+  const chPart = (chSel && chSel !== 'ALL') ? `_Ch${chSel}` : '';
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const clean = s => String(s || '').replace(/[\\/:*?"<>|·()[\],]+/g, ' ').trim().replace(/\s+/g, '_').slice(0, 48);
+  return `${clean(rawSubj)}${chPart}_${clean(kindTag)}_${y}-${m}-${d}.pdf`;
+}
+
+function pdfRoundedRect(ctx, x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+}
+
+function wrapCanvasText(ctx, text, maxW){
+  const lines = [];
+  const paras = String(text ?? '').split(/\r?\n/);
+  for (const para of paras){
+    if (!para.trim()){
+      lines.push('');
+      continue;
+    }
+    const words = para.split(/\s+/);
+    let cur = '';
+    for (const w of words){
+      const test = cur ? (cur + ' ' + w) : w;
+      if (ctx.measureText(test).width <= maxW){
+        cur = test;
+      } else {
+        if (cur){
+          lines.push(cur);
+          cur = '';
+        }
+        if (ctx.measureText(w).width <= maxW){
+          cur = w;
+        } else {
+          let part = '';
+          for (const ch of Array.from(w)){
+            if (ctx.measureText(part + ch).width <= maxW) part += ch;
+            else { if (part) lines.push(part); part = ch; }
+          }
+          cur = part;
+        }
+      }
+    }
+    if (cur) lines.push(cur);
+  }
+  return lines.length ? lines : [''];
+}
+
+function loadCanvasImage(src){
+  return new Promise(resolve => {
+    if (!src || typeof Image === 'undefined'){ resolve(null); return; }
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = () => resolve(null);
+    im.src = src;
+  });
+}
+
+function dataUrlToUint8(dataUrl){
+  const b64 = dataUrl.split(',')[1] || '';
+  const bin = atob(b64);
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+
+function buildPdfBlobFromJpegs(jpegPages){
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const pushStr = s => { const b = enc.encode(s); chunks.push(b); offset += b.length; };
+  const pushBin = b => { chunks.push(b); offset += b.length; };
+
+  pushStr('%PDF-1.4\n');
+  pushBin(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+  const offsets = [0];
+  const objTotal = 2 + jpegPages.length * 3;
+  const kidsRefs = jpegPages.map((_, i) => `${3 + i * 3} 0 R`).join(' ');
+
+  offsets[1] = offset;
+  pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  offsets[2] = offset;
+  pushStr(`2 0 obj\n<< /Type /Pages /Kids [ ${kidsRefs} ] /Count ${jpegPages.length} >>\nendobj\n`);
+
+  for (let i = 0; i < jpegPages.length; i++){
+    const pObj = 3 + i * 3, cObj = 4 + i * 3, iObj = 5 + i * 3;
+    const pg = jpegPages[i];
+    const cBytes = enc.encode('q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n');
+    offsets[pObj] = offset;
+    pushStr(`${pObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${iObj} 0 R >> >> /Contents ${cObj} 0 R >>\nendobj\n`);
+    offsets[cObj] = offset;
+    pushStr(`${cObj} 0 obj\n<< /Length ${cBytes.length} >>\nstream\n`);
+    pushBin(cBytes);
+    pushStr('\nendstream\nendobj\n');
+    offsets[iObj] = offset;
+    pushStr(`${iObj} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.bytes.length} >>\nstream\n`);
+    pushBin(pg.bytes);
+    pushStr('\nendstream\nendobj\n');
+  }
+
+  const xrefPos = offset;
+  pushStr(`xref\n0 ${objTotal + 1}\n0000000000 65535 f \n`);
+  for (let id = 1; id <= objTotal; id++){
+    pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
+  }
+  pushStr(`trailer\n<< /Size ${objTotal + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`);
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
+function triggerBlobDownload(blob, filename){
+  if (typeof navigator !== 'undefined' && typeof navigator.msSaveOrOpenBlob === 'function'){
+    navigator.msSaveOrOpenBlob(blob, filename);
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    if (a.parentNode) a.parentNode.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 60000);
+}
+
+async function generateAndDownloadPdf(items, title, metaLine, filename, btnEl){
+  const origBtnTxt = btnEl ? btnEl.textContent : '';
+  if (btnEl){ btnEl.disabled = true; btnEl.textContent = `⏳ PDF તૈયાર થઈ રહી છે (0/${items.length})...`; }
+  try {
+    if (typeof document.createElement !== 'function' || typeof Blob === 'undefined' || typeof TextEncoder === 'undefined' || typeof atob !== 'function'){
+      throw new Error('Canvas/Blob API unavailable');
+    }
+    const canvas = document.createElement('canvas');
+    if (!canvas || typeof canvas.getContext !== 'function') throw new Error('Canvas unsupported');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('2D context unsupported');
+
+    const W = 1240, H = 1754, M = 44, CW = W - 2 * M;
+    const FONT_BASE = "'Noto Sans Gujarati','Nirmala UI','Shruti',Arial,sans-serif";
+    canvas.width = W; canvas.height = H;
+
+    const jpegPages = [];
+    let pageNum = 1;
+    let curY = M;
+
+    const startPage = (isFirst) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      if (isFirst){
+        pdfRoundedRect(ctx, M, M, CW, 86, 10);
+        ctx.fillStyle = '#142b4a';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold 24px ${FONT_BASE}`;
+        ctx.fillText(title, M + 18, M + 36, CW - 36);
+        ctx.font = `16px ${FONT_BASE}`;
+        ctx.fillStyle = '#dbeafe';
+        ctx.fillText(metaLine, M + 18, M + 66, CW - 36);
+        curY = M + 102;
+      } else {
+        ctx.fillStyle = '#475569';
+        ctx.font = `bold 15px ${FONT_BASE}`;
+        ctx.fillText(title, M, M + 18, CW - 140);
+        ctx.textAlign = 'right';
+        ctx.fillText(`પાનું ${pageNum}`, W - M, M + 18);
+        ctx.textAlign = 'left';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(M, M + 28); ctx.lineTo(W - M, M + 28); ctx.stroke();
+        curY = M + 42;
+      }
+    };
+
+    const flushPage = () => {
+      jpegPages.push({ w: W, h: H, bytes: dataUrlToUint8(canvas.toDataURL('image/jpeg', 0.88)) });
+      pageNum++;
+      startPage(false);
+    };
+
+    startPage(true);
+
+    for (let idxItem = 0; idxItem < items.length; idxItem++){
+      if (btnEl && idxItem % 4 === 0){
+        btnEl.textContent = `⏳ PDF તૈયાર થઈ રહી છે (${idxItem + 1}/${items.length})...`;
+        await new Promise(r => setTimeout(r, 0));
+      }
+      const it = items[idxItem];
+      const { q, uAns, tMs, status, letters } = it;
+      const numLabel = (typeof it.idx === 'number') ? (it.idx + 1) : (idxItem + 1);
+      const isAnsRight = j => (typeof isCorrectAns === 'function')
+        ? isCorrectAns(q, j)
+        : (Array.isArray(q.a) ? q.a.includes(j) : j === q.a);
+      const corrLbl = (typeof correctLetters === 'function')
+        ? correctLetters(q, letters)
+        : (Array.isArray(q.a) ? q.a : [q.a]).map(i => letters[i]).join(' / ');
+
+      const qImgObj = await loadCanvasImage(q.img);
+      const sImgObj = await loadCanvasImage(q.simg);
+
+      // Measure sections cleanly
+      const pad = 16;
+      const innerW = CW - pad * 2 - 6;
+      const qImgDim = qImgObj ? (() => {
+        const s = Math.min(1.65, (innerW - 24) / qImgObj.naturalWidth, 390 / qImgObj.naturalHeight);
+        return { w: Math.round(qImgObj.naturalWidth * s), h: Math.round(qImgObj.naturalHeight * s) };
+      })() : null;
+      const sImgDim = sImgObj ? (() => {
+        const s = Math.min(1.65, (innerW - 28) / sImgObj.naturalWidth, 400 / sImgObj.naturalHeight);
+        return { w: Math.round(sImgObj.naturalWidth * s), h: Math.round(sImgObj.naturalHeight * s) };
+      })() : null;
+
+      ctx.font = `bold 21px ${FONT_BASE}`;
+      const stemLines = wrapCanvasText(ctx, q.q || '', innerW - 22);
+      const stemBoxH = 14 + stemLines.length * 29 + (qImgDim ? qImgDim.h + 14 : 0) + 10;
+
+      ctx.font = `19px ${FONT_BASE}`;
+      const optLayouts = q.o.map((oText, j) => {
+        const tag = isAnsRight(j) ? '  [✔ સાચો]' : (uAns === j ? '  [✘ તમારો]' : '');
+        const lines = wrapCanvasText(ctx, `${letters[j]}. ${oText}${tag}`, innerW - 24);
+        const h = Math.max(36, 12 + lines.length * 26 + 6);
+        return { lines, h, right: isAnsRight(j), userWrong: (!isAnsRight(j) && uAns === j) };
+      });
+      const optsTotalH = optLayouts.reduce((s, o) => s + o.h + 6, 0);
+
+      ctx.font = `18px ${FONT_BASE}`;
+      const expLines = wrapCanvasText(ctx, q.exp || 'સમજૂતી ઉપલબ્ધ નથી.', innerW - 28);
+      const wrongHdrH = (status === 'wrong') ? 26 : 0;
+      const expBoxH = 38 + wrongHdrH + expLines.length * 25 + (sImgDim ? sImgDim.h + 14 : 0) + 12;
+
+      const hdrRowH = 32;
+      const totalCardH = pad + hdrRowH + 8 + stemBoxH + 10 + optsTotalH + 6 + expBoxH + pad;
+
+      const pageMinY = (pageNum === 1 ? M + 102 : M + 42);
+      if (curY + totalCardH > H - M && curY > pageMinY + 10){
+        flushPage();
+      }
+
+      // Draw card frame & status stripe
+      let stripeCol = '#d97706';
+      let statusTxt = '− Not Attempted';
+      if (status === 'correct'){ stripeCol = '#16a34a'; statusTxt = '✔ True (સાચો)'; }
+      else if (status === 'wrong'){ stripeCol = '#dc2626'; statusTxt = '✘ False (ખોટો)'; }
+      else if (status === 'study'){ stripeCol = '#16a34a'; statusTxt = `✔ સાચો: ${corrLbl}`; }
+
+      const cardTop = curY;
+      pdfRoundedRect(ctx, M, cardTop, CW, totalCardH, 10);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = stripeCol;
+      ctx.fillRect(M, cardTop + 4, 6, totalCardH - 8);
+
+      let y = cardTop + pad;
+      const lx = M + 18;
+      // Top metadata row
+      ctx.fillStyle = '#142b4a';
+      ctx.font = `bold 20px ${FONT_BASE}`;
+      const headLeft = `પ્રશ્ન ${numLabel}  [પ્રકરણ ${q.ch} · #${q.origN}]` + (q.exam ? `  ·  ${q.exam}` : '');
+      ctx.fillText(headLeft, lx, y + 20, innerW - 260);
+      ctx.textAlign = 'right';
+      const tStr = (status !== 'study' && typeof tMs === 'number') ? `⏱ ${fmtDuration(tMs)}   ` : '';
+      ctx.font = `bold 17px ${FONT_BASE}`;
+      ctx.fillStyle = stripeCol;
+      ctx.fillText(`${tStr}${statusTxt}`, M + CW - pad, y + 20);
+      ctx.textAlign = 'left';
+      y += hdrRowH + 8;
+
+      // Stem box
+      pdfRoundedRect(ctx, lx, y, innerW, stemBoxH, 8);
+      ctx.fillStyle = '#f8faff';
+      ctx.fill();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `bold 21px ${FONT_BASE}`;
+      let sy = y + 29;
+      for (const ln of stemLines){ ctx.fillText(ln, lx + 12, sy); sy += 29; }
+      if (qImgObj && qImgDim){
+        const ix = lx + Math.round((innerW - qImgDim.w) / 2);
+        ctx.drawImage(qImgObj, ix, sy - 6, qImgDim.w, qImgDim.h);
+      }
+      y += stemBoxH + 10;
+
+      // Options
+      ctx.font = `19px ${FONT_BASE}`;
+      for (const ol of optLayouts){
+        pdfRoundedRect(ctx, lx, y, innerW, ol.h, 7);
+        if (ol.right){ ctx.fillStyle = '#ecfdf3'; ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2; }
+        else if (ol.userWrong){ ctx.fillStyle = '#fff1f2'; ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2; }
+        else { ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#dbe3ed'; ctx.lineWidth = 1; }
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = ol.right ? '#14532d' : (ol.userWrong ? '#7f1d1d' : '#1e293b');
+        let oy = y + 25;
+        for (const ln of ol.lines){ ctx.fillText(ln, lx + 12, oy); oy += 26; }
+        y += ol.h + 6;
+      }
+      y += 4;
+
+      // Explanation box
+      pdfRoundedRect(ctx, lx, y, innerW, expBoxH, 8);
+      ctx.fillStyle = status === 'wrong' ? '#fff8f8' : '#f8faff';
+      ctx.fill();
+      ctx.fillStyle = status === 'wrong' ? '#dc2626' : '#1d5fa7';
+      ctx.fillRect(lx, y + 3, 5, expBoxH - 6);
+      let ey = y + 24;
+      if (status === 'wrong'){
+        ctx.fillStyle = '#991b1b';
+        ctx.font = `bold 16px ${FONT_BASE}`;
+        ctx.fillText(`તમારો વિકલ્પ: ${letters[uAns]}  ·  સાચો વિકલ્પ: ${corrLbl}`, lx + 14, ey);
+        ey += 26;
+      }
+      ctx.fillStyle = status === 'wrong' ? '#b91c1c' : '#1d5fa7';
+      ctx.font = `bold 18px ${FONT_BASE}`;
+      ctx.fillText(status === 'wrong' ? '💡 ખોટા જવાબની સમજૂતી' : '💡 સમજૂતી (Solution)', lx + 14, ey);
+      ey += 26;
+      ctx.fillStyle = '#1e293b';
+      ctx.font = `18px ${FONT_BASE}`;
+      for (const ln of expLines){ ctx.fillText(ln, lx + 14, ey); ey += 25; }
+      if (sImgObj && sImgDim){
+        const sx = lx + Math.round((innerW - sImgDim.w) / 2);
+        ctx.drawImage(sImgObj, sx, ey - 4, sImgDim.w, sImgDim.h);
+      }
+
+      curY = cardTop + totalCardH + 14;
+      if (curY > H - M && idxItem < items.length - 1){
+        flushPage();
+      }
+    }
+
+    jpegPages.push({ w: W, h: H, bytes: dataUrlToUint8(canvas.toDataURL('image/jpeg', 0.88)) });
+    const pdfBlob = buildPdfBlobFromJpegs(jpegPages);
+    triggerBlobDownload(pdfBlob, filename);
+    if (btnEl){
+      btnEl.textContent = `✔ ડાઉનલોડ થઈ (${filename})`;
+      setTimeout(() => { btnEl.textContent = origBtnTxt; btnEl.disabled = false; }, 3500);
+    }
+    return pdfBlob;
+  } catch (err) {
+    if (btnEl){ btnEl.textContent = origBtnTxt; btnEl.disabled = false; }
+    // Graceful fallback to OS Save-as-PDF Print dialog with default filename pre-set
+    const oldTitle = document.title;
+    document.title = filename.replace(/\.pdf$/i, '');
+    if (typeof window !== 'undefined' && typeof window.print === 'function'){
+      window.print();
+    }
+    setTimeout(() => { document.title = oldTitle; }, 1000);
+    return null;
+  }
+}
+
+function buildPrintCardHtml(item, numLabel){
+  const { q, uAns, tMs, status, letters } = item;
+  const isAnsRight = j => (typeof isCorrectAns === 'function')
+    ? isCorrectAns(q, j)
+    : (Array.isArray(q.a) ? q.a.includes(j) : j === q.a);
+  const corrLbl = (typeof correctLetters === 'function')
+    ? correctLetters(q, letters)
+    : (Array.isArray(q.a) ? q.a : [q.a]).map(i => letters[i]).join(' / ');
+
+  let cardCls = 'card-skip';
+  let badgeHtml = `<span class="solution-status not-attempted">− Not Attempted</span>`;
+  if (status === 'correct'){
+    cardCls = 'card-correct';
+    badgeHtml = `<span class="solution-status correct-answer">✔ True (સાચો)</span>`;
+  } else if (status === 'wrong'){
+    cardCls = 'card-wrong';
+    badgeHtml = `<span class="solution-status wrong-answer">✘ False (ખોટો)</span>`;
+  } else if (status === 'study'){
+    cardCls = 'card-correct';
+    badgeHtml = `<span class="solution-status correct-answer">✔ સાચો જવાબ: ${corrLbl}</span>`;
+  }
+
+  const optsHtml = q.o.map((oText, j) => {
+    let cls = 'solution-option';
+    if (isAnsRight(j)) cls += ' correct';
+    else if (uAns === j) cls += ' user-incorrect';
+    return `<div class="${cls}" data-option="${letters[j]}">${esc(oText)}</div>`;
+  }).join('');
+
+  const wrongCallout = status === 'wrong'
+    ? `<div class="wrong-callout">તમારો પસંદ કરેલ વિકલ્પ: ${letters[uAns]} · સાચો વિકલ્પ: ${corrLbl}</div><br>`
+    : '';
+  const expTitle = status === 'wrong'
+    ? '💡 ખોટા જવાબની સમજૂતી (Why Wrong / Explanation)'
+    : '💡 સમજૂતી (Solution Explanation)';
+  const expClass = status === 'wrong' ? 'solution-explanation wrong-exp' : 'solution-explanation';
+  const timeBadge = (status !== 'study' && typeof tMs === 'number')
+    ? `<span class="time-badge">⏱ ${fmtDuration(tMs)}</span>`
+    : '';
+
+  return `
+    <article class="print-card ${cardCls}">
+      <div class="sol-top">
+        <div>
+          <b>પ્રશ્ન ${numLabel}</b>
+          <span class="muted" style="font-size:11.5px;margin-left:6px">[પ્રકરણ ${q.ch} · મૂળ #${q.origN}]</span>
+          ${q.exam ? `<span class="exam-pill">${esc(q.exam)}</span>` : ''}
+        </div>
+        <div class="sol-badges">
+          ${timeBadge}
+          ${badgeHtml}
+        </div>
+      </div>
+      <div class="solution-question">${esc(q.q)}${q.img ? `<div class="q-img-wrap"><img class="q-img" src="${q.img}" alt="પ્રશ્ન આકૃતિ"></div>` : ''}</div>
+      <div>${optsHtml}</div>
+      <div class="${expClass}">
+        ${wrongCallout}
+        <h6>${expTitle}</h6>
+        <div class="solution-explanation-content">${esc(q.exp || 'સમજૂતી ઉપલબ્ધ નથી.')}</div>
+        ${q.simg ? `<div class="q-img-wrap"><img class="q-img" src="${q.simg}" alt="સમજૂતી આકૃતિ"></div>` : ''}
+      </div>
+    </article>
+  `;
+}
+
+function triggerPrintArea(title, metaText, cardsHtml, defaultFilename){
+  const area = $('printArea');
+  if (!area) return;
+  area.innerHTML = `
+    <div class="print-sheet-hdr">
+      <h2>${esc(title)}</h2>
+      <div class="print-sheet-meta">${esc(metaText)}</div>
+    </div>
+    ${cardsHtml}
+  `;
+  lastExportState = { title, metaText, cardsHtml, filename: defaultFilename || 'Mock_Test_Revision.pdf' };
+}
+
+function runPrintDialog(){
+  if (!lastExportState && reviewResults && reviewResults.length){
+    const html = reviewResults.map(it => buildPrintCardHtml(it, it.idx + 1)).join('');
+    triggerPrintArea('સંપૂર્ણ રિવિઝન PDF', 'Save as PDF દ્વારા સેવ કરો', html, makeDefaultPdfName('Revision'));
+  }
+  const oldTitle = document.title;
+  if (lastExportState && lastExportState.filename){
+    document.title = lastExportState.filename.replace(/\.pdf$/i, '');
+  }
+  if (typeof window !== 'undefined' && typeof window.print === 'function'){
+    window.print();
+  }
+  setTimeout(() => { document.title = oldTitle; }, 1000);
+}
+
+function exportRevisionPDF(mode){
+  if (!reviewResults || !reviewResults.length) return;
+  const items = mode === 'wrong'
+    ? reviewResults.filter(r => r.status === 'wrong')
+    : reviewResults;
+  if (mode === 'wrong' && !items.length){
+    if (typeof alert === 'function'){
+      alert('આ ટેસ્ટમાં એક પણ ખોટો પ્રશ્ન નથી! બધા પ્રશ્નો જોવા માટે "બધા પ્રશ્નો PDF" પસંદ કરો.');
+    }
+    return;
+  }
+  const modeTitle = mode === 'wrong'
+    ? 'ખોટા પ્રશ્નો — રિવિઝન PDF (Wrong Questions Revision)'
+    : 'તમામ પ્રશ્નો અને સમજૂતી — સંપૂર્ણ રિવિઝન PDF (All Questions)';
+  const subjName = activeUnitObj ? activeUnitObj.title : 'Mock Test';
+  const metaLine = `${subjName} · કુલ પ્રશ્નો: ${items.length} · તારીખ: ${new Date().toLocaleDateString()}`;
+  const html = items.map(it => buildPrintCardHtml(it, it.idx + 1)).join('');
+  const fname = makeDefaultPdfName(mode === 'wrong' ? 'Wrong_Revision' : 'All_Revision');
+  triggerPrintArea(modeTitle, metaLine, html, fname);
+  const btn = mode === 'wrong' ? $('exportWrongPdfBtn') : $('exportAllPdfBtn');
+  return generateAndDownloadPdf(items, modeTitle, metaLine, fname, btn);
+}
+
+function exportSetupPDF(){
+  const chVal = $('chapterSelect').value;
+  let pool = getUnitQuestions(selectedUnitId, chVal);
+  let rangeLabel = `Full (${pool.length} પ્રશ્નો)`;
+  let batchTag = 'Full';
+  if (selectedBatch !== 'ALL' && pool.length > 50){
+    const s = selectedBatch * 50;
+    const e = Math.min(s + 50, pool.length);
+    pool = pool.slice(s, e);
+    rangeLabel = `Set ${selectedBatch + 1} (${s + 1}–${e})`;
+    batchTag = `Set${selectedBatch + 1}`;
+  }
+  if ($('optRandom') && $('optRandom').checked){
+    pool = shuffleArray([...pool]);
+    rangeLabel += ' · Randomized';
+  }
+  if (!pool.length) return;
+  const letters = ['A', 'B', 'C', 'D'];
+  const subjName = activeUnitObj ? activeUnitObj.title : 'Mock Test';
+  const metaLine = `${subjName} · ${rangeLabel} · જવાબ અને સમજૂતી સહિત રિવિઝન PDF · તારીખ: ${new Date().toLocaleDateString()}`;
+  const items = pool.map((q, i) => ({ idx: i, q, uAns: undefined, tMs: null, status: 'study', letters }));
+  const html = items.map((it, i) => buildPrintCardHtml(it, i + 1)).join('');
+  const fname = makeDefaultPdfName(`${batchTag}_Revision`);
+  triggerPrintArea(`${subjName} — Revision PDF`, metaLine, html, fname);
+  return generateAndDownloadPdf(items, `${subjName} — Revision PDF`, metaLine, fname, $('exportSetupPdfBtn'));
+}
+
+if ($('exportWrongPdfBtn')) $('exportWrongPdfBtn').onclick = () => exportRevisionPDF('wrong');
+if ($('exportAllPdfBtn')) $('exportAllPdfBtn').onclick = () => exportRevisionPDF('all');
+if ($('exportSetupPdfBtn')) $('exportSetupPdfBtn').onclick = () => exportSetupPDF();
+if ($('printFallbackBtn')) $('printFallbackBtn').onclick = () => runPrintDialog();
+
+function setResultFilter(f){
+  activeFilter = f;
+  renderFilterBar();
+  renderReviewList();
+}
+
+function renderFilterBar(){
+  const cAll = reviewResults.length;
+  const cWrong = reviewResults.filter(r => r.status === 'wrong').length;
+  const cTrue = reviewResults.filter(r => r.status === 'correct').length;
+  const cSkip = reviewResults.filter(r => r.status === 'unattempted').length;
+  $('filterBar').innerHTML = `
+    <button class="fbtn ${activeFilter==='all'?'active':''}" onclick="setResultFilter('all')">બધા (All) · ${cAll}</button>
+    <button class="fbtn f-wrong ${activeFilter==='wrong'?'active':''}" onclick="setResultFilter('wrong')">ખોટા (False) · ${cWrong}</button>
+    <button class="fbtn f-true ${activeFilter==='correct'?'active':''}" onclick="setResultFilter('correct')">સાચા (True) · ${cTrue}</button>
+    <button class="fbtn f-skip ${activeFilter==='unattempted'?'active':''}" onclick="setResultFilter('unattempted')">જવાબ વગર (Not Attempted) · ${cSkip}</button>
+  `;
+}
+
+function renderReviewList(){
+  const items = activeFilter === 'all'
+    ? reviewResults
+    : reviewResults.filter(r => r.status === activeFilter);
+
+  if (!items.length){
+    $('review').innerHTML = `<div class="panel" style="text-align:center;color:#64748b">આ ફિલ્ટરમાં કોઈ પ્રશ્ન નથી.</div>`;
+    return;
+  }
+
+  $('review').innerHTML = items.map(item => {
+    const { idx, q, uAns, tMs, status, letters } = item;
+    let cardCls = 'card-skip';
+    let badgeHtml = `<span class="solution-status not-attempted">− Not Attempted</span>`;
+    if (status === 'correct'){
+      cardCls = 'card-correct';
+      badgeHtml = `<span class="solution-status correct-answer">✔ True (સાચો જવાબ)</span>`;
+    } else if (status === 'wrong'){
+      cardCls = 'card-wrong';
+      badgeHtml = `<span class="solution-status wrong-answer">✘ False (ખોટો જવાબ)</span>`;
+    }
+
+    const optsHtml = q.o.map((oText, j) => {
+      let cls = 'solution-option';
+      if (j === q.a) cls += ' correct';
+      else if (uAns === j && j !== q.a) cls += ' user-incorrect';
+      return `<div class="${cls}" data-option="${letters[j]}">${esc(oText)}</div>`;
+    }).join('');
+
+    const wrongCallout = status === 'wrong'
+      ? `<div class="wrong-callout">તમારો પસંદ કરેલ વિકલ્પ: ${letters[uAns]} · સાચો વિકલ્પ: ${letters[q.a]}</div><br>`
+      : '';
+
+    const expTitle = status === 'wrong'
+      ? '💡 ખોટા જવાબની સમજૂતી (Why Wrong / Explanation)'
+      : '💡 સમજૂતી (Solution Explanation)';
+
+    const expClass = status === 'wrong' ? 'solution-explanation wrong-exp' : 'solution-explanation';
+
+    return `
+      <article class="solution-card ${cardCls}">
+        <div class="sol-top">
+          <div>
+            <b>પ્રશ્ન ${idx + 1}</b>
+            <span class="muted" style="font-size:12px;margin-left:6px">[પ્રકરણ ${q.ch} · મૂળ #${q.origN}]</span>
+            ${q.exam ? `<span class="exam-pill">${esc(q.exam)}</span>` : ''}
+          </div>
+          <div class="sol-badges">
+            <span class="time-badge">⏱ ${fmtDuration(tMs)}</span>
+            ${badgeHtml}
+          </div>
+        </div>
+        <div class="solution-question">${esc(q.q)}</div>
+        <div>${optsHtml}</div>
+        <div class="${expClass}">
+          ${wrongCallout}
+          <h6>${expTitle}</h6>
+          <div class="solution-explanation-content">${esc(q.exp || 'સમજૂતી ઉપલબ્ધ નથી.')}</div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+initHome();
+</script>
+</body>
+</html>
