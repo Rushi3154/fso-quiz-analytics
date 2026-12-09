@@ -10,6 +10,53 @@ const {
 const router = express.Router();
 router.use(requireAuth);
 
+function isDeadlockError(err) {
+  const msg = String(err?.message || '');
+  return err?.code === 'P2034' || msg.includes('40P01') || msg.includes('deadlock detected');
+}
+
+async function withDeadlockRetry(fn, maxAttempts = 4) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (isDeadlockError(err) && attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, 40 * attempt + Math.floor(Math.random() * 40)));
+        continue;
+      }
+      throw err;
+    }
+  }
+}
+
+function buildSortedResponseUpdates(responses) {
+  if (!Array.isArray(responses)) return [];
+  const byQId = new Map();
+  for (const r of responses) {
+    if (!r || !r.questionId) continue;
+    const qId = Number(r.questionId);
+    const data = {};
+    if (r.selectedOption !== undefined) {
+      data.selected_option = r.selectedOption === null ? null : Number(r.selectedOption);
+    }
+    if (Number.isFinite(Number(r.timeSpentSeconds))) {
+      data.time_spent_seconds = Math.max(0, Math.round(Number(r.timeSpentSeconds)));
+    }
+    if (typeof r.isBookmarked === 'boolean') {
+      data.is_bookmarked = r.isBookmarked;
+    }
+    if (typeof r.isMarkedReview === 'boolean') {
+      data.is_marked_review = r.isMarkedReview;
+    }
+    if (Object.keys(data).length > 0) {
+      byQId.set(qId, { ...(byQId.get(qId) || {}), ...data });
+    }
+  }
+  return Array.from(byQId.entries())
+    .sort((a, b) => a[0] - b[0])
+    .map(([questionId, data]) => ({ questionId, data }));
+}
+
 function shuffleArray(arr) {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -315,38 +362,30 @@ router.patch('/:id/progress', async (req, res) => {
     }
 
     const { totalTimeSeconds, responses } = req.body || {};
+    const sortedUpdates = buildSortedResponseUpdates(responses);
 
-    await prisma.$transaction(async (tx) => {
+    await withDeadlockRetry(async () => {
+      const ops = [];
       if (Number.isFinite(Number(totalTimeSeconds))) {
-        await tx.attempt.update({
-          where: { id: attemptId },
-          data: { total_time_seconds: Math.max(0, Math.round(Number(totalTimeSeconds))) },
-        });
+        ops.push(
+          prisma.attempt.update({
+            where: { id: attemptId },
+            data: { total_time_seconds: Math.max(0, Math.round(Number(totalTimeSeconds))) },
+          })
+        );
       }
 
-      if (Array.isArray(responses)) {
-        for (const r of responses) {
-          if (!r || !r.questionId) continue;
-          const data = {};
-          if (r.selectedOption !== undefined) {
-            data.selected_option = r.selectedOption === null ? null : Number(r.selectedOption);
-          }
-          if (Number.isFinite(Number(r.timeSpentSeconds))) {
-            data.time_spent_seconds = Math.max(0, Math.round(Number(r.timeSpentSeconds)));
-          }
-          if (typeof r.isBookmarked === 'boolean') {
-            data.is_bookmarked = r.isBookmarked;
-          }
-          if (typeof r.isMarkedReview === 'boolean') {
-            data.is_marked_review = r.isMarkedReview;
-          }
-          if (Object.keys(data).length > 0) {
-            await tx.attemptResponse.updateMany({
-              where: { attempt_id: attemptId, question_id: Number(r.questionId) },
-              data,
-            });
-          }
-        }
+      for (const item of sortedUpdates) {
+        ops.push(
+          prisma.attemptResponse.updateMany({
+            where: { attempt_id: attemptId, question_id: item.questionId },
+            data: item.data,
+          })
+        );
+      }
+
+      if (ops.length > 0) {
+        await prisma.$transaction(ops);
       }
     });
 
@@ -441,70 +480,76 @@ router.post('/:id/submit', async (req, res) => {
     }
 
     const { totalTimeSeconds, responses: finalResponses } = req.body || {};
+    const sortedUpdates = buildSortedResponseUpdates(finalResponses);
 
-    const completedAttempt = await prisma.$transaction(async (tx) => {
-      if (Array.isArray(finalResponses)) {
-        for (const r of finalResponses) {
-          if (!r || !r.questionId) continue;
-          const data = {};
-          if (r.selectedOption !== undefined) {
-            data.selected_option = r.selectedOption === null ? null : Number(r.selectedOption);
-          }
-          if (Number.isFinite(Number(r.timeSpentSeconds))) {
-            data.time_spent_seconds = Math.max(0, Math.round(Number(r.timeSpentSeconds)));
-          }
-          if (typeof r.isBookmarked === 'boolean') {
-            data.is_bookmarked = r.isBookmarked;
-          }
-          if (typeof r.isMarkedReview === 'boolean') {
-            data.is_marked_review = r.isMarkedReview;
-          }
-          if (Object.keys(data).length > 0) {
-            await tx.attemptResponse.updateMany({
-              where: { attempt_id: attemptId, question_id: Number(r.questionId) },
-              data,
-            });
-          }
+    const completedAttempt = await withDeadlockRetry(() =>
+      prisma.$transaction(async (tx) => {
+        for (const item of sortedUpdates) {
+          await tx.attemptResponse.updateMany({
+            where: { attempt_id: attemptId, question_id: item.questionId },
+            data: item.data,
+          });
         }
-      }
 
-      const allResponses = await tx.attemptResponse.findMany({
-        where: { attempt_id: attemptId },
-        include: { question: true },
-        orderBy: { order_index: 'asc' },
-      });
-
-      const metrics = computeAttemptMetrics(
-        allResponses,
-        attempt.positive_marks,
-        attempt.negative_marks
-      );
-
-      for (const item of metrics.evaluated) {
-        await tx.attemptResponse.update({
-          where: { id: item.id },
-          data: { is_correct: item.is_correct },
+        const allResponses = await tx.attemptResponse.findMany({
+          where: { attempt_id: attemptId },
+          include: { question: true },
+          orderBy: { order_index: 'asc' },
         });
-      }
 
-      const finalTotalTime = Number.isFinite(Number(totalTimeSeconds))
-        ? Math.max(metrics.total_time_seconds, Math.round(Number(totalTimeSeconds)))
-        : metrics.total_time_seconds;
+        const metrics = computeAttemptMetrics(
+          allResponses,
+          attempt.positive_marks,
+          attempt.negative_marks
+        );
 
-      return tx.attempt.update({
-        where: { id: attemptId },
-        data: {
-          completed_at: new Date(),
-          total_score: metrics.total_score,
-          max_score: metrics.max_score,
-          accuracy_percentage: metrics.accuracy_percentage,
-          total_time_seconds: finalTotalTime,
-          correct_count: metrics.correct_count,
-          incorrect_count: metrics.incorrect_count,
-          skipped_count: metrics.skipped_count,
-        },
-      });
-    });
+        const trueIds = [];
+        const falseIds = [];
+        const nullIds = [];
+        for (const item of metrics.evaluated) {
+          if (item.is_correct === true) trueIds.push(item.id);
+          else if (item.is_correct === false) falseIds.push(item.id);
+          else nullIds.push(item.id);
+        }
+
+        if (trueIds.length > 0) {
+          await tx.attemptResponse.updateMany({
+            where: { id: { in: trueIds } },
+            data: { is_correct: true },
+          });
+        }
+        if (falseIds.length > 0) {
+          await tx.attemptResponse.updateMany({
+            where: { id: { in: falseIds } },
+            data: { is_correct: false },
+          });
+        }
+        if (nullIds.length > 0) {
+          await tx.attemptResponse.updateMany({
+            where: { id: { in: nullIds } },
+            data: { is_correct: null },
+          });
+        }
+
+        const finalTotalTime = Number.isFinite(Number(totalTimeSeconds))
+          ? Math.max(metrics.total_time_seconds, Math.round(Number(totalTimeSeconds)))
+          : metrics.total_time_seconds;
+
+        return tx.attempt.update({
+          where: { id: attemptId },
+          data: {
+            completed_at: new Date(),
+            total_score: metrics.total_score,
+            max_score: metrics.max_score,
+            accuracy_percentage: metrics.accuracy_percentage,
+            total_time_seconds: finalTotalTime,
+            correct_count: metrics.correct_count,
+            incorrect_count: metrics.incorrect_count,
+            skipped_count: metrics.skipped_count,
+          },
+        });
+      })
+    );
 
     res.json({ attempt: completedAttempt });
   } catch (err) {

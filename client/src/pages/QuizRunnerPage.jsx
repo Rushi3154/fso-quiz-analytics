@@ -35,6 +35,8 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
   const dirtyIdsRef = useRef(new Set());
   const submittedRef = useRef(false);
   const advanceTimerRef = useRef(null);
+  const saveInFlightRef = useRef(false);
+  const pendingSaveRef = useRef(false);
 
   useEffect(() => {
     responsesRef.current = responses;
@@ -83,6 +85,11 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
   const flushAutoSave = useCallback(
     async (keepalive = false) => {
       if (!attempt || attempt.completed_at || submittedRef.current) return;
+      if (!keepalive && saveInFlightRef.current) {
+        pendingSaveRef.current = true;
+        return;
+      }
+
       const currentResp = responsesRef.current[currentIndexRef.current];
       const idsToSave = new Set(dirtyIdsRef.current);
       if (currentResp) idsToSave.add(currentResp.question_id);
@@ -99,9 +106,10 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
 
       if (payloadResponses.length === 0 && !keepalive) return;
 
+      saveInFlightRef.current = true;
       setSaveState('Saving…');
       try {
-        await fetch(`/api/attempts/${attempt.id}/progress`, {
+        const res = await fetch(`/api/attempts/${attempt.id}/progress`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
@@ -111,10 +119,20 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
             responses: payloadResponses,
           }),
         });
-        dirtyIdsRef.current.clear();
-        setSaveState('Saved');
+        if (res.ok) {
+          idsToSave.forEach((qid) => dirtyIdsRef.current.delete(qid));
+          setSaveState('Saved');
+        } else {
+          setSaveState('Retrying…');
+        }
       } catch {
         setSaveState('Offline');
+      } finally {
+        saveInFlightRef.current = false;
+        if (pendingSaveRef.current && !submittedRef.current) {
+          pendingSaveRef.current = false;
+          flushAutoSave(false);
+        }
       }
     },
     [attempt]
