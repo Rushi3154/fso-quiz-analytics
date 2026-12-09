@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "concurrently -n API,WEB -c cyan,magenta \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
-    "dev:local": "npx --prefix server prisma generate && npm run dev",
+    "dev:local": "npx --prefix server prisma generate --schema=server/prisma/schema.prisma && npm run dev",
     "build": "npm run build --prefix client",
     "start": "NODE_ENV=production node server/src/index.js",
     "seed": "node scripts/import-legacy-quiz.js",
