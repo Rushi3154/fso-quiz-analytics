@@ -356,7 +356,8 @@ router.get('/dashboard', async (req, res) => {
 // Mistake Bank: incorrect, bookmarked, and revisioned (cleared) questions across attempts
 router.get('/mistakes', async (req, res) => {
   try {
-    const { subject, topic, quizId, type = 'all' } = req.query;
+    const { subject, topic, quizId, type = 'all', summary } = req.query;
+    const isSummary = summary === '1' || summary === 'true';
 
     // 1. Find all question IDs the user ever got wrong or bookmarked in completed attempts
     const flaggedRows = await prisma.attemptResponse.findMany({
@@ -373,16 +374,20 @@ router.get('/mistakes', async (req, res) => {
 
     const flaggedIds = flaggedRows.map((r) => r.question_id);
     if (flaggedIds.length === 0) {
-      return res.json({
-        items: [],
-        subjects: [],
-        topics: [],
-        topicBreakdown: [],
-        counts: { active: 0, incorrect: 0, bookmarked: 0, revised: 0 },
-      });
+      return res.json(
+        isSummary
+          ? { questionIds: [], counts: { active: 0, incorrect: 0, due: 0, halfRevised: 0, bookmarked: 0, revised: 0 } }
+          : {
+              items: [],
+              subjects: [],
+              topics: [],
+              topicBreakdown: [],
+              counts: { active: 0, incorrect: 0, due: 0, halfRevised: 0, bookmarked: 0, revised: 0 },
+            }
+      );
     }
 
-    // 2. Load full chronological history for those questions so we know if a mistake was later revised (answered correctly)
+    // 2. Load lightweight chronological history WITHOUT duplicating giant question text/base64 images
     const responses = await prisma.attemptResponse.findMany({
       where: {
         question_id: { in: flaggedIds },
@@ -392,7 +397,12 @@ router.get('/mistakes', async (req, res) => {
         },
       },
       orderBy: [{ attempt: { completed_at: 'asc' } }, { id: 'asc' }],
-      include: {
+      select: {
+        id: true,
+        question_id: true,
+        selected_option: true,
+        is_correct: true,
+        is_bookmarked: true,
         attempt: {
           select: {
             id: true,
@@ -401,31 +411,48 @@ router.get('/mistakes', async (req, res) => {
             quiz: { select: { id: true, title: true } },
           },
         },
-        question: true,
       },
     });
 
+    // Only fetch full question rows once per unique question_id (and skip completely for summary=1)
+    let questionsById = new Map();
+    if (!isSummary) {
+      const qRows = await prisma.question.findMany({
+        where: { id: { in: flaggedIds } },
+      });
+      questionsById = new Map(qRows.map((q) => [q.id, q]));
+    }
+
     const byQuestion = new Map();
     for (const r of responses) {
-      const q = r.question;
-      if (!q) continue;
-      if (quizId && quizId !== 'ALL' && q.quiz_id !== Number(quizId)) continue;
+      const qId = r.question_id;
+      const q = isSummary ? null : questionsById.get(qId);
+      if (!isSummary && !q) continue;
+      if (!isSummary && quizId && quizId !== 'ALL' && q.quiz_id !== Number(quizId)) continue;
 
-      if (!byQuestion.has(q.id)) {
-        byQuestion.set(q.id, {
-          question_id: q.id,
-          quiz_id: q.quiz_id,
-          quiz_title: r.attempt.quiz?.title || 'Quiz',
-          subject: q.subject || 'General',
-          topic: q.topic || 'General',
-          difficulty: q.difficulty,
-          question_text: q.question_text,
-          options: q.options,
-          correct_options: parseCorrectOptions(q.correct_option),
-          explanation: q.explanation,
-          question_image: q.question_image,
-          explanation_image: q.explanation_image,
-          exam_tag: q.exam_tag,
+      if (!byQuestion.has(qId)) {
+        byQuestion.set(qId, {
+          question_id: qId,
+          ...(q
+            ? {
+                quiz_id: q.quiz_id,
+                quiz_title: r.attempt.quiz?.title || 'Quiz',
+                subject: q.subject || 'General',
+                topic: q.topic || 'General',
+                difficulty: q.difficulty,
+                question_text: q.question_text,
+                options: q.options,
+                correct_options: parseCorrectOptions(q.correct_option),
+                explanation: q.explanation,
+                question_image: q.question_image,
+                explanation_image: q.explanation_image,
+                exam_tag: q.exam_tag,
+              }
+            : {
+                quiz_title: r.attempt.quiz?.title || 'Quiz',
+                subject: 'General',
+                topic: 'General',
+              }),
           last_attempt_id: r.attempt.id,
           last_selected_option: r.selected_option,
           last_wrong_option: null,
@@ -443,7 +470,7 @@ router.get('/mistakes', async (req, res) => {
         });
       }
 
-      const entry = byQuestion.get(q.id);
+      const entry = byQuestion.get(qId);
       const isMistakeDrill =
         String(r.attempt.quiz?.title || '').toLowerCase().includes('mistake') ||
         String(r.attempt.subject_filter || '').toLowerCase().includes('mistake');
@@ -526,6 +553,13 @@ router.get('/mistakes', async (req, res) => {
     };
 
     const typeItems = allItems.filter(matchesType);
+
+    if (isSummary) {
+      return res.json({
+        counts,
+        questionIds: typeItems.map((i) => i.question_id),
+      });
+    }
     const subjects = [...new Set(typeItems.map((i) => i.subject))].sort();
 
     const subjectFiltered =

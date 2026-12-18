@@ -62,7 +62,7 @@ export default function QuizLibraryPage({ onAttemptChanged }) {
   const [quizzes, setQuizzes] = useState([]);
   const [completedAttempts, setCompletedAttempts] = useState([]);
   const [mistakeCounts, setMistakeCounts] = useState({ active: 0, incorrect: 0, revised: 0 });
-  const [mistakeItems, setMistakeItems] = useState([]);
+  const [mistakeIds, setMistakeIds] = useState([]);
   const [examDate, setExamDate] = useState('');
   const [dailyGoal, setDailyGoal] = useState(() => {
     try {
@@ -83,23 +83,28 @@ export default function QuizLibraryPage({ onAttemptChanged }) {
   const loadQuizzes = async () => {
     setLoading(true);
     try {
-      const [quizRes, attemptsRes, mistakesRes, trackerRes] = await Promise.all([
-        apiFetch('/api/quizzes'),
-        apiFetch('/api/attempts?status=completed').catch(() => ({ attempts: [] })),
-        apiFetch('/api/analytics/mistakes?type=incorrect').catch(() => ({
-          items: [],
-          counts: { active: 0, incorrect: 0, revised: 0 },
-        })),
-        apiFetch('/api/fso-tracker').catch(() => ({ state: null })),
-      ]);
+      // Load quizzes first so cards appear immediately without waiting on dashboard widgets
+      const quizRes = await apiFetch('/api/quizzes');
       setQuizzes(quizRes.quizzes || []);
-      setCompletedAttempts(attemptsRes.attempts || []);
-      setMistakeItems(mistakesRes.items || []);
-      setMistakeCounts(mistakesRes.counts || { active: 0, incorrect: 0, revised: 0 });
-      setExamDate(trackerRes?.state?.settings?.examDate || '');
     } finally {
       setLoading(false);
     }
+
+    // Load dashboard widgets asynchronously using lightweight endpoints
+    apiFetch('/api/attempts?status=completed')
+      .then((res) => setCompletedAttempts(res.attempts || []))
+      .catch(() => {});
+
+    apiFetch('/api/analytics/mistakes?type=incorrect&summary=1')
+      .then((res) => {
+        setMistakeIds(res.questionIds || []);
+        setMistakeCounts(res.counts || { active: 0, incorrect: 0, revised: 0 });
+      })
+      .catch(() => {});
+
+    apiFetch('/api/fso-tracker?lite=1')
+      .then((res) => setExamDate(res?.state?.settings?.examDate || ''))
+      .catch(() => {});
   };
 
   useEffect(() => {
@@ -135,17 +140,17 @@ export default function QuizLibraryPage({ onAttemptChanged }) {
   };
 
   const handleQuickWeakPractice = async () => {
-    if (mistakeItems.length === 0) return;
+    if (mistakeIds.length === 0) return;
     setLaunchingWeak(true);
     try {
       const res = await apiFetch('/api/attempts', {
         method: 'POST',
         body: JSON.stringify({
-          questionIds: mistakeItems.map((i) => i.question_id),
+          questionIds: mistakeIds,
           customTitle: '[Drill] Mistake Bank — Weakest 20',
           mode: 'practice',
           shuffle: true,
-          limit: Math.min(20, mistakeItems.length),
+          limit: Math.min(20, mistakeIds.length),
         }),
       });
       onAttemptChanged?.();
@@ -321,16 +326,16 @@ export default function QuizLibraryPage({ onAttemptChanged }) {
             </div>
             <button
               type="button"
-              disabled={mistakeItems.length === 0 || launchingWeak}
+              disabled={mistakeIds.length === 0 || launchingWeak}
               onClick={handleQuickWeakPractice}
               className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
             >
               <Shuffle className="h-3.5 w-3.5" />
               {launchingWeak
                 ? 'Starting Drill…'
-                : mistakeItems.length === 0
+                : mistakeIds.length === 0
                 ? 'All Caught Up!'
-                : `Practice Weakest ${Math.min(20, mistakeItems.length)} Questions`}
+                : `Practice Weakest ${Math.min(20, mistakeIds.length)} Questions`}
             </button>
           </div>
         </div>

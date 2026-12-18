@@ -13,41 +13,59 @@ const upload = multer({
 
 router.use(requireAuth);
 
+// Short-lived in-memory cache for quiz catalog + 12k-row subject groupBy
+const CATALOG_TTL_MS = 2 * 60 * 1000;
+let catalogCache = { data: null, expiresAt: 0 };
+
+function invalidateCatalogCache() {
+  catalogCache = { data: null, expiresAt: 0 };
+}
+
+async function getQuizCatalog() {
+  const now = Date.now();
+  if (catalogCache.data && now < catalogCache.expiresAt) {
+    return catalogCache.data;
+  }
+  const [quizzes, subjectGroups] = await Promise.all([
+    prisma.quiz.findMany({
+      orderBy: { created_at: 'desc' },
+      include: { _count: { select: { questions: true } } },
+    }),
+    prisma.question.groupBy({
+      by: ['quiz_id', 'subject'],
+      _count: { id: true },
+    }),
+  ]);
+  const subjectsByQuiz = new Map();
+  for (const row of subjectGroups) {
+    if (!subjectsByQuiz.has(row.quiz_id)) subjectsByQuiz.set(row.quiz_id, []);
+    subjectsByQuiz.get(row.quiz_id).push({
+      subject: row.subject,
+      count: row._count.id,
+    });
+  }
+  const data = { quizzes, subjectsByQuiz };
+  catalogCache = { data, expiresAt: now + CATALOG_TTL_MS };
+  return data;
+}
+
 // List all quizzes with question & subject summaries
 router.get('/', async (req, res) => {
   try {
-    const quizzes = await prisma.quiz.findMany({
-      orderBy: { created_at: 'desc' },
-      include: {
-        _count: { select: { questions: true } },
-      },
-    });
-
-    const subjectGroups = await prisma.question.groupBy({
-      by: ['quiz_id', 'subject'],
-      _count: { id: true },
-    });
-
-    const userAttempts = await prisma.attempt.findMany({
-      where: { user_id: req.user.id, completed_at: { not: null } },
-      orderBy: { completed_at: 'desc' },
-      select: {
-        quiz_id: true,
-        accuracy_percentage: true,
-        total_score: true,
-        max_score: true,
-        completed_at: true,
-      },
-    });
-
-    const subjectsByQuiz = new Map();
-    for (const row of subjectGroups) {
-      if (!subjectsByQuiz.has(row.quiz_id)) subjectsByQuiz.set(row.quiz_id, []);
-      subjectsByQuiz.get(row.quiz_id).push({
-        subject: row.subject,
-        count: row._count.id,
-      });
-    }
+    const [{ quizzes, subjectsByQuiz }, userAttempts] = await Promise.all([
+      getQuizCatalog(),
+      prisma.attempt.findMany({
+        where: { user_id: req.user.id, completed_at: { not: null } },
+        orderBy: { completed_at: 'desc' },
+        select: {
+          quiz_id: true,
+          accuracy_percentage: true,
+          total_score: true,
+          max_score: true,
+          completed_at: true,
+        },
+      }),
+    ]);
 
     const attemptsByQuiz = new Map();
     for (const att of userAttempts) {
@@ -295,6 +313,7 @@ router.post('/', async (req, res) => {
       include: { _count: { select: { questions: true } } },
     });
 
+    invalidateCatalogCache();
     res.status(201).json({ quiz: fullQuiz });
   } catch (err) {
     console.error('Create quiz error:', err);
@@ -331,6 +350,7 @@ router.post('/:id/questions', async (req, res) => {
       },
     });
 
+    invalidateCatalogCache();
     res.status(201).json({ question });
   } catch (err) {
     console.error('Add question error:', err);
@@ -398,6 +418,7 @@ router.post('/import', upload.single('file'), async (req, res) => {
       await prisma.question.createMany({ data: chunk });
     }
 
+    invalidateCatalogCache();
     res.status(201).json({
       quiz,
       importedCount: parsed.questions.length,
@@ -440,6 +461,7 @@ router.patch('/questions/bulk', async (req, res) => {
     }
 
     const result = await prisma.question.updateMany({ where, data });
+    invalidateCatalogCache();
     res.json({ updatedCount: result.count });
   } catch (err) {
     console.error('Bulk update error:', err);
@@ -451,6 +473,7 @@ router.delete('/:id', async (req, res) => {
   try {
     const id = Number(req.params.id);
     await prisma.quiz.delete({ where: { id } });
+    invalidateCatalogCache();
     res.json({ ok: true });
   } catch (err) {
     console.error('Delete quiz error:', err);

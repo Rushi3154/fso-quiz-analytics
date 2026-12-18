@@ -80,8 +80,28 @@ function normalizeTrackerPayload(raw, fallbackUsername = '') {
   };
 }
 
+// Short-lived cache for static quiz + 12k-row subject groupBy
+const TRACKER_META_TTL_MS = 2 * 60 * 1000;
+let trackerMetaCache = { data: null, expiresAt: 0 };
+
+async function getTrackerQuizMeta() {
+  const now = Date.now();
+  if (trackerMetaCache.data && now < trackerMetaCache.expiresAt) {
+    return trackerMetaCache.data;
+  }
+  const [quizzes, subjectGroups] = await Promise.all([
+    prisma.quiz.findMany({ select: { id: true, title: true } }),
+    prisma.question.groupBy({ by: ['quiz_id', 'subject'], _count: { id: true } }),
+  ]);
+  const data = { quizzes, subjectGroups };
+  trackerMetaCache = { data, expiresAt: now + TRACKER_META_TTL_MS };
+  return data;
+}
+
 router.get('/', async (req, res) => {
   try {
+    const isLite = req.query.lite === '1' || req.query.lite === 'true';
+
     let record = await prisma.fsoTrackerState.findUnique({
       where: { user_id: req.user.id },
     });
@@ -93,10 +113,16 @@ router.get('/', async (req, res) => {
       });
     }
 
+    if (isLite) {
+      return res.json({
+        state: record.data,
+        updatedAt: record.updated_at,
+      });
+    }
+
     // Map FSO syllabus units to quizzes and user analytics
-    const [quizzes, subjectGroups, userResponses] = await Promise.all([
-      prisma.quiz.findMany({ select: { id: true, title: true } }),
-      prisma.question.groupBy({ by: ['quiz_id', 'subject'], _count: { id: true } }),
+    const [{ quizzes, subjectGroups }, userResponses] = await Promise.all([
+      getTrackerQuizMeta(),
       prisma.attemptResponse.findMany({
         where: {
           attempt: { user_id: req.user.id, completed_at: { not: null } },
