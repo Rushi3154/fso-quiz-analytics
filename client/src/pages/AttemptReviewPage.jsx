@@ -10,14 +10,20 @@ import {
   Printer,
   BarChart3,
   Shuffle,
+  HelpCircle,
+  AlertOctagon,
 } from 'lucide-react';
 import { apiFetch, formatDuration, OPTION_LETTERS } from '../lib/api';
+import { PersonalNoteBox, ReportErrorModal } from '../components/QuestionHelpers';
 
 export default function AttemptReviewPage({ onAttemptChanged }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [attempt, setAttempt] = useState(null);
-  const [filter, setFilter] = useState('all'); // 'all' | 'incorrect' | 'correct' | 'skipped' | 'bookmarked'
+  const [guessIds, setGuessIds] = useState(() => new Set());
+  const [notes, setNotes] = useState({});
+  const [reportingQ, setReportingQ] = useState(null);
+  const [filter, setFilter] = useState('all'); // 'all' | 'incorrect' | 'correct' | 'skipped' | 'bookmarked' | 'guess'
   const [subjectFilter, setSubjectFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [launchingRetry, setLaunchingRetry] = useState(false);
@@ -25,8 +31,14 @@ export default function AttemptReviewPage({ onAttemptChanged }) {
   useEffect(() => {
     (async () => {
       try {
-        const data = await apiFetch(`/api/attempts/${id}`);
+        const [data, guessRes, noteRes] = await Promise.all([
+          apiFetch(`/api/attempts/${id}`),
+          apiFetch(`/api/extras/guesses/${id}`).catch(() => ({ questionIds: [] })),
+          apiFetch('/api/extras/notes').catch(() => ({ notes: {} })),
+        ]);
         setAttempt(data.attempt);
+        setGuessIds(new Set((guessRes.questionIds || []).map(Number)));
+        setNotes(noteRes.notes || {});
       } finally {
         setLoading(false);
       }
@@ -46,9 +58,10 @@ export default function AttemptReviewPage({ onAttemptChanged }) {
       if (filter === 'incorrect') return r.is_correct === false;
       if (filter === 'skipped') return r.selected_option === null;
       if (filter === 'bookmarked') return r.is_bookmarked;
+      if (filter === 'guess') return guessIds.has(r.question_id);
       return true;
     });
-  }, [attempt, filter, subjectFilter]);
+  }, [attempt, filter, subjectFilter, guessIds]);
 
   const toggleBookmark = async (resp) => {
     const nextVal = !resp.is_bookmarked;
@@ -205,6 +218,7 @@ export default function AttemptReviewPage({ onAttemptChanged }) {
             ['correct', 'Correct'],
             ['skipped', 'Skipped'],
             ['bookmarked', 'Bookmarked'],
+            ...(guessIds.size > 0 ? [['guess', `50/50 Guess (${guessIds.size})`]] : []),
           ].map(([key, label]) => (
             <button
               key={key}
@@ -269,6 +283,12 @@ export default function AttemptReviewPage({ onAttemptChanged }) {
                     <Clock className="h-3.5 w-3.5" /> {resp.time_spent_seconds}s
                   </span>
 
+                  {guessIds.has(resp.question_id) && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-semibold text-purple-700 dark:bg-purple-950/60 dark:text-purple-300">
+                      <HelpCircle className="h-3.5 w-3.5" /> 50/50 Guess
+                    </span>
+                  )}
+
                   {status === 'correct' && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                       <CheckCircle2 className="h-3.5 w-3.5" /> Correct
@@ -296,6 +316,15 @@ export default function AttemptReviewPage({ onAttemptChanged }) {
                     title="Toggle Bookmark for Mistake Bank"
                   >
                     <Bookmark className="h-3.5 w-3.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setReportingQ(q)}
+                    title="Report typo or wrong answer key"
+                    className="no-print rounded-lg border border-slate-200 p-1.5 text-slate-400 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700"
+                  >
+                    <AlertOctagon className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
@@ -358,10 +387,27 @@ export default function AttemptReviewPage({ onAttemptChanged }) {
                   )}
                 </div>
               )}
+
+              <PersonalNoteBox
+                questionId={resp.question_id}
+                initialNote={notes[String(resp.question_id)] || ''}
+                onSaved={(qId, val) =>
+                  setNotes((prev) => {
+                    const next = { ...prev };
+                    if (val) next[qId] = val;
+                    else delete next[qId];
+                    return next;
+                  })
+                }
+              />
             </article>
           );
         })}
       </div>
+
+      {reportingQ && (
+        <ReportErrorModal question={reportingQ} onClose={() => setReportingQ(null)} />
+      )}
     </div>
   );
 }

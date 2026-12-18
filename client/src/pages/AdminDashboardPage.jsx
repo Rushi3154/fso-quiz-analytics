@@ -19,8 +19,10 @@ import {
   X,
   PlayCircle,
   Info,
+  AlertOctagon,
+  CheckCircle2,
 } from 'lucide-react';
-import { apiFetch, formatDuration } from '../lib/api';
+import { apiFetch, formatDuration, OPTION_LETTERS } from '../lib/api';
 
 function formatDate(val) {
   if (!val) return '—';
@@ -64,6 +66,7 @@ export default function AdminDashboardPage() {
   const [attempts, setAttempts] = useState([]);
   const [trackers, setTrackers] = useState([]);
   const [quizzes, setQuizzes] = useState([]);
+  const [errata, setErrata] = useState([]);
 
   const [attemptUserFilter, setAttemptUserFilter] = useState('ALL');
   const [attemptStatusFilter, setAttemptStatusFilter] = useState('ALL');
@@ -78,6 +81,7 @@ export default function AdminDashboardPage() {
   const [userModal, setUserModal] = useState(null); // { mode: 'create'|'edit', id?, username, email, password, isAdmin? }
   const [attemptModal, setAttemptModal] = useState(null);
   const [quizModal, setQuizModal] = useState(null);
+  const [questionModal, setQuestionModal] = useState(null);
   const [modalSaving, setModalSaving] = useState(false);
   const [modalError, setModalError] = useState('');
 
@@ -90,17 +94,19 @@ export default function AdminDashboardPage() {
     setLoading(true);
     setError('');
     try {
-      const [overviewRes, attemptsRes, trackersRes, quizzesRes] = await Promise.all([
+      const [overviewRes, attemptsRes, trackersRes, quizzesRes, errataRes] = await Promise.all([
         apiFetch('/api/admin/overview'),
         apiFetch('/api/admin/attempts'),
         apiFetch('/api/admin/trackers'),
         apiFetch('/api/admin/quizzes'),
+        apiFetch('/api/admin/errata').catch(() => ({ reports: [] })),
       ]);
       setSummary(overviewRes.summary);
       setUsers(overviewRes.users || []);
       setAttempts(attemptsRes.attempts || []);
       setTrackers(trackersRes.trackers || []);
       setQuizzes(quizzesRes.quizzes || []);
+      setErrata(errataRes.reports || []);
     } catch (err) {
       setError(err.message || 'Failed to load admin records.');
     } finally {
@@ -375,6 +381,78 @@ export default function AdminDashboardPage() {
     }
   };
 
+  // ---------- ERRATA & QUESTION EDIT ACTIONS ----------
+  const handleUpdateErrataStatus = async (rep, status) => {
+    try {
+      await apiFetch(`/api/admin/errata/${rep.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ reporterUserId: rep.reporter_user_id, status }),
+      });
+      showNotice(`Marked report as ${status}.`);
+      await loadAll();
+    } catch (err) {
+      alert(err.message || 'Failed to update report.');
+    }
+  };
+
+  const handleDeleteErrata = async (rep) => {
+    if (!window.confirm('Delete this error report?')) return;
+    try {
+      await apiFetch(`/api/admin/errata/${rep.id}?reporterUserId=${rep.reporter_user_id}`, {
+        method: 'DELETE',
+      });
+      showNotice('Error report deleted.');
+      await loadAll();
+    } catch (err) {
+      alert(err.message || 'Failed to delete report.');
+    }
+  };
+
+  const openEditQuestion = async (questionId) => {
+    setModalError('');
+    try {
+      const res = await apiFetch(`/api/admin/questions/${questionId}`);
+      const q = res.question;
+      setQuestionModal({
+        id: q.id,
+        question_text: q.question_text || '',
+        options: Array.isArray(q.options) ? [...q.options] : [],
+        correct_option: String(q.correct_option ?? '0'),
+        explanation: q.explanation || '',
+        subject: q.subject || '',
+        topic: q.topic || '',
+      });
+    } catch (err) {
+      alert(err.message || 'Failed to load question.');
+    }
+  };
+
+  const handleSaveQuestion = async (e) => {
+    e.preventDefault();
+    if (!questionModal) return;
+    setModalSaving(true);
+    setModalError('');
+    try {
+      await apiFetch(`/api/admin/questions/${questionModal.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          question_text: questionModal.question_text,
+          options: questionModal.options,
+          correct_option: Number(questionModal.correct_option.split(',')[0] || 0),
+          explanation: questionModal.explanation,
+          subject: questionModal.subject,
+          topic: questionModal.topic,
+        }),
+      });
+      setQuestionModal(null);
+      showNotice(`Updated Question #${questionModal.id}.`);
+    } catch (err) {
+      setModalError(err.message || 'Failed to update question.');
+    } finally {
+      setModalSaving(false);
+    }
+  };
+
   // ---------- FILTERS ----------
   const filteredAttempts = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -416,11 +494,18 @@ export default function AdminDashboardPage() {
     );
   }, [quizzes, searchTerm]);
 
+  const openErrataCount = errata.filter((r) => r.status === 'open').length;
+
   const tabs = [
     { id: 'users', label: `Users (${users.length})`, icon: Users },
     { id: 'attempts', label: `All Attempts (${attempts.length})`, icon: History },
     { id: 'trackers', label: `FSO Trackers (${trackers.length})`, icon: ClipboardCheck },
     { id: 'quizzes', label: `Quizzes (${quizzes.length})`, icon: BookOpen },
+    {
+      id: 'errata',
+      label: `Errata (${openErrataCount > 0 ? `${openErrataCount} open` : errata.length})`,
+      icon: AlertOctagon,
+    },
   ];
 
   return (
@@ -875,6 +960,89 @@ export default function AdminDashboardPage() {
               </div>
             )}
           </div>
+        ) : tab === 'errata' ? (
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {errata.map((rep) => (
+              <div key={`${rep.reporter_user_id}-${rep.id}`} className="p-4 text-xs">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                          rep.status === 'open'
+                            ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+                            : rep.status === 'resolved'
+                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                            : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                        }`}
+                      >
+                        {rep.status}
+                      </span>
+                      <span className="font-bold text-slate-900 dark:text-white">
+                        {rep.reason}
+                      </span>
+                      <span className="text-slate-500">
+                        · Q#{rep.question_id} ({rep.quiz_title})
+                      </span>
+                      <span className="text-slate-500">
+                        · by <strong>{rep.reporter_username}</strong>
+                      </span>
+                    </div>
+                    <div className="text-slate-600 dark:text-slate-300">
+                      {rep.question_snippet}…
+                    </div>
+                    {rep.details && (
+                      <div className="rounded-lg bg-slate-50 px-2.5 py-1.5 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                        Note: {rep.details}
+                      </div>
+                    )}
+                    <div className="text-[11px] text-slate-400">
+                      {rep.subject} · {rep.topic} · Reported {formatDate(rep.created_at)}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openEditQuestion(rep.question_id)}
+                      className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-slate-700 dark:text-indigo-300"
+                    >
+                      <Pencil className="h-3 w-3" /> Edit Question
+                    </button>
+                    {rep.status !== 'resolved' && (
+                      <button
+                        type="button"
+                        onClick={() => handleUpdateErrataStatus(rep, 'resolved')}
+                        className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 font-semibold text-white hover:bg-emerald-700"
+                      >
+                        <CheckCircle2 className="h-3 w-3" /> Resolve
+                      </button>
+                    )}
+                    {rep.status === 'open' && (
+                      <button
+                        type="button"
+                        onClick={() => handleUpdateErrataStatus(rep, 'dismissed')}
+                        className="rounded-md border border-slate-200 px-2.5 py-1 font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+                      >
+                        Dismiss
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteErrata(rep)}
+                      className="rounded-md border border-slate-200 p-1 text-rose-600 hover:bg-rose-50 dark:border-slate-700"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+            {errata.length === 0 && (
+              <div className="px-4 py-10 text-center text-xs text-slate-500">
+                No question error reports yet.
+              </div>
+            )}
+          </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -1262,6 +1430,106 @@ export default function AdminDashboardPage() {
                 className="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
               >
                 {modalSaving ? 'Saving…' : 'Save Quiz'}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {/* Edit Question Modal (from Errata Reports) */}
+      {questionModal && (
+        <Modal
+          title={`Fix Question #${questionModal.id}`}
+          onClose={() => setQuestionModal(null)}
+        >
+          <form onSubmit={handleSaveQuestion} className="max-h-[75vh] space-y-3 overflow-y-auto pr-1 text-xs">
+            {modalError && (
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300">
+                {modalError}
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="mb-1 block font-semibold">Subject</label>
+                <input
+                  type="text"
+                  value={questionModal.subject}
+                  onChange={(e) => setQuestionModal({ ...questionModal, subject: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-800"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block font-semibold">Topic</label>
+                <input
+                  type="text"
+                  value={questionModal.topic}
+                  onChange={(e) => setQuestionModal({ ...questionModal, topic: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-800"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="mb-1 block font-semibold">Question Text</label>
+              <textarea
+                rows={3}
+                value={questionModal.question_text}
+                onChange={(e) =>
+                  setQuestionModal({ ...questionModal, question_text: e.target.value })
+                }
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="block font-semibold">Options & Correct Answer</label>
+              {questionModal.options.map((opt, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="correct_opt"
+                    checked={String(idx) === String(questionModal.correct_option).split(',')[0]}
+                    onChange={() =>
+                      setQuestionModal({ ...questionModal, correct_option: String(idx) })
+                    }
+                  />
+                  <span className="w-5 font-bold">{OPTION_LETTERS[idx]}</span>
+                  <input
+                    type="text"
+                    value={opt}
+                    onChange={(e) => {
+                      const next = [...questionModal.options];
+                      next[idx] = e.target.value;
+                      setQuestionModal({ ...questionModal, options: next });
+                    }}
+                    className="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 dark:border-slate-700 dark:bg-slate-800"
+                  />
+                </div>
+              ))}
+            </div>
+            <div>
+              <label className="mb-1 block font-semibold">Explanation</label>
+              <textarea
+                rows={3}
+                value={questionModal.explanation}
+                onChange={(e) =>
+                  setQuestionModal({ ...questionModal, explanation: e.target.value })
+                }
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setQuestionModal(null)}
+                className="rounded-lg border border-slate-200 px-3.5 py-2 font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={modalSaving}
+                className="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+              >
+                {modalSaving ? 'Saving…' : 'Save Question'}
               </button>
             </div>
           </form>

@@ -7,6 +7,7 @@ try {
 }
 const prisma = require('../lib/prisma');
 const { requireAuth, requireAdmin, isAdminUser } = require('../lib/auth');
+const { serializeCorrectOption } = require('../lib/scoring');
 
 const router = express.Router();
 router.use(requireAuth, requireAdmin);
@@ -567,6 +568,167 @@ router.delete('/quizzes/:id', async (req, res) => {
   } catch (err) {
     console.error('Admin delete quiz error:', err);
     res.status(500).json({ error: 'Failed to delete quiz.' });
+  }
+});
+
+// Get all errata / question error reports submitted by all users
+router.get('/errata', async (req, res) => {
+  try {
+    const trackers = await prisma.fsoTrackerState.findMany({
+      include: {
+        user: { select: { id: true, username: true, email: true } },
+      },
+    });
+
+    const reports = [];
+    for (const t of trackers) {
+      const list = Array.isArray(t.data?.extras?.errataReports)
+        ? t.data.extras.errataReports
+        : [];
+      for (const r of list) {
+        reports.push({
+          ...r,
+          reporter_user_id: t.user.id,
+          reporter_username: t.user.username,
+        });
+      }
+    }
+
+    // Open reports first, then newest first
+    reports.sort((a, b) => {
+      const rank = (s) => (s === 'open' ? 0 : 1);
+      if (rank(a.status) !== rank(b.status)) return rank(a.status) - rank(b.status);
+      return new Date(b.created_at) - new Date(a.created_at);
+    });
+
+    res.json({ reports });
+  } catch (err) {
+    console.error('Admin errata list error:', err);
+    res.status(500).json({ error: 'Failed to load errata reports.' });
+  }
+});
+
+// Update errata report status / admin note
+router.patch('/errata/:reportId', async (req, res) => {
+  try {
+    const { reportId } = req.params;
+    const { reporterUserId, status, adminNote } = req.body || {};
+    const targetUserId = Number(reporterUserId);
+    if (!Number.isFinite(targetUserId)) {
+      return res.status(400).json({ error: 'reporterUserId is required.' });
+    }
+
+    const record = await prisma.fsoTrackerState.findUnique({
+      where: { user_id: targetUserId },
+    });
+    if (!record || !Array.isArray(record.data?.extras?.errataReports)) {
+      return res.status(404).json({ error: 'Report not found.' });
+    }
+
+    let found = false;
+    const nextReports = record.data.extras.errataReports.map((r) => {
+      if (r.id !== reportId) return r;
+      found = true;
+      const nextStatus =
+        status && ['open', 'resolved', 'dismissed'].includes(status) ? status : r.status;
+      return {
+        ...r,
+        status: nextStatus,
+        admin_note: adminNote !== undefined ? String(adminNote).trim().slice(0, 500) : r.admin_note,
+        resolved_at: nextStatus === 'open' ? null : new Date().toISOString(),
+      };
+    });
+
+    if (!found) {
+      return res.status(404).json({ error: 'Report not found.' });
+    }
+
+    await prisma.fsoTrackerState.update({
+      where: { user_id: targetUserId },
+      data: {
+        data: {
+          ...record.data,
+          extras: { ...record.data.extras, errataReports: nextReports },
+        },
+      },
+    });
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Admin update errata error:', err);
+    res.status(500).json({ error: 'Failed to update errata report.' });
+  }
+});
+
+// Delete an errata report
+router.delete('/errata/:reportId', async (req, res) => {
+  try {
+    const { reportId } = req.params;
+    const targetUserId = Number(req.query.reporterUserId || req.body?.reporterUserId);
+    if (!Number.isFinite(targetUserId)) {
+      return res.status(400).json({ error: 'reporterUserId is required.' });
+    }
+
+    const record = await prisma.fsoTrackerState.findUnique({
+      where: { user_id: targetUserId },
+    });
+    if (!record || !Array.isArray(record.data?.extras?.errataReports)) {
+      return res.status(404).json({ error: 'Report not found.' });
+    }
+
+    const nextReports = record.data.extras.errataReports.filter((r) => r.id !== reportId);
+    await prisma.fsoTrackerState.update({
+      where: { user_id: targetUserId },
+      data: {
+        data: {
+          ...record.data,
+          extras: { ...record.data.extras, errataReports: nextReports },
+        },
+      },
+    });
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Admin delete errata error:', err);
+    res.status(500).json({ error: 'Failed to delete errata report.' });
+  }
+});
+
+// Fetch a single question for quick admin editing
+router.get('/questions/:id', async (req, res) => {
+  try {
+    const q = await prisma.question.findUnique({ where: { id: Number(req.params.id) } });
+    if (!q) return res.status(404).json({ error: 'Question not found.' });
+    res.json({ question: q });
+  } catch (err) {
+    console.error('Admin get question error:', err);
+    res.status(500).json({ error: 'Failed to fetch question.' });
+  }
+});
+
+// Edit a single question's text, options, answer key, or explanation
+router.patch('/questions/:id', async (req, res) => {
+  try {
+    const qId = Number(req.params.id);
+    const body = req.body || {};
+    const data = {};
+
+    if (body.question_text !== undefined) data.question_text = String(body.question_text).trim();
+    if (body.explanation !== undefined) data.explanation = String(body.explanation).trim();
+    if (body.subject !== undefined) data.subject = String(body.subject).trim() || 'General';
+    if (body.topic !== undefined) data.topic = String(body.topic).trim() || 'General';
+    if (Array.isArray(body.options) && body.options.length >= 2) {
+      data.options = body.options.map((o) => String(o));
+    }
+    if (body.correct_option !== undefined) {
+      data.correct_option = serializeCorrectOption(body.correct_option);
+    }
+
+    const updated = await prisma.question.update({ where: { id: qId }, data });
+    res.json({ question: updated });
+  } catch (err) {
+    console.error('Admin update question error:', err);
+    res.status(500).json({ error: 'Failed to update question.' });
   }
 });
 

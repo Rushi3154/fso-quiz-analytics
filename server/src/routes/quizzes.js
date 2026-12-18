@@ -3,7 +3,7 @@ const multer = require('multer');
 const prisma = require('../lib/prisma');
 const { requireAuth } = require('../lib/auth');
 const { parseHtmlQuiz, parseJsonQuiz } = require('../lib/quizParser');
-const { serializeCorrectOption } = require('../lib/scoring');
+const { parseCorrectOptions, serializeCorrectOption } = require('../lib/scoring');
 
 const router = express.Router();
 const upload = multer({
@@ -74,6 +74,70 @@ router.get('/', async (req, res) => {
   } catch (err) {
     console.error('List quizzes error:', err);
     res.status(500).json({ error: 'Failed to load quizzes.' });
+  }
+});
+
+// Global Quick Question Search across all quizzes (Gujarati & English)
+router.get('/search', async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim();
+    const subject = String(req.query.subject || '').trim();
+    const quizId = req.query.quizId && req.query.quizId !== 'ALL' ? Number(req.query.quizId) : null;
+    const limit = Math.min(60, Math.max(5, Number(req.query.limit || 30)));
+
+    if (!q || q.length < 2) {
+      return res.json({ questions: [], total: 0 });
+    }
+
+    const isPostgres = String(process.env.DATABASE_URL || '').startsWith('postgres');
+    const containsFilter = isPostgres
+      ? { contains: q, mode: 'insensitive' }
+      : { contains: q };
+
+    const where = {
+      OR: [
+        { question_text: containsFilter },
+        { explanation: containsFilter },
+        { topic: containsFilter },
+        { subject: containsFilter },
+      ],
+    };
+    if (subject && subject !== 'ALL') where.subject = subject;
+    if (quizId) where.quiz_id = quizId;
+
+    const [total, rows] = await Promise.all([
+      prisma.question.count({ where }),
+      prisma.question.findMany({
+        where,
+        take: limit,
+        orderBy: { id: 'asc' },
+        include: {
+          quiz: { select: { id: true, title: true } },
+        },
+      }),
+    ]);
+
+    res.json({
+      total,
+      questions: rows.map((row) => ({
+        id: row.id,
+        quiz_id: row.quiz_id,
+        quiz_title: row.quiz?.title || 'Quiz',
+        subject: row.subject,
+        topic: row.topic,
+        difficulty: row.difficulty,
+        question_text: row.question_text,
+        options: row.options,
+        correct_options: parseCorrectOptions(row.correct_option),
+        explanation: row.explanation,
+        question_image: row.question_image,
+        explanation_image: row.explanation_image,
+        exam_tag: row.exam_tag,
+      })),
+    });
+  } catch (err) {
+    console.error('Search questions error:', err);
+    res.status(500).json({ error: 'Failed to search question bank.' });
   }
 });
 

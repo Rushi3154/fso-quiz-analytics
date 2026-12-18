@@ -163,7 +163,14 @@ router.get('/', async (req, res) => {
 
 router.put('/', async (req, res) => {
   try {
+    const existing = await prisma.fsoTrackerState.findUnique({
+      where: { user_id: req.user.id },
+      select: { data: true },
+    });
     const normalized = normalizeTrackerPayload(req.body, req.user.username);
+    if (existing?.data?.extras) {
+      normalized.extras = existing.data.extras;
+    }
     const saved = await prisma.fsoTrackerState.upsert({
       where: { user_id: req.user.id },
       update: { data: normalized },
@@ -178,8 +185,15 @@ router.put('/', async (req, res) => {
 
 router.post('/import', async (req, res) => {
   try {
+    const existing = await prisma.fsoTrackerState.findUnique({
+      where: { user_id: req.user.id },
+      select: { data: true },
+    });
     const raw = req.body?.backup ?? req.body;
     const normalized = normalizeTrackerPayload(raw, req.user.username);
+    if (existing?.data?.extras) {
+      normalized.extras = existing.data.extras;
+    }
     const saved = await prisma.fsoTrackerState.upsert({
       where: { user_id: req.user.id },
       update: { data: normalized },

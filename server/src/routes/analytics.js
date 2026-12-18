@@ -433,7 +433,10 @@ router.get('/mistakes', async (req, res) => {
           is_bookmarked: Boolean(r.is_bookmarked),
           mistake_count: 0,
           ever_incorrect: false,
+          consecutive_correct_after_mistake: 0,
           is_revised: false,
+          is_half_revised: false,
+          is_due_for_review: false,
           revised_at: null,
           revised_in_mistake_bank: false,
           last_seen_at: r.attempt.completed_at,
@@ -457,14 +460,41 @@ router.get('/mistakes', async (req, res) => {
         if (r.is_correct === false) {
           entry.mistake_count += 1;
           entry.ever_incorrect = true;
+          entry.consecutive_correct_after_mistake = 0;
           entry.last_wrong_option = r.selected_option;
           entry.is_revised = false;
+          entry.is_half_revised = false;
+          entry.is_due_for_review = false;
           entry.revised_at = null;
           entry.revised_in_mistake_bank = false;
         } else if (r.is_correct === true && entry.ever_incorrect) {
-          entry.is_revised = true;
+          entry.consecutive_correct_after_mistake += 1;
           entry.revised_at = r.attempt.completed_at;
           entry.revised_in_mistake_bank = isMistakeDrill;
+        }
+      }
+    }
+
+    // Apply Spaced Repetition rule:
+    // - Require 2 consecutive correct retries after a mistake to become Mastered/Revisioned
+    // - Auto-resurface as "Due for Review" after 7 days since the last correct retry
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    const nowMs = Date.now();
+    for (const entry of byQuestion.values()) {
+      if (entry.ever_incorrect && entry.last_is_correct === true) {
+        const elapsedMs = entry.revised_at ? nowMs - new Date(entry.revised_at).getTime() : 0;
+        if (elapsedMs >= SEVEN_DAYS_MS) {
+          entry.is_due_for_review = true;
+          entry.is_revised = false;
+          entry.is_half_revised = false;
+        } else if (entry.consecutive_correct_after_mistake >= 2) {
+          entry.is_revised = true;
+          entry.is_half_revised = false;
+          entry.is_due_for_review = false;
+        } else {
+          entry.is_revised = false;
+          entry.is_half_revised = true;
+          entry.is_due_for_review = false;
         }
       }
     }
@@ -480,15 +510,18 @@ router.get('/mistakes', async (req, res) => {
     const counts = {
       active: allItems.filter(isActiveMistake).length,
       incorrect: allItems.filter((item) => item.ever_incorrect && !item.is_revised).length,
+      due: allItems.filter((item) => item.is_due_for_review).length,
+      halfRevised: allItems.filter((item) => item.is_half_revised).length,
       bookmarked: allItems.filter((item) => item.is_bookmarked).length,
       revised: allItems.filter((item) => item.is_revised).length,
     };
 
     const matchesType = (item) => {
       if (type === 'incorrect') return item.ever_incorrect && !item.is_revised;
+      if (type === 'due') return item.is_due_for_review;
       if (type === 'bookmarked') return item.is_bookmarked;
       if (type === 'revised') return item.is_revised;
-      // Default 'all' shows active mistakes (unresolved incorrect + pure bookmarks)
+      // Default 'all' shows active mistakes (unresolved incorrect + 1/2 retry + due 7d + pure bookmarks)
       return isActiveMistake(item);
     };
 

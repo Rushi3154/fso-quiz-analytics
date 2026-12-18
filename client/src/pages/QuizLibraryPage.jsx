@@ -12,6 +12,7 @@ import {
   Target,
   AlertTriangle,
   Shuffle,
+  CalendarClock,
 } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import ImportQuizModal from '../components/ImportQuizModal';
@@ -62,6 +63,7 @@ export default function QuizLibraryPage({ onAttemptChanged }) {
   const [completedAttempts, setCompletedAttempts] = useState([]);
   const [mistakeCounts, setMistakeCounts] = useState({ active: 0, incorrect: 0, revised: 0 });
   const [mistakeItems, setMistakeItems] = useState([]);
+  const [examDate, setExamDate] = useState('');
   const [dailyGoal, setDailyGoal] = useState(() => {
     try {
       const saved = Number(localStorage.getItem(DAILY_GOAL_KEY));
@@ -81,18 +83,20 @@ export default function QuizLibraryPage({ onAttemptChanged }) {
   const loadQuizzes = async () => {
     setLoading(true);
     try {
-      const [quizRes, attemptsRes, mistakesRes] = await Promise.all([
+      const [quizRes, attemptsRes, mistakesRes, trackerRes] = await Promise.all([
         apiFetch('/api/quizzes'),
         apiFetch('/api/attempts?status=completed').catch(() => ({ attempts: [] })),
         apiFetch('/api/analytics/mistakes?type=incorrect').catch(() => ({
           items: [],
           counts: { active: 0, incorrect: 0, revised: 0 },
         })),
+        apiFetch('/api/fso-tracker').catch(() => ({ state: null })),
       ]);
       setQuizzes(quizRes.quizzes || []);
       setCompletedAttempts(attemptsRes.attempts || []);
       setMistakeItems(mistakesRes.items || []);
       setMistakeCounts(mistakesRes.counts || { active: 0, incorrect: 0, revised: 0 });
+      setExamDate(trackerRes?.state?.settings?.examDate || '');
     } finally {
       setLoading(false);
     }
@@ -108,6 +112,15 @@ export default function QuizLibraryPage({ onAttemptChanged }) {
   );
 
   const goalPercent = Math.min(100, Math.round((todayQuestions / Math.max(1, dailyGoal)) * 100));
+
+  const examDaysLeft = useMemo(() => {
+    if (!examDate) return null;
+    const target = new Date(`${examDate}T00:00:00`);
+    if (Number.isNaN(target.getTime())) return null;
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.ceil((target.getTime() - todayStart.getTime()) / (24 * 60 * 60 * 1000));
+  }, [examDate]);
 
   const saveGoal = () => {
     const parsed = Math.max(5, Math.min(500, Math.round(Number(goalDraft) || 50)));
@@ -171,9 +184,46 @@ export default function QuizLibraryPage({ onAttemptChanged }) {
         </button>
       </div>
 
-      {/* Daily Streak, Goal & Quick Mistake Drill Row */}
+      {/* Daily Streak, Goal, Exam Countdown & Quick Mistake Drill Row */}
       {!loading && (
-        <div className="mb-6 grid gap-4 md:grid-cols-3">
+        <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Exam Countdown Card */}
+          <Link
+            to="/fso-tracker"
+            className="flex items-center gap-3.5 rounded-2xl border border-indigo-200/80 bg-indigo-50/50 p-4 shadow-xs transition-shadow hover:shadow-sm dark:border-indigo-900/50 dark:bg-indigo-950/20"
+          >
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white dark:bg-[#8bbb9b] dark:text-[#171d19]">
+              <CalendarClock className="h-6 w-6" />
+            </div>
+            <div>
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                FSO Exam Countdown
+              </div>
+              {examDaysLeft !== null ? (
+                <>
+                  <div className="text-2xl font-bold tracking-tight text-indigo-800 dark:text-[#8bbb9b]">
+                    {examDaysLeft > 0
+                      ? `${examDaysLeft} day${examDaysLeft === 1 ? '' : 's'}`
+                      : examDaysLeft === 0
+                      ? 'Today!'
+                      : 'Passed'}
+                  </div>
+                  <div className="text-[11px] text-slate-500">
+                    Target: {examDate}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="text-sm font-bold text-slate-800 dark:text-white">
+                    Set Exam Date
+                  </div>
+                  <div className="text-[11px] text-indigo-700 dark:text-[#8bbb9b]">
+                    Open FSO Tracker →
+                  </div>
+                </>
+              )}
+            </div>
+          </Link>
           {/* Streak Card */}
           <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">

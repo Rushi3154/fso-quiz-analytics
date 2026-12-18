@@ -9,8 +9,12 @@ import {
   Play,
   Shuffle,
   Sparkles,
+  Printer,
+  Clock,
+  AlertOctagon,
 } from 'lucide-react';
 import { apiFetch, OPTION_LETTERS } from '../lib/api';
+import { PersonalNoteBox, ReportErrorModal } from '../components/QuestionHelpers';
 
 const LIMIT_PRESETS = [10, 20, 30, 50, 'ALL'];
 
@@ -20,7 +24,16 @@ export default function MistakeBankPage({ onAttemptChanged }) {
   const [subjects, setSubjects] = useState([]);
   const [topics, setTopics] = useState([]);
   const [topicBreakdown, setTopicBreakdown] = useState([]);
-  const [counts, setCounts] = useState({ active: 0, incorrect: 0, bookmarked: 0, revised: 0 });
+  const [counts, setCounts] = useState({
+    active: 0,
+    incorrect: 0,
+    due: 0,
+    halfRevised: 0,
+    bookmarked: 0,
+    revised: 0,
+  });
+  const [notes, setNotes] = useState({});
+  const [reportingQ, setReportingQ] = useState(null);
 
   const [subject, setSubject] = useState('ALL');
   const [topic, setTopic] = useState('ALL');
@@ -40,12 +53,18 @@ export default function MistakeBankPage({ onAttemptChanged }) {
     setLoading(true);
     try {
       const params = new URLSearchParams({ subject, topic, type });
-      const data = await apiFetch(`/api/analytics/mistakes?${params}`);
+      const [data, noteRes] = await Promise.all([
+        apiFetch(`/api/analytics/mistakes?${params}`),
+        apiFetch('/api/extras/notes').catch(() => ({ notes: {} })),
+      ]);
       setItems(data.items || []);
       setSubjects(data.subjects || []);
       setTopics(data.topics || []);
       setTopicBreakdown(data.topicBreakdown || []);
-      setCounts(data.counts || { active: 0, incorrect: 0, bookmarked: 0, revised: 0 });
+      setCounts(
+        data.counts || { active: 0, incorrect: 0, due: 0, halfRevised: 0, bookmarked: 0, revised: 0 }
+      );
+      setNotes(noteRes.notes || {});
     } finally {
       setLoading(false);
     }
@@ -138,10 +157,16 @@ export default function MistakeBankPage({ onAttemptChanged }) {
 
   const tabs = [
     { id: 'all', label: 'Active Mistakes', count: counts.active },
-    { id: 'incorrect', label: 'Incorrect Only', count: counts.incorrect },
+    { id: 'incorrect', label: 'Pending / Retry', count: counts.incorrect },
+    ...(counts.due > 0 ? [{ id: 'due', label: 'Due (7d)', count: counts.due }] : []),
     { id: 'bookmarked', label: 'Bookmarked', count: counts.bookmarked },
-    { id: 'revised', label: 'Revisioned', count: counts.revised },
+    { id: 'revised', label: 'Mastered', count: counts.revised },
   ];
+
+  const handlePrintSheet = () => {
+    setViewMode('list');
+    setTimeout(() => window.print(), 150);
+  };
 
   const showTopicGrid = viewMode === 'topics' && topic === 'ALL';
 
@@ -150,31 +175,41 @@ export default function MistakeBankPage({ onAttemptChanged }) {
       {/* Header */}
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Mistake Bank & Revision</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Mistake Bank & Spaced Revision</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Answer a missed question correctly in any completed re-test and it automatically clears from Active Mistakes into <strong>Revisioned</strong>.
+            Get a missed question right <strong>2 times in a row</strong> to move it to <strong>Mastered</strong>. Mastered questions resurface automatically after <strong>7 days</strong>.
           </p>
         </div>
 
-        <button
-          type="button"
-          disabled={items.length === 0 || Boolean(launchingKey)}
-          onClick={handleRetestFiltered}
-          className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50"
-        >
-          <Play className="h-4 w-4" />
-          {launchingKey === 'main'
-            ? 'Starting Re-test…'
-            : items.length === 0
-            ? 'No Questions to Re-test'
-            : `${shuffle ? 'Random ' : ''}Re-test ${mainLaunchCount}${
-                mainLaunchCount < items.length ? ` of ${items.length}` : ''
-              }`}
-        </button>
+        <div className="no-print flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={items.length === 0}
+            onClick={handlePrintSheet}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            <Printer className="h-4 w-4" /> Print / PDF Sheet
+          </button>
+          <button
+            type="button"
+            disabled={items.length === 0 || Boolean(launchingKey)}
+            onClick={handleRetestFiltered}
+            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50"
+          >
+            <Play className="h-4 w-4" />
+            {launchingKey === 'main'
+              ? 'Starting Re-test…'
+              : items.length === 0
+              ? 'No Questions to Re-test'
+              : `${shuffle ? 'Random ' : ''}Re-test ${mainLaunchCount}${
+                  mainLaunchCount < items.length ? ` of ${items.length}` : ''
+                }`}
+          </button>
+        </div>
       </div>
 
       {/* Tabs + Re-test Preferences Card */}
-      <div className="mb-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="no-print mb-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
         {/* Status Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5">
@@ -492,7 +527,7 @@ export default function MistakeBankPage({ onAttemptChanged }) {
           {items.map((item) => (
             <article
               key={item.question_id}
-              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+              className="print-break-inside-avoid rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900"
             >
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
@@ -505,9 +540,19 @@ export default function MistakeBankPage({ onAttemptChanged }) {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  {item.is_due_for_review && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 font-semibold text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
+                      <Clock className="h-3 w-3" /> Due for Review (7d)
+                    </span>
+                  )}
+                  {item.is_half_revised && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 font-semibold text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+                      <CheckCircle2 className="h-3 w-3" /> 1/2 Retry Done
+                    </span>
+                  )}
                   {item.is_revised && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                      <CheckCircle2 className="h-3 w-3" /> Revisioned
+                      <CheckCircle2 className="h-3 w-3" /> Mastered (2/2)
                       {item.revised_at
                         ? ` · ${new Date(item.revised_at).toLocaleDateString('en-IN', {
                             day: 'numeric',
@@ -526,6 +571,14 @@ export default function MistakeBankPage({ onAttemptChanged }) {
                       <Bookmark className="h-3 w-3" /> Bookmarked
                     </span>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => setReportingQ(item)}
+                    title="Report typo or wrong answer key"
+                    className="no-print rounded-md border border-slate-200 p-1 text-slate-400 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700"
+                  >
+                    <AlertOctagon className="h-3 w-3" />
+                  </button>
                 </div>
               </div>
 
@@ -570,9 +623,26 @@ export default function MistakeBankPage({ onAttemptChanged }) {
                   <span className="whitespace-pre-wrap">{item.explanation}</span>
                 </div>
               )}
+
+              <PersonalNoteBox
+                questionId={item.question_id}
+                initialNote={notes[String(item.question_id)] || ''}
+                onSaved={(qId, val) =>
+                  setNotes((prev) => {
+                    const next = { ...prev };
+                    if (val) next[qId] = val;
+                    else delete next[qId];
+                    return next;
+                  })
+                }
+              />
             </article>
           ))}
         </div>
+      )}
+
+      {reportingQ && (
+        <ReportErrorModal question={reportingQ} onClose={() => setReportingQ(null)} />
       )}
     </div>
   );

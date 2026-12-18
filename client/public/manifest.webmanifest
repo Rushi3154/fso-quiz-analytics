@@ -1,0 +1,18 @@
+{
+  "name": "FSO Prep & Analytics",
+  "short_name": "FSO Prep",
+  "description": "Syllabus Tracker, Mock Test Engine & Performance Analytics for FSO exam prep.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f5f2",
+  "theme_color": "#28664f",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

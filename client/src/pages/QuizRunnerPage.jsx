@@ -13,8 +13,15 @@ import {
   Save,
   Zap,
   Keyboard,
+  Maximize2,
+  Minimize2,
+  Pause,
+  Play,
+  HelpCircle,
+  AlertOctagon,
 } from 'lucide-react';
 import { apiFetch, formatClock, getStoredAuthToken, OPTION_LETTERS } from '../lib/api';
+import { ReportErrorModal } from '../components/QuestionHelpers';
 
 const FONT_SCALE_KEY = 'fso_runner_font_scale';
 const FONT_SCALES = [
@@ -24,7 +31,11 @@ const FONT_SCALES = [
   { key: 'xl', qClass: 'text-xl leading-relaxed', optClass: 'text-lg leading-relaxed', expClass: 'text-base leading-relaxed' },
 ];
 
-export default function QuizRunnerPage({ onAttemptChanged }) {
+export default function QuizRunnerPage({
+  onAttemptChanged,
+  distractionFree = false,
+  onToggleDistractionFree,
+}) {
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -33,6 +44,9 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [totalElapsed, setTotalElapsed] = useState(0);
   const [autoAdvance, setAutoAdvance] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const [guessIds, setGuessIds] = useState(() => new Set());
+  const [reportingQ, setReportingQ] = useState(null);
   const [fontScaleIdx, setFontScaleIdx] = useState(() => {
     try {
       const saved = Number(localStorage.getItem(FONT_SCALE_KEY));
@@ -56,6 +70,21 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
   const pendingSaveRef = useRef(false);
   const touchStartRef = useRef(null);
   const actionHandlersRef = useRef({});
+  const pausedRef = useRef(false);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
+
+  // Always exit distraction-free mode when leaving the quiz runner
+  useEffect(() => {
+    return () => {
+      onToggleDistractionFree?.(false);
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    };
+  }, [onToggleDistractionFree]);
 
   useEffect(() => {
     responsesRef.current = responses;
@@ -80,7 +109,10 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
     let active = true;
     (async () => {
       try {
-        const data = await apiFetch(`/api/attempts/${id}`);
+        const [data, guessRes] = await Promise.all([
+          apiFetch(`/api/attempts/${id}`),
+          apiFetch(`/api/extras/guesses/${id}`).catch(() => ({ questionIds: [] })),
+        ]);
         if (!active) return;
         if (data.attempt.completed_at) {
           navigate(`/attempt/${id}/review`, { replace: true });
@@ -89,6 +121,7 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
         setAttempt(data.attempt);
         setResponses(data.attempt.responses);
         setTotalElapsed(data.attempt.total_time_seconds || 0);
+        setGuessIds(new Set((guessRes.questionIds || []).map(Number)));
       } catch (err) {
         if (active) setError(err.message);
       } finally {
@@ -161,9 +194,9 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
     [attempt]
   );
 
-  // Silent 1-second timer for both total time & per-question time
+  // Silent 1-second timer for both total time & per-question time (freezes when paused)
   useEffect(() => {
-    if (!attempt || attempt.completed_at) return;
+    if (!attempt || attempt.completed_at || paused) return;
     const interval = setInterval(() => {
       setTotalElapsed((prev) => prev + 1);
       setResponses((prev) =>
@@ -175,7 +208,7 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
       );
     }, 1000);
     return () => clearInterval(interval);
-  }, [attempt]);
+  }, [attempt, paused]);
 
   // Periodic auto-save every 6 seconds + unload flush
   useEffect(() => {
@@ -360,6 +393,37 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
     );
   };
 
+  const toggleGuess = async () => {
+    const current = responses[currentIndex];
+    if (!current || !attempt) return;
+    const qId = current.question_id;
+    setGuessIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(qId)) next.delete(qId);
+      else next.add(qId);
+      return next;
+    });
+    try {
+      const res = await apiFetch(`/api/extras/guesses/${attempt.id}/toggle`, {
+        method: 'POST',
+        body: JSON.stringify({ questionId: qId }),
+      });
+      setGuessIds(new Set((res.questionIds || []).map(Number)));
+    } catch {
+      // Revert silently if offline
+    }
+  };
+
+  const handleToggleFullscreen = () => {
+    const next = !distractionFree;
+    onToggleDistractionFree?.(next);
+    if (next) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  };
+
   const changeFontScale = (delta) => {
     setFontScaleIdx((prev) => {
       const next = Math.max(0, Math.min(FONT_SCALES.length - 1, prev + delta));
@@ -387,7 +451,7 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) {
         return;
       }
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || pausedRef.current) return;
 
       const idx = currentIndexRef.current;
       const list = responsesRef.current;
@@ -472,6 +536,15 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
     current.selected_option !== null &&
     Array.isArray(q.correct_options);
 
+  const qTimeSec = current.time_spent_seconds || 0;
+  const isGuess = guessIds.has(current.question_id);
+  const qTimeStyle =
+    qTimeSec >= 60
+      ? 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
+      : qTimeSec >= 45
+      ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+      : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300';
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       {/* Top Runner Bar */}
@@ -537,7 +610,9 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
 
           <div
             className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-sm font-semibold ${
-              remaining !== null && remaining <= 60
+              paused
+                ? 'border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-300'
+                : remaining !== null && remaining <= 60
                 ? 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300'
                 : 'border-slate-200 bg-slate-50 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
             }`}
@@ -545,6 +620,31 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
             <Clock className="h-4 w-4" />
             <span>{remaining !== null ? formatClock(remaining) : formatClock(totalElapsed)}</span>
           </div>
+
+          {attempt.mode === 'practice' && (
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              title={paused ? 'Resume practice timer' : 'Pause practice timer'}
+              className={`inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                paused
+                  ? 'border-amber-500 bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200'
+                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+              }`}
+            >
+              {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+              <span>{paused ? 'Resume' : 'Pause'}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={handleToggleFullscreen}
+            title={distractionFree ? 'Exit focus mode' : 'Distraction-free full screen'}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+          >
+            {distractionFree ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+          </button>
 
           <button
             type="button"
@@ -580,7 +680,29 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                title="Time spent on this question (amber >45s, red >60s)"
+                className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 font-mono text-[11px] font-semibold transition-colors ${qTimeStyle}`}
+              >
+                <Clock className="h-3 w-3" /> {qTimeSec}s
+                {qTimeSec >= 60 ? ' · Slow' : ''}
+              </span>
+
+              <button
+                type="button"
+                onClick={toggleGuess}
+                title="Tag as 50/50 Guess to separate real knowledge from lucky guesses"
+                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                  isGuess
+                    ? 'border-purple-500 bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300'
+                    : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'
+                }`}
+              >
+                <HelpCircle className="h-3.5 w-3.5" />
+                {isGuess ? '50/50 Guess' : 'Guess?'}
+              </button>
+
               <button
                 type="button"
                 onClick={toggleBookmark}
@@ -605,6 +727,15 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
               >
                 <Flag className="h-3.5 w-3.5" />
                 {current.is_marked_review ? 'Marked Review' : 'Mark Review'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setReportingQ(q)}
+                title="Report typo or wrong answer key"
+                className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:text-slate-400"
+              >
+                <AlertOctagon className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
@@ -816,6 +947,30 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
           </div>
         </aside>
       </div>
+
+      {/* Practice Mode Paused Overlay */}
+      {paused && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xl dark:border-slate-700 dark:bg-slate-900">
+            <Pause className="mx-auto mb-3 h-10 w-10 text-amber-600" />
+            <h2 className="text-lg font-bold">Practice Timer Paused</h2>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Take a short break—your time-per-question stats are frozen until you resume.
+            </p>
+            <button
+              type="button"
+              onClick={() => setPaused(false)}
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+            >
+              <Play className="h-4 w-4" /> Resume Practice
+            </button>
+          </div>
+        </div>
+      )}
+
+      {reportingQ && (
+        <ReportErrorModal question={reportingQ} onClose={() => setReportingQ(null)} />
+      )}
     </div>
   );
 }

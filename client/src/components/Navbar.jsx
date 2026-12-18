@@ -11,6 +11,7 @@ import {
   PlayCircle,
   X,
   Shield,
+  Search,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -24,6 +25,7 @@ export default function Navbar({ activeAttempt, onRefreshActive }) {
 
   const navItems = [
     { to: '/', label: 'Quizzes', shortLabel: 'Quizzes', icon: BookOpen },
+    { to: '/search', label: 'Search', shortLabel: 'Search', icon: Search },
     { to: '/fso-tracker', label: 'FSO Tracker', shortLabel: 'Tracker', icon: ClipboardCheck },
     { to: '/analytics', label: 'Analytics', shortLabel: 'Stats', icon: BarChart3 },
     { to: '/mistakes', label: 'Mistake Bank', shortLabel: 'Mistakes', icon: AlertTriangle },

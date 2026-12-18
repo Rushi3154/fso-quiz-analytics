@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="108" fill="#28664f" />
+  <circle cx="256" cy="256" r="170" fill="none" stroke="#8bbb9b" stroke-width="14" opacity="0.45" />
+  <text x="256" y="290" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="148" font-weight="800" fill="#ffffff" letter-spacing="6">FSO</text>
+  <rect x="166" y="328" width="180" height="14" rx="7" fill="#8bbb9b" />
+</svg>
