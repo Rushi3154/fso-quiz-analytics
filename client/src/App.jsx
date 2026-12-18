@@ -51,7 +51,7 @@ function AppShell() {
   }, [refreshActive]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen bg-slate-50 pb-16 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100 md:pb-0">
       <Navbar activeAttempt={activeAttempt} onRefreshActive={refreshActive} />
       <Routes>
         <Route path="/auth" element={user ? <Navigate to="/" replace /> : <AuthPage />} />
@@ -59,7 +59,7 @@ function AppShell() {
           path="/"
           element={
             <ProtectedRoute>
-              <QuizLibraryPage />
+              <QuizLibraryPage onAttemptChanged={refreshActive} />
             </ProtectedRoute>
           }
         />
@@ -83,7 +83,7 @@ function AppShell() {
           path="/attempt/:id/review"
           element={
             <ProtectedRoute>
-              <AttemptReviewPage />
+              <AttemptReviewPage onAttemptChanged={refreshActive} />
             </ProtectedRoute>
           }
         />

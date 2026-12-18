@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { apiFetch } from '../lib/api';
+import { apiFetch, formatClock } from '../lib/api';
 
 export default function Navbar({ activeAttempt, onRefreshActive }) {
   const { user, logout } = useAuth();
@@ -23,12 +23,12 @@ export default function Navbar({ activeAttempt, onRefreshActive }) {
   const navigate = useNavigate();
 
   const navItems = [
-    { to: '/', label: 'Quizzes', icon: BookOpen },
-    { to: '/fso-tracker', label: 'FSO Tracker', icon: ClipboardCheck },
-    { to: '/analytics', label: 'Analytics', icon: BarChart3 },
-    { to: '/mistakes', label: 'Mistake Bank', icon: AlertTriangle },
-    { to: '/history', label: 'Attempts', icon: History },
-    ...(user?.isAdmin ? [{ to: '/admin', label: 'Admin', icon: Shield }] : []),
+    { to: '/', label: 'Quizzes', shortLabel: 'Quizzes', icon: BookOpen },
+    { to: '/fso-tracker', label: 'FSO Tracker', shortLabel: 'Tracker', icon: ClipboardCheck },
+    { to: '/analytics', label: 'Analytics', shortLabel: 'Stats', icon: BarChart3 },
+    { to: '/mistakes', label: 'Mistake Bank', shortLabel: 'Mistakes', icon: AlertTriangle },
+    { to: '/history', label: 'Attempts', shortLabel: 'History', icon: History },
+    ...(user?.isAdmin ? [{ to: '/admin', label: 'Admin', shortLabel: 'Admin', icon: Shield }] : []),
   ];
 
   const handleDiscardActive = async () => {
@@ -43,8 +43,13 @@ export default function Navbar({ activeAttempt, onRefreshActive }) {
   };
 
   const inQuizRunner = location.pathname.startsWith('/attempt/');
+  const activeRemainingSec =
+    activeAttempt?.time_limit_seconds > 0
+      ? Math.max(0, activeAttempt.time_limit_seconds - (activeAttempt.total_time_seconds || 0))
+      : null;
 
   return (
+    <>
     <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/95">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link to="/" className="flex items-center gap-2.5 text-slate-900 dark:text-white">
@@ -62,7 +67,7 @@ export default function Navbar({ activeAttempt, onRefreshActive }) {
         </Link>
 
         {user && (
-          <nav className="flex items-center gap-1 overflow-x-auto">
+          <nav className="hidden items-center gap-1 overflow-x-auto md:flex">
             {navItems.map(({ to, label, icon: Icon }) => {
               const active =
                 to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
@@ -77,7 +82,7 @@ export default function Navbar({ activeAttempt, onRefreshActive }) {
                   }`}
                 >
                   <Icon className="h-4 w-4" />
-                  <span className="hidden md:inline">{label}</span>
+                  <span>{label}</span>
                 </Link>
               );
             })}
@@ -125,8 +130,19 @@ export default function Navbar({ activeAttempt, onRefreshActive }) {
             <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200">
               <PlayCircle className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
               <span>
-                In-progress quiz: <strong>{activeAttempt.quiz?.title}</strong> (
-                {activeAttempt.answered_count}/{activeAttempt.total_questions} answered)
+                In-progress: <strong>{activeAttempt.quiz?.title}</strong>
+                {activeAttempt.subject_filter ? (
+                  <span className="ml-1 rounded bg-amber-200/70 px-1.5 py-0.5 text-[10px] font-semibold text-amber-950 dark:bg-amber-900/70 dark:text-amber-100">
+                    {activeAttempt.subject_filter}
+                  </span>
+                ) : null}{' '}
+                ({activeAttempt.answered_count}/{activeAttempt.total_questions} answered
+                {activeRemainingSec !== null
+                  ? ` · ${formatClock(activeRemainingSec)} left`
+                  : activeAttempt.total_time_seconds > 0
+                  ? ` · ${formatClock(activeAttempt.total_time_seconds)} elapsed`
+                  : ''}
+                )
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -149,5 +165,32 @@ export default function Navbar({ activeAttempt, onRefreshActive }) {
         </div>
       )}
     </header>
+
+    {/* Compact Mobile Bottom Navigation Bar */}
+    {user && !inQuizRunner && (
+      <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/95 md:hidden">
+        <div className="flex items-stretch justify-around px-1 py-1">
+          {navItems.map(({ to, shortLabel, icon: Icon }) => {
+            const active =
+              to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
+            return (
+              <Link
+                key={to}
+                to={to}
+                className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[10px] font-semibold transition-colors ${
+                  active
+                    ? 'text-indigo-700 dark:text-[#8bbb9b]'
+                    : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                <span className="truncate">{shortLabel}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    )}
+    </>
   );
 }

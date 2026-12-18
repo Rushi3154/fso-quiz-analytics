@@ -190,13 +190,19 @@ router.post('/', async (req, res) => {
     let quiz = null;
 
     if (Array.isArray(questionIds) && questionIds.length > 0) {
-      selectedQuestions = await prisma.question.findMany({
-        where: { id: { in: questionIds.map(Number) } },
+      const uniqueIds = [...new Set(questionIds.map(Number).filter(Number.isFinite))];
+      const matched = await prisma.question.findMany({
+        where: { id: { in: uniqueIds } },
         orderBy: { id: 'asc' },
       });
-      if (selectedQuestions.length === 0) {
+      if (matched.length === 0) {
         return res.status(400).json({ error: 'No matching questions found for drill.' });
       }
+      let pool = shuffle ? shuffleArray(matched) : matched;
+      if (limit && Number(limit) > 0 && Number(limit) < pool.length) {
+        pool = pool.slice(0, Number(limit));
+      }
+      selectedQuestions = pool;
       if (!resolvedQuizId) {
         // Ensure a lightweight container quiz exists for custom/mistake drills
         const drillTitle = customTitle || '[Drill] Custom Practice';

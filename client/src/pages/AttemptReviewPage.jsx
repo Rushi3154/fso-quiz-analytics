@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Bookmark,
@@ -9,15 +9,18 @@ import {
   Clock,
   Printer,
   BarChart3,
+  Shuffle,
 } from 'lucide-react';
 import { apiFetch, formatDuration, OPTION_LETTERS } from '../lib/api';
 
-export default function AttemptReviewPage() {
+export default function AttemptReviewPage({ onAttemptChanged }) {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [attempt, setAttempt] = useState(null);
   const [filter, setFilter] = useState('all'); // 'all' | 'incorrect' | 'correct' | 'skipped' | 'bookmarked'
   const [subjectFilter, setSubjectFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
+  const [launchingRetry, setLaunchingRetry] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -61,6 +64,33 @@ export default function AttemptReviewPage() {
     });
   };
 
+  const incorrectQuestionIds = useMemo(() => {
+    if (!attempt) return [];
+    return attempt.responses
+      .filter((r) => r.is_correct === false)
+      .map((r) => r.question_id);
+  }, [attempt]);
+
+  const handlePracticeMissed = async () => {
+    if (incorrectQuestionIds.length === 0) return;
+    setLaunchingRetry(true);
+    try {
+      const res = await apiFetch('/api/attempts', {
+        method: 'POST',
+        body: JSON.stringify({
+          questionIds: incorrectQuestionIds,
+          customTitle: `[Drill] Mistake Bank — Retry (${attempt.quiz?.title || 'Quiz'})`,
+          mode: 'practice',
+          shuffle: true,
+        }),
+      });
+      onAttemptChanged?.();
+      navigate(`/attempt/${res.attemptId}`);
+    } finally {
+      setLaunchingRetry(false);
+    }
+  };
+
   if (loading) {
     return <div className="mx-auto max-w-5xl px-4 py-12 text-center text-sm">Loading review…</div>;
   }
@@ -78,7 +108,22 @@ export default function AttemptReviewPage() {
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Attempts
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {incorrectQuestionIds.length > 0 && (
+            <button
+              type="button"
+              disabled={launchingRetry}
+              onClick={handlePracticeMissed}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+            >
+              <Shuffle className="h-3.5 w-3.5" />
+              {launchingRetry
+                ? 'Starting…'
+                : `Practice ${incorrectQuestionIds.length} Mistake${
+                    incorrectQuestionIds.length === 1 ? '' : 's'
+                  }`}
+            </button>
+          )}
           <Link
             to="/analytics"
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800"

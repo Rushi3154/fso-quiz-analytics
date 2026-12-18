@@ -12,8 +12,17 @@ import {
   RotateCcw,
   Save,
   Zap,
+  Keyboard,
 } from 'lucide-react';
-import { apiFetch, formatClock, OPTION_LETTERS } from '../lib/api';
+import { apiFetch, formatClock, getStoredAuthToken, OPTION_LETTERS } from '../lib/api';
+
+const FONT_SCALE_KEY = 'fso_runner_font_scale';
+const FONT_SCALES = [
+  { key: 'sm', qClass: 'text-sm leading-relaxed', optClass: 'text-xs leading-relaxed', expClass: 'text-xs leading-relaxed' },
+  { key: 'md', qClass: 'text-base leading-relaxed', optClass: 'text-sm leading-relaxed', expClass: 'text-sm leading-relaxed' },
+  { key: 'lg', qClass: 'text-lg leading-relaxed', optClass: 'text-base leading-relaxed', expClass: 'text-base leading-relaxed' },
+  { key: 'xl', qClass: 'text-xl leading-relaxed', optClass: 'text-lg leading-relaxed', expClass: 'text-base leading-relaxed' },
+];
 
 export default function QuizRunnerPage({ onAttemptChanged }) {
   const { id } = useParams();
@@ -24,6 +33,14 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [totalElapsed, setTotalElapsed] = useState(0);
   const [autoAdvance, setAutoAdvance] = useState(true);
+  const [fontScaleIdx, setFontScaleIdx] = useState(() => {
+    try {
+      const saved = Number(localStorage.getItem(FONT_SCALE_KEY));
+      return Number.isInteger(saved) && saved >= 0 && saved < FONT_SCALES.length ? saved : 1;
+    } catch {
+      return 1;
+    }
+  });
   const [saveState, setSaveState] = useState('Saved');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -37,6 +54,8 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
   const advanceTimerRef = useRef(null);
   const saveInFlightRef = useRef(false);
   const pendingSaveRef = useRef(false);
+  const touchStartRef = useRef(null);
+  const actionHandlersRef = useRef({});
 
   useEffect(() => {
     responsesRef.current = responses;
@@ -109,9 +128,13 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
       saveInFlightRef.current = true;
       setSaveState('Saving…');
       try {
+        const token = getStoredAuthToken();
         const res = await fetch(`/api/attempts/${attempt.id}/progress`, {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
           credentials: 'include',
           keepalive,
           body: JSON.stringify({
@@ -337,6 +360,91 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
     );
   };
 
+  const changeFontScale = (delta) => {
+    setFontScaleIdx((prev) => {
+      const next = Math.max(0, Math.min(FONT_SCALES.length - 1, prev + delta));
+      try {
+        localStorage.setItem(FONT_SCALE_KEY, String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  actionHandlersRef.current = {
+    selectOption,
+    goToQuestion,
+    toggleReviewMark,
+    toggleBookmark,
+  };
+
+  // Keyboard shortcuts: 1-6 / A-F to select option, Arrows to navigate, M review, B bookmark
+  useEffect(() => {
+    if (!attempt || attempt.completed_at) return;
+    const handleKeyDown = (e) => {
+      const tag = String(e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) {
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const idx = currentIndexRef.current;
+      const list = responsesRef.current;
+      const currentItem = list[idx];
+      if (!currentItem) return;
+
+      const key = e.key.toLowerCase();
+      if (key === 'arrowleft') {
+        e.preventDefault();
+        actionHandlersRef.current.goToQuestion?.(idx - 1);
+      } else if (key === 'arrowright') {
+        e.preventDefault();
+        actionHandlersRef.current.goToQuestion?.(idx + 1);
+      } else if (key === 'm') {
+        e.preventDefault();
+        actionHandlersRef.current.toggleReviewMark?.();
+      } else if (key === 'b') {
+        e.preventDefault();
+        actionHandlersRef.current.toggleBookmark?.();
+      } else {
+        const optionCount = currentItem.question?.options?.length || 0;
+        let optIdx = -1;
+        if (/^[1-6]$/.test(key)) {
+          optIdx = Number(key) - 1;
+        } else if (['a', 'b', 'c', 'd', 'e', 'f'].includes(key)) {
+          optIdx = key.charCodeAt(0) - 97;
+        }
+        if (optIdx >= 0 && optIdx < optionCount) {
+          e.preventDefault();
+          actionHandlersRef.current.selectOption?.(optIdx);
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [attempt]);
+
+  const handleTouchStart = (e) => {
+    if (e.touches.length !== 1) return;
+    touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  };
+
+  const handleTouchEnd = (e) => {
+    if (!touchStartRef.current || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+    const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    if (dx < 0 && currentIndexRef.current < responsesRef.current.length - 1) {
+      goToQuestion(currentIndexRef.current + 1);
+    } else if (dx > 0 && currentIndexRef.current > 0) {
+      goToQuestion(currentIndexRef.current - 1);
+    }
+  };
+
+  const fontScale = FONT_SCALES[fontScaleIdx] || FONT_SCALES[1];
+
   if (loading) {
     return <div className="mx-auto max-w-6xl px-4 py-12 text-center text-sm">Loading quiz session…</div>;
   }
@@ -391,6 +499,28 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex items-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
+            <button
+              type="button"
+              disabled={fontScaleIdx === 0}
+              onClick={() => changeFontScale(-1)}
+              title="Decrease text size"
+              className="px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200/70 disabled:opacity-40 dark:text-slate-200 dark:hover:bg-slate-700"
+            >
+              A-
+            </button>
+            <span className="h-4 w-px bg-slate-200 dark:bg-slate-700" />
+            <button
+              type="button"
+              disabled={fontScaleIdx === FONT_SCALES.length - 1}
+              onClick={() => changeFontScale(1)}
+              title="Increase text size"
+              className="px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200/70 disabled:opacity-40 dark:text-slate-200 dark:hover:bg-slate-700"
+            >
+              A+
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={() => setAutoAdvance((v) => !v)}
@@ -430,7 +560,11 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         {/* Question Area */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-700 dark:bg-slate-900">
+        <div
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-700 dark:bg-slate-900"
+        >
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="rounded-lg bg-slate-100 px-2.5 py-1 font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
@@ -475,7 +609,7 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
             </div>
           </div>
 
-          <div className="mb-6 whitespace-pre-wrap text-base font-medium leading-relaxed text-slate-900 dark:text-slate-100">
+          <div className={`mb-6 whitespace-pre-wrap font-medium text-slate-900 dark:text-slate-100 ${fontScale.qClass}`}>
             {q.question_text}
           </div>
 
@@ -529,7 +663,7 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
                   >
                     {OPTION_LETTERS[idx] || idx + 1}
                   </span>
-                  <span className="flex-1 whitespace-pre-wrap pt-0.5 text-sm leading-relaxed">
+                  <span className={`flex-1 whitespace-pre-wrap pt-0.5 ${fontScale.optClass}`}>
                     {optText}
                   </span>
                   {showPracticeFeedback && isCorrectChoice && (
@@ -549,7 +683,7 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
               <div className="mb-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-[#8bbb9b]">
                 Explanation
               </div>
-              <div className="whitespace-pre-wrap text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+              <div className={`whitespace-pre-wrap text-slate-800 dark:text-slate-200 ${fontScale.expClass}`}>
                 {q.explanation || 'No explanation provided.'}
               </div>
               {q.explanation_image && (
@@ -672,6 +806,12 @@ export default function QuizRunnerPage({ onAttemptChanged }) {
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-xs border border-slate-300 bg-slate-100 dark:border-slate-600 dark:bg-slate-800" />{' '}
               Unanswered
+            </div>
+            <div className="mt-3 hidden items-start gap-1.5 rounded-lg bg-slate-50 p-2 text-[10px] text-slate-500 dark:bg-slate-800/70 dark:text-slate-400 lg:flex">
+              <Keyboard className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>
+                Shortcuts: <strong>1–4 / A–D</strong> pick · <strong>← / →</strong> move · <strong>M</strong> review · <strong>B</strong> bookmark
+              </span>
             </div>
           </div>
         </aside>

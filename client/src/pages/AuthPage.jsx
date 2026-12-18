@@ -165,6 +165,12 @@ export default function AuthPage() {
               ? 'Sign In'
               : 'Create Account & Start'}
           </button>
+
+          {mode === 'login' && (
+            <p className="text-center text-[11px] text-slate-500 dark:text-slate-400">
+              Forgot your 6-digit passcode? Ask the admin to reset it for you.
+            </p>
+          )}
         </form>
       </div>
     </div>

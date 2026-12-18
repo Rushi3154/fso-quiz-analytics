@@ -353,12 +353,13 @@ router.get('/dashboard', async (req, res) => {
   }
 });
 
-// Mistake Bank: incorrect and bookmarked questions across attempts
+// Mistake Bank: incorrect, bookmarked, and revisioned (cleared) questions across attempts
 router.get('/mistakes', async (req, res) => {
   try {
     const { subject, topic, quizId, type = 'all' } = req.query;
 
-    const responses = await prisma.attemptResponse.findMany({
+    // 1. Find all question IDs the user ever got wrong or bookmarked in completed attempts
+    const flaggedRows = await prisma.attemptResponse.findMany({
       where: {
         attempt: {
           user_id: req.user.id,
@@ -366,12 +367,37 @@ router.get('/mistakes', async (req, res) => {
         },
         OR: [{ is_correct: false }, { is_bookmarked: true }],
       },
-      orderBy: { attempt: { completed_at: 'desc' } },
+      select: { question_id: true },
+      distinct: ['question_id'],
+    });
+
+    const flaggedIds = flaggedRows.map((r) => r.question_id);
+    if (flaggedIds.length === 0) {
+      return res.json({
+        items: [],
+        subjects: [],
+        topics: [],
+        topicBreakdown: [],
+        counts: { active: 0, incorrect: 0, bookmarked: 0, revised: 0 },
+      });
+    }
+
+    // 2. Load full chronological history for those questions so we know if a mistake was later revised (answered correctly)
+    const responses = await prisma.attemptResponse.findMany({
+      where: {
+        question_id: { in: flaggedIds },
+        attempt: {
+          user_id: req.user.id,
+          completed_at: { not: null },
+        },
+      },
+      orderBy: [{ attempt: { completed_at: 'asc' } }, { id: 'asc' }],
       include: {
         attempt: {
           select: {
             id: true,
             completed_at: true,
+            subject_filter: true,
             quiz: { select: { id: true, title: true } },
           },
         },
@@ -379,12 +405,10 @@ router.get('/mistakes', async (req, res) => {
       },
     });
 
-    // Deduplicate by question_id while preserving mistake counts & latest context
     const byQuestion = new Map();
     for (const r of responses) {
       const q = r.question;
-      if (subject && subject !== 'ALL' && q.subject !== subject) continue;
-      if (topic && topic !== 'ALL' && q.topic !== topic) continue;
+      if (!q) continue;
       if (quizId && quizId !== 'ALL' && q.quiz_id !== Number(quizId)) continue;
 
       if (!byQuestion.has(q.id)) {
@@ -392,8 +416,8 @@ router.get('/mistakes', async (req, res) => {
           question_id: q.id,
           quiz_id: q.quiz_id,
           quiz_title: r.attempt.quiz?.title || 'Quiz',
-          subject: q.subject,
-          topic: q.topic,
+          subject: q.subject || 'General',
+          topic: q.topic || 'General',
           difficulty: q.difficulty,
           question_text: q.question_text,
           options: q.options,
@@ -404,29 +428,113 @@ router.get('/mistakes', async (req, res) => {
           exam_tag: q.exam_tag,
           last_attempt_id: r.attempt.id,
           last_selected_option: r.selected_option,
+          last_wrong_option: null,
           last_is_correct: r.is_correct,
-          is_bookmarked: r.is_bookmarked,
-          mistake_count: r.is_correct === false ? 1 : 0,
+          is_bookmarked: Boolean(r.is_bookmarked),
+          mistake_count: 0,
+          ever_incorrect: false,
+          is_revised: false,
+          revised_at: null,
+          revised_in_mistake_bank: false,
           last_seen_at: r.attempt.completed_at,
         });
-      } else {
-        const entry = byQuestion.get(q.id);
-        if (r.is_correct === false) entry.mistake_count += 1;
-        if (r.is_bookmarked) entry.is_bookmarked = true;
+      }
+
+      const entry = byQuestion.get(q.id);
+      const isMistakeDrill =
+        String(r.attempt.quiz?.title || '').toLowerCase().includes('mistake') ||
+        String(r.attempt.subject_filter || '').toLowerCase().includes('mistake');
+
+      if (r.is_bookmarked) entry.is_bookmarked = true;
+
+      if (r.selected_option !== null && r.selected_option !== undefined) {
+        entry.last_attempt_id = r.attempt.id;
+        entry.last_selected_option = r.selected_option;
+        entry.last_is_correct = r.is_correct;
+        entry.last_seen_at = r.attempt.completed_at;
+        entry.quiz_title = r.attempt.quiz?.title || entry.quiz_title;
+
+        if (r.is_correct === false) {
+          entry.mistake_count += 1;
+          entry.ever_incorrect = true;
+          entry.last_wrong_option = r.selected_option;
+          entry.is_revised = false;
+          entry.revised_at = null;
+          entry.revised_in_mistake_bank = false;
+        } else if (r.is_correct === true && entry.ever_incorrect) {
+          entry.is_revised = true;
+          entry.revised_at = r.attempt.completed_at;
+          entry.revised_in_mistake_bank = isMistakeDrill;
+        }
       }
     }
 
-    let items = Array.from(byQuestion.values());
-    if (type === 'incorrect') {
-      items = items.filter((item) => item.mistake_count > 0);
-    } else if (type === 'bookmarked') {
-      items = items.filter((item) => item.is_bookmarked);
+    // Keep only questions that are genuinely flagged (missed at least once or bookmarked)
+    const allItems = Array.from(byQuestion.values())
+      .filter((item) => item.ever_incorrect || item.is_bookmarked)
+      .sort((a, b) => new Date(b.last_seen_at) - new Date(a.last_seen_at));
+
+    const isActiveMistake = (item) =>
+      (item.ever_incorrect && !item.is_revised) || (item.is_bookmarked && !item.ever_incorrect);
+
+    const counts = {
+      active: allItems.filter(isActiveMistake).length,
+      incorrect: allItems.filter((item) => item.ever_incorrect && !item.is_revised).length,
+      bookmarked: allItems.filter((item) => item.is_bookmarked).length,
+      revised: allItems.filter((item) => item.is_revised).length,
+    };
+
+    const matchesType = (item) => {
+      if (type === 'incorrect') return item.ever_incorrect && !item.is_revised;
+      if (type === 'bookmarked') return item.is_bookmarked;
+      if (type === 'revised') return item.is_revised;
+      // Default 'all' shows active mistakes (unresolved incorrect + pure bookmarks)
+      return isActiveMistake(item);
+    };
+
+    const typeItems = allItems.filter(matchesType);
+    const subjects = [...new Set(typeItems.map((i) => i.subject))].sort();
+
+    const subjectFiltered =
+      subject && subject !== 'ALL'
+        ? typeItems.filter((i) => i.subject === subject)
+        : typeItems;
+    const topics = [...new Set(subjectFiltered.map((i) => i.topic))].sort();
+
+    // Build topic-wise breakdown for the current tab & subject filter
+    const topicMap = new Map();
+    for (const item of allItems) {
+      if (subject && subject !== 'ALL' && item.subject !== subject) continue;
+      const key = `${item.subject}|||${item.topic}`;
+      if (!topicMap.has(key)) {
+        topicMap.set(key, {
+          subject: item.subject,
+          topic: item.topic,
+          activeCount: 0,
+          incorrectCount: 0,
+          bookmarkedCount: 0,
+          revisedCount: 0,
+          displayCount: 0,
+        });
+      }
+      const grp = topicMap.get(key);
+      if (isActiveMistake(item)) grp.activeCount += 1;
+      if (item.ever_incorrect && !item.is_revised) grp.incorrectCount += 1;
+      if (item.is_bookmarked) grp.bookmarkedCount += 1;
+      if (item.is_revised) grp.revisedCount += 1;
+      if (matchesType(item)) grp.displayCount += 1;
     }
 
-    const subjects = [...new Set(items.map((i) => i.subject))].sort();
-    const topics = [...new Set(items.map((i) => i.topic))].sort();
+    const topicBreakdown = Array.from(topicMap.values())
+      .filter((t) => t.displayCount > 0 || t.revisedCount > 0)
+      .sort((a, b) => b.displayCount - a.displayCount || a.subject.localeCompare(b.subject));
 
-    res.json({ items, subjects, topics });
+    const items =
+      topic && topic !== 'ALL'
+        ? subjectFiltered.filter((i) => i.topic === topic)
+        : subjectFiltered;
+
+    res.json({ items, subjects, topics, topicBreakdown, counts });
   } catch (err) {
     console.error('Mistake bank error:', err);
     res.status(500).json({ error: 'Failed to load mistake bank.' });
