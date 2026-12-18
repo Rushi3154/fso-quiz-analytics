@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { apiFetch } from '../lib/api';
+import { apiFetch, clearStoredAuthToken, setStoredAuthToken } from '../lib/api';
 
 const AuthContext = createContext(null);
 
@@ -10,7 +10,12 @@ export function AuthProvider({ children }) {
   const refreshMe = async () => {
     try {
       const data = await apiFetch('/api/auth/session');
-      setUser(data.user || null);
+      if (data.user) {
+        setUser(data.user);
+      } else {
+        clearStoredAuthToken();
+        setUser(null);
+      }
     } catch {
       setUser(null);
     } finally {
@@ -22,27 +27,41 @@ export function AuthProvider({ children }) {
     refreshMe();
   }, []);
 
-  const login = async (username, password) => {
+  const login = async (username, password, remember = true) => {
     const data = await apiFetch('/api/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({ username, password, remember }),
     });
+    if (remember && data.token) {
+      setStoredAuthToken(data.token);
+    } else {
+      clearStoredAuthToken();
+    }
     setUser(data.user);
     return data.user;
   };
 
-  const register = async (username, password, email = '') => {
+  const register = async (username, password, email = '', remember = true) => {
     const data = await apiFetch('/api/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ username, password, ...(email ? { email } : {}) }),
+      body: JSON.stringify({ username, password, remember, ...(email ? { email } : {}) }),
     });
+    if (remember && data.token) {
+      setStoredAuthToken(data.token);
+    } else {
+      clearStoredAuthToken();
+    }
     setUser(data.user);
     return data.user;
   };
 
   const logout = async () => {
-    await apiFetch('/api/auth/logout', { method: 'POST' });
-    setUser(null);
+    try {
+      await apiFetch('/api/auth/logout', { method: 'POST' });
+    } finally {
+      clearStoredAuthToken();
+      setUser(null);
+    }
   };
 
   return (

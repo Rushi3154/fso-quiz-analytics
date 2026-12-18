@@ -104,6 +104,11 @@ export default function AttemptReviewPage() {
             </span>
             <h1 className="mt-2 text-xl font-bold">{attempt.quiz?.title}</h1>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              {attempt.user?.username ? (
+                <>
+                  Candidate: <strong className="text-slate-700 dark:text-slate-200">{attempt.user.username}</strong> ·{' '}
+                </>
+              ) : null}
               Completed {new Date(attempt.completed_at).toLocaleString()} · Marking: +
               {attempt.positive_marks} / -{attempt.negative_marks}
             </p>

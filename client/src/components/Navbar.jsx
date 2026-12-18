@@ -10,6 +10,7 @@ import {
   ClipboardCheck,
   PlayCircle,
   X,
+  Shield,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -27,6 +28,7 @@ export default function Navbar({ activeAttempt, onRefreshActive }) {
     { to: '/analytics', label: 'Analytics', icon: BarChart3 },
     { to: '/mistakes', label: 'Mistake Bank', icon: AlertTriangle },
     { to: '/history', label: 'Attempts', icon: History },
+    ...(user?.isAdmin ? [{ to: '/admin', label: 'Admin', icon: Shield }] : []),
   ];
 
   const handleDiscardActive = async () => {
@@ -97,6 +99,11 @@ export default function Navbar({ activeAttempt, onRefreshActive }) {
               <div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:flex">
                 <span className="h-2 w-2 rounded-full bg-emerald-600 dark:bg-[#8bbb9b]" />
                 <span>{user.username}</span>
+                {user.isAdmin && (
+                  <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                    ADMIN
+                  </span>
+                )}
               </div>
               <button
                 type="button"

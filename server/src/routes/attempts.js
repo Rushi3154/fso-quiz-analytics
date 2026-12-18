@@ -305,6 +305,7 @@ router.get('/:id', async (req, res) => {
     const attempt = await prisma.attempt.findUnique({
       where: { id: attemptId },
       include: {
+        user: { select: { id: true, username: true, email: true } },
         quiz: { select: { id: true, title: true, description: true } },
         responses: {
           orderBy: { order_index: 'asc' },
@@ -313,7 +314,7 @@ router.get('/:id', async (req, res) => {
       },
     });
 
-    if (!attempt || attempt.user_id !== req.user.id) {
+    if (!attempt || (attempt.user_id !== req.user.id && !req.user.isAdmin)) {
       return res.status(404).json({ error: 'Attempt not found.' });
     }
 
@@ -324,6 +325,8 @@ router.get('/:id', async (req, res) => {
     res.json({
       attempt: {
         id: attempt.id,
+        user_id: attempt.user_id,
+        user: attempt.user,
         quiz_id: attempt.quiz_id,
         quiz: attempt.quiz,
         started_at: attempt.started_at,
@@ -563,7 +566,7 @@ router.delete('/:id', async (req, res) => {
   try {
     const attemptId = Number(req.params.id);
     const attempt = await prisma.attempt.findUnique({ where: { id: attemptId } });
-    if (!attempt || attempt.user_id !== req.user.id) {
+    if (!attempt || (attempt.user_id !== req.user.id && !req.user.isAdmin)) {
       return res.status(404).json({ error: 'Attempt not found.' });
     }
     await prisma.attempt.delete({ where: { id: attemptId } });

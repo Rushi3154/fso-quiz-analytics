@@ -1,7 +1,35 @@
+const AUTH_TOKEN_KEY = 'fso_auth_token';
+
+export function getStoredAuthToken() {
+  try {
+    return localStorage.getItem(AUTH_TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setStoredAuthToken(token) {
+  try {
+    if (token) {
+      localStorage.setItem(AUTH_TOKEN_KEY, token);
+    } else {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+    }
+  } catch {
+    // Ignore storage errors (e.g., private mode restrictions)
+  }
+}
+
+export function clearStoredAuthToken() {
+  setStoredAuthToken('');
+}
+
 export async function apiFetch(url, options = {}) {
   const isFormData = options.body instanceof FormData;
+  const token = getStoredAuthToken();
   const headers = {
     ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };
 
@@ -10,6 +38,10 @@ export async function apiFetch(url, options = {}) {
     headers,
     credentials: 'include',
   });
+
+  if (res.status === 401 && token && !url.includes('/api/auth/login')) {
+    clearStoredAuthToken();
+  }
 
   const contentType = res.headers.get('content-type') || '';
   if (contentType.includes('text/csv')) {

@@ -13,8 +13,9 @@ import AttemptsHistoryPage from './pages/AttemptsHistoryPage';
 import MistakeBankPage from './pages/MistakeBankPage';
 import AnalyticsDashboardPage from './pages/AnalyticsDashboardPage';
 import FsoTrackerPage from './pages/FsoTrackerPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
 
-function ProtectedRoute({ children }) {
+function ProtectedRoute({ children, adminOnly = false }) {
   const { user, loading } = useAuth();
   if (loading) {
     return (
@@ -24,6 +25,7 @@ function ProtectedRoute({ children }) {
     );
   }
   if (!user) return <Navigate to="/auth" replace />;
+  if (adminOnly && !user.isAdmin) return <Navigate to="/" replace />;
   return children;
 }
 
@@ -114,6 +116,14 @@ function AppShell() {
           element={
             <ProtectedRoute>
               <FsoTrackerPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute adminOnly>
+              <AdminDashboardPage />
             </ProtectedRoute>
           }
         />

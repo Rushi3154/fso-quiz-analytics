@@ -10,6 +10,7 @@ const quizRoutes = require('./routes/quizzes');
 const attemptRoutes = require('./routes/attempts');
 const analyticsRoutes = require('./routes/analytics');
 const fsoTrackerRoutes = require('./routes/fsoTracker');
+const adminRoutes = require('./routes/admin');
 
 const app = express();
 const PORT = Number(process.env.PORT || 4000);
@@ -47,6 +48,7 @@ app.use('/api/quizzes', quizRoutes);
 app.use('/api/attempts', attemptRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/fso-tracker', fsoTrackerRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Serve built React app in standalone production / offline LAN mode
 if (process.env.NODE_ENV === 'production' && !process.env.VERCEL) {

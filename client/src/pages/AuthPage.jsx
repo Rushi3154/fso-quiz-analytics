@@ -7,6 +7,7 @@ export default function AuthPage() {
   const [mode, setMode] = useState('login'); // 'login' | 'register'
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [remember, setRemember] = useState(true);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -33,9 +34,9 @@ export default function AuthPage() {
     setLoading(true);
     try {
       if (mode === 'login') {
-        await login(username.trim(), password);
+        await login(username.trim(), password, remember);
       } else {
-        await register(username.trim(), password);
+        await register(username.trim(), password, '', remember);
       }
       navigate('/');
     } catch (err) {
@@ -106,6 +107,8 @@ export default function AuthPage() {
               <User className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <input
                 type="text"
+                name="username"
+                autoComplete="username"
                 required
                 autoFocus
                 value={username}
@@ -124,6 +127,8 @@ export default function AuthPage() {
               <KeyRound className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <input
                 type="password"
+                name="password"
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                 inputMode="numeric"
                 pattern="\d{6}"
                 maxLength={6}
@@ -138,6 +143,16 @@ export default function AuthPage() {
               {password.length}/6 digits entered
             </p>
           </div>
+
+          <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600 dark:border-slate-600 dark:bg-slate-800"
+            />
+            <span>Keep me signed in on this device</span>
+          </label>
 
           <button
             type="submit"
