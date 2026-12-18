@@ -357,7 +357,7 @@ router.patch('/:id/progress', async (req, res) => {
   try {
     const attemptId = Number(req.params.id);
     const attempt = await prisma.attempt.findUnique({ where: { id: attemptId } });
-    if (!attempt || attempt.user_id !== req.user.id) {
+    if (!attempt || (attempt.user_id !== req.user.id && !req.user.isAdmin)) {
       return res.status(404).json({ error: 'Attempt not found.' });
     }
     if (attempt.completed_at) {
@@ -406,7 +406,7 @@ router.post('/:id/check-answer', async (req, res) => {
     const { questionId, selectedOption, timeSpentSeconds } = req.body || {};
 
     const attempt = await prisma.attempt.findUnique({ where: { id: attemptId } });
-    if (!attempt || attempt.user_id !== req.user.id) {
+    if (!attempt || (attempt.user_id !== req.user.id && !req.user.isAdmin)) {
       return res.status(404).json({ error: 'Attempt not found.' });
     }
     if (attempt.completed_at) {
@@ -454,7 +454,7 @@ router.post('/:id/bookmark', async (req, res) => {
     const { questionId, isBookmarked } = req.body || {};
 
     const attempt = await prisma.attempt.findUnique({ where: { id: attemptId } });
-    if (!attempt || attempt.user_id !== req.user.id) {
+    if (!attempt || (attempt.user_id !== req.user.id && !req.user.isAdmin)) {
       return res.status(404).json({ error: 'Attempt not found.' });
     }
 
@@ -475,7 +475,7 @@ router.post('/:id/submit', async (req, res) => {
   try {
     const attemptId = Number(req.params.id);
     const attempt = await prisma.attempt.findUnique({ where: { id: attemptId } });
-    if (!attempt || attempt.user_id !== req.user.id) {
+    if (!attempt || (attempt.user_id !== req.user.id && !req.user.isAdmin)) {
       return res.status(404).json({ error: 'Attempt not found.' });
     }
     if (attempt.completed_at) {

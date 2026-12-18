@@ -1,4 +1,10 @@
 const express = require('express');
+let bcrypt;
+try {
+  bcrypt = require('bcrypt');
+} catch {
+  bcrypt = require('bcryptjs');
+}
 const prisma = require('../lib/prisma');
 const { requireAuth, requireAdmin, isAdminUser } = require('../lib/auth');
 
@@ -181,6 +187,127 @@ router.get('/overview', async (req, res) => {
   }
 });
 
+// Create a new user account
+router.post('/users', async (req, res) => {
+  try {
+    const username = String(req.body?.username || '').trim();
+    const rawEmail = String(req.body?.email || '').trim().toLowerCase();
+    const email = rawEmail || null;
+    const password = String(req.body?.password || '').trim();
+
+    if (!username || username.length < 2) {
+      return res.status(400).json({ error: 'Name must be at least 2 characters.' });
+    }
+    if (!/^\d{6}$/.test(password)) {
+      return res.status(400).json({ error: 'Passcode must be exactly 6 digits (0-9).' });
+    }
+
+    const existing = await prisma.user.findFirst({
+      where: email ? { OR: [{ username }, { email }] } : { username },
+    });
+    if (existing) {
+      return res.status(409).json({
+        error:
+          email && existing.email === email
+            ? 'An account with this email already exists.'
+            : 'This username already exists.',
+      });
+    }
+
+    const password_hash = await bcrypt.hash(password, 10);
+    const user = await prisma.user.create({
+      data: { username, email, password_hash },
+      select: { id: true, username: true, email: true, created_at: true },
+    });
+
+    res.status(201).json({ user: { ...user, isAdmin: isAdminUser(user) } });
+  } catch (err) {
+    console.error('Admin create user error:', err);
+    res.status(500).json({ error: 'Failed to create user.' });
+  }
+});
+
+// Update user details and/or reset 6-digit passcode
+router.patch('/users/:id', async (req, res) => {
+  try {
+    const userId = Number(req.params.id);
+    const existing = await prisma.user.findUnique({ where: { id: userId } });
+    if (!existing) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    const data = {};
+
+    if (req.body?.username !== undefined) {
+      const nextUsername = String(req.body.username || '').trim();
+      if (!nextUsername || nextUsername.length < 2) {
+        return res.status(400).json({ error: 'Name must be at least 2 characters.' });
+      }
+      if (isAdminUser(existing) && nextUsername.toLowerCase() !== existing.username.toLowerCase()) {
+        return res.status(400).json({
+          error: 'Cannot rename the active admin account here (use ADMIN_USERNAME env var).',
+        });
+      }
+      data.username = nextUsername;
+    }
+
+    if (req.body?.email !== undefined) {
+      const rawEmail = String(req.body.email || '').trim().toLowerCase();
+      data.email = rawEmail || null;
+    }
+
+    if (req.body?.password !== undefined && String(req.body.password).trim() !== '') {
+      const nextPasscode = String(req.body.password).trim();
+      if (!/^\d{6}$/.test(nextPasscode)) {
+        return res.status(400).json({ error: 'New passcode must be exactly 6 digits (0-9).' });
+      }
+      data.password_hash = await bcrypt.hash(nextPasscode, 10);
+    }
+
+    if (Object.keys(data).length === 0) {
+      return res.status(400).json({ error: 'No changes provided.' });
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: userId },
+      data,
+      select: { id: true, username: true, email: true, created_at: true },
+    });
+
+    res.json({ user: { ...updated, isAdmin: isAdminUser(updated) } });
+  } catch (err) {
+    if (err?.code === 'P2002') {
+      return res.status(409).json({ error: 'Username or email is already in use.' });
+    }
+    console.error('Admin update user error:', err);
+    res.status(500).json({ error: 'Failed to update user.' });
+  }
+});
+
+// Delete a user (and cascade delete their attempts & tracker)
+router.delete('/users/:id', async (req, res) => {
+  try {
+    const userId = Number(req.params.id);
+    if (userId === req.user.id) {
+      return res.status(400).json({ error: 'You cannot delete the currently signed-in admin account.' });
+    }
+
+    const existing = await prisma.user.findUnique({ where: { id: userId } });
+    if (!existing) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+    if (isAdminUser(existing)) {
+      return res.status(400).json({ error: 'Cannot delete the admin account.' });
+    }
+
+    await prisma.user.delete({ where: { id: userId } });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Admin delete user error:', err);
+    res.status(500).json({ error: 'Failed to delete user.' });
+  }
+});
+
 // All attempts across every user
 router.get('/attempts', async (req, res) => {
   try {
@@ -209,6 +336,78 @@ router.get('/attempts', async (req, res) => {
   }
 });
 
+// Edit any attempt's metadata / scores / completion status
+router.patch('/attempts/:id', async (req, res) => {
+  try {
+    const attemptId = Number(req.params.id);
+    const existing = await prisma.attempt.findUnique({ where: { id: attemptId } });
+    if (!existing) {
+      return res.status(404).json({ error: 'Attempt not found.' });
+    }
+
+    const body = req.body || {};
+    const data = {};
+
+    const numFields = [
+      'total_score',
+      'max_score',
+      'accuracy_percentage',
+      'positive_marks',
+      'negative_marks',
+    ];
+    for (const field of numFields) {
+      if (body[field] !== undefined && Number.isFinite(Number(body[field]))) {
+        data[field] = Number(body[field]);
+      }
+    }
+
+    const intFields = [
+      'total_time_seconds',
+      'correct_count',
+      'incorrect_count',
+      'skipped_count',
+    ];
+    for (const field of intFields) {
+      if (body[field] !== undefined && Number.isFinite(Number(body[field]))) {
+        data[field] = Math.max(0, Math.round(Number(body[field])));
+      }
+    }
+
+    if (body.mode === 'exam' || body.mode === 'practice') {
+      data.mode = body.mode;
+    }
+
+    if (body.subject_filter !== undefined) {
+      data.subject_filter = String(body.subject_filter || '').trim() || null;
+    }
+
+    if (body.status === 'active') {
+      data.completed_at = null;
+    } else if (body.status === 'completed' && !existing.completed_at) {
+      data.completed_at = new Date();
+    }
+
+    if (Object.keys(data).length === 0) {
+      return res.status(400).json({ error: 'No valid fields provided to update.' });
+    }
+
+    const updated = await prisma.attempt.update({
+      where: { id: attemptId },
+      data,
+      include: {
+        user: { select: { id: true, username: true, email: true } },
+        quiz: { select: { id: true, title: true } },
+        _count: { select: { responses: true } },
+      },
+    });
+
+    res.json({ attempt: updated });
+  } catch (err) {
+    console.error('Admin update attempt error:', err);
+    res.status(500).json({ error: 'Failed to update attempt.' });
+  }
+});
+
 // All FSO tracker states across every user
 router.get('/trackers', async (req, res) => {
   try {
@@ -234,6 +433,56 @@ router.get('/trackers', async (req, res) => {
   }
 });
 
+// Overwrite/update any user's FSO tracker state JSON
+router.put('/trackers/:userId', async (req, res) => {
+  try {
+    const userId = Number(req.params.userId);
+    const rawData = req.body?.data;
+    if (!rawData || typeof rawData !== 'object' || Array.isArray(rawData)) {
+      return res.status(400).json({ error: 'Tracker data must be a valid JSON object.' });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, username: true, email: true, created_at: true },
+    });
+    if (!user) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    const saved = await prisma.fsoTrackerState.upsert({
+      where: { user_id: userId },
+      update: { data: rawData },
+      create: { user_id: userId, data: rawData },
+    });
+
+    res.json({
+      tracker: {
+        id: saved.id,
+        user,
+        updated_at: saved.updated_at,
+        summary: summarizeTrackerState(saved.data),
+        data: saved.data,
+      },
+    });
+  } catch (err) {
+    console.error('Admin update tracker error:', err);
+    res.status(500).json({ error: 'Failed to update tracker state.' });
+  }
+});
+
+// Delete/reset any user's FSO tracker state
+router.delete('/trackers/:userId', async (req, res) => {
+  try {
+    const userId = Number(req.params.userId);
+    await prisma.fsoTrackerState.deleteMany({ where: { user_id: userId } });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Admin delete tracker error:', err);
+    res.status(500).json({ error: 'Failed to delete tracker state.' });
+  }
+});
+
 // All quizzes (including [Drill] quizzes) with total attempts across users
 router.get('/quizzes', async (req, res) => {
   try {
@@ -254,6 +503,70 @@ router.get('/quizzes', async (req, res) => {
   } catch (err) {
     console.error('Admin quizzes error:', err);
     res.status(500).json({ error: 'Failed to load quizzes.' });
+  }
+});
+
+// Update quiz metadata / marking scheme
+router.patch('/quizzes/:id', async (req, res) => {
+  try {
+    const quizId = Number(req.params.id);
+    const existing = await prisma.quiz.findUnique({ where: { id: quizId } });
+    if (!existing) {
+      return res.status(404).json({ error: 'Quiz not found.' });
+    }
+
+    const body = req.body || {};
+    const data = {};
+
+    if (body.title !== undefined) {
+      const title = String(body.title || '').trim();
+      if (!title) return res.status(400).json({ error: 'Quiz title cannot be empty.' });
+      data.title = title;
+    }
+    if (body.description !== undefined) {
+      data.description = String(body.description || '').trim();
+    }
+    if (body.positive_marks !== undefined && Number.isFinite(Number(body.positive_marks))) {
+      data.positive_marks = Number(body.positive_marks);
+    }
+    if (body.negative_marks !== undefined && Number.isFinite(Number(body.negative_marks))) {
+      data.negative_marks = Number(body.negative_marks);
+    }
+    if (body.default_time_limit !== undefined) {
+      const val = body.default_time_limit === '' || body.default_time_limit === null
+        ? null
+        : Math.max(0, Math.round(Number(body.default_time_limit)));
+      data.default_time_limit = val && val > 0 ? val : null;
+    }
+
+    const updated = await prisma.quiz.update({
+      where: { id: quizId },
+      data,
+      include: { _count: { select: { questions: true, attempts: true } } },
+    });
+
+    res.json({
+      quiz: {
+        ...updated,
+        question_count: updated._count.questions,
+        attempt_count: updated._count.attempts,
+      },
+    });
+  } catch (err) {
+    console.error('Admin update quiz error:', err);
+    res.status(500).json({ error: 'Failed to update quiz.' });
+  }
+});
+
+// Delete a quiz (cascades to its questions and attempts)
+router.delete('/quizzes/:id', async (req, res) => {
+  try {
+    const quizId = Number(req.params.id);
+    await prisma.quiz.delete({ where: { id: quizId } });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Admin delete quiz error:', err);
+    res.status(500).json({ error: 'Failed to delete quiz.' });
   }
 });
 
